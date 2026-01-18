@@ -1,6 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
-import { LessonInfo, ProcessingOptions } from "../types";
-import { SYSTEM_INSTRUCTION, NLS_FRAMEWORK_DATA } from "../constants";
+import { LessonInfo, ProcessingOptions, Subject } from "../types";
+import { SYSTEM_INSTRUCTION, NLS_FRAMEWORK_DATA, SYSTEM_INSTRUCTION_ENGLISH, NLS_FRAMEWORK_DATA_ENGLISH } from "../constants";
 
 // Define the hierarchy of models for fallback
 const MODELS = [
@@ -57,9 +57,45 @@ export const generateNLSLessonPlan = async (
       `;
   }
 
-  const userPrompt = `
+  // Determine if the subject is English to use English instructions
+  const isEnglishSubject = info.subject === Subject.ANH;
+
+  // Select appropriate framework and instructions based on subject
+  const frameworkData = isEnglishSubject ? NLS_FRAMEWORK_DATA_ENGLISH : NLS_FRAMEWORK_DATA;
+  const systemInstruction = isEnglishSubject ? SYSTEM_INSTRUCTION_ENGLISH : SYSTEM_INSTRUCTION;
+
+  // User prompt - use English for English subject, Vietnamese for others
+  const userPrompt = isEnglishSubject ? `
+    DIGITAL COMPETENCE FRAMEWORK REFERENCE DATA (Only use when NO PPCT file is provided or to understand competence codes in PPCT):
+    ${frameworkData}
+
+    LESSON PLAN INPUT INFORMATION:
+    - Textbook: ${info.textbook}
+    - Subject: ${info.subject}
+    - Grade: ${info.grade}
+    
+    ${distributionContext}
+
+    PROCESSING REQUIREMENTS:
+    ${options.analyzeOnly ? "- Analyze only, do not edit in detail." : "- Edit the lesson plan and INTEGRATE DIGITAL COMPETENCE into teaching activities."}
+    ${options.detailedReport ? "- Include a detailed explanation table of selected competence codes at the end." : ""}
+    
+    FORMAT REQUIREMENTS (MANDATORY):
+    1. PRESERVE ORIGINAL FORMATTING: You must keep bold (**text**), italic (*text*) formatting from the original text.
+    2. TABLES: Use standard Markdown Table.
+    3. DC ADDITIONS: Use <red>...</red> tags to mark digital competence content in red.
+    
+    NOTE ON ACTIVITY INTEGRATION (WHEN PPCT IS PROVIDED):
+    - Teaching activities (in the Procedure section) should only be designed around digital competencies extracted from PPCT. Do not design activities for competencies outside PPCT.
+    
+    OUTPUT FORMAT:
+    - Return the entire edited lesson plan content in Markdown format.
+    
+    ORIGINAL LESSON PLAN CONTENT:
+    ${info.content}
+  ` : `
     DỮ LIỆU THAM CHIẾU KHUNG NĂNG LỰC SỐ (Chỉ sử dụng khi KHÔNG CÓ file PPCT hoặc để hiểu rõ mã năng lực trong PPCT):
-    ${NLS_FRAMEWORK_DATA}
+    ${frameworkData}
 
     THÔNG TIN GIÁO ÁN ĐẦU VÀO:
     - Bộ sách: ${info.textbook}
@@ -99,7 +135,7 @@ export const generateNLSLessonPlan = async (
       const response = await ai.models.generateContent({
         model: currentModelId,
         config: {
-          systemInstruction: SYSTEM_INSTRUCTION,
+          systemInstruction: systemInstruction,
           temperature: 0.1, // Low temperature for strict instruction adherence
         },
         contents: userPrompt,
