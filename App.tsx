@@ -3,14 +3,13 @@ import Header from './components/Header';
 import LessonForm from './components/LessonForm';
 import ContentInput from './components/ContentInput';
 import ResultDisplay from './components/ResultDisplay';
-import { Subject, Textbook, OriginalDocxFile } from './types';
+import { Subject, OriginalDocxFile } from './types';
 import { generateNLSLessonPlan } from './services/geminiService';
 import { Sparkles, Settings2, Key } from 'lucide-react';
 import ApiKeyModal from './components/ApiKeyModal';
 
 const App: React.FC = () => {
   // State for Form
-  const [textbook, setTextbook] = useState<Textbook>(Textbook.CTST);
   const [subject, setSubject] = useState<Subject>(Subject.TOAN);
   const [grade, setGrade] = useState<number>(7);
 
@@ -63,7 +62,6 @@ const App: React.FC = () => {
       // Pass both contents to service
       const generatedText = await generateNLSLessonPlan(
         {
-          textbook,
           subject,
           grade,
           content: lessonContent,
@@ -95,7 +93,6 @@ const App: React.FC = () => {
           {/* Left Column: Inputs */}
           <div className="lg:col-span-2 space-y-6">
             <LessonForm
-              textbook={textbook} setTextbook={setTextbook}
               subject={subject} setSubject={setSubject}
               grade={grade} setGrade={setGrade}
             />
@@ -179,7 +176,7 @@ const App: React.FC = () => {
               <ul className="space-y-3 text-blue-100 text-sm">
                 <li className="flex items-start">
                   <span className="bg-blue-600 rounded-full w-5 h-5 flex items-center justify-center text-xs mr-2 mt-0.5">1</span>
-                  Chọn thông tin bộ sách, môn học và khối lớp.
+                  Chọn môn học và khối lớp.
                 </li>
                 <li className="flex items-start">
                   <span className="bg-blue-600 rounded-full w-5 h-5 flex items-center justify-center text-xs mr-2 mt-0.5">2</span>
