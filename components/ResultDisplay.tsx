@@ -37,121 +37,251 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
   const [showPreview, setShowPreview] = useState(false);
   const [isGeneratingDoc, setIsGeneratingDoc] = useState(false);
 
-  // Parse tất cả các section NLS từ kết quả AI
+  // Parse tất cả các section NLS từ kết quả AI (supports both Vietnamese NLS_ and English DC_ markers)
   const parseAllNLSSections = (content: string): NLSSection[] => {
     const sections: NLSSection[] = [];
 
-    // Regex để tìm tất cả các section: ===NLS_XXX=== ... ===END===
-    const sectionRegex = /===NLS_([^=]+)===([\s\S]*?)===END===/g;
+    // Regex để tìm tất cả các section: ===NLS_XXX=== hoặc ===DC_XXX=== ... ===END===
+    const sectionRegex = /===(NLS|DC)_([^=]+)===([\s\S]*?)===END===/g;
     let match;
 
     while ((match = sectionRegex.exec(content)) !== null) {
-      const marker = match[1].trim();
-      const sectionContent = match[2].trim();
+      const prefix = match[1]; // NLS or DC
+      const marker = match[2].trim();
+      const sectionContent = match[3].trim();
 
       // Xác định search patterns dựa trên marker
       let searchPatterns: string[] = [];
 
-      if (marker === 'MỤC_TIÊU') {
-        // Chèn NLS Mục tiêu SAU phần "Năng lực chung" hoặc "3. Thái độ" trong I. MỤC TIÊU
-        searchPatterns = [
-          // Ưu tiên tìm "Năng lực chung" hoặc "Năng lực" trong phần mục tiêu
-          'Năng lực chung', 'năng lực chung', 'NĂNG LỰC CHUNG',
-          'Năng lực:', 'năng lực:', '3. Năng lực',
-          // Tìm "Thái độ" hoặc "Phẩm chất" - thường ở sau phần năng lực
-          '3. Thái độ', 'c) Thái độ', 'c. Thái độ',
-          'Thái độ', 'thái độ', 'THÁI ĐỘ',
-          'Phẩm chất', 'phẩm chất', 'PHẨM CHẤT',
-          // Fallback - tìm phần mục tiêu chung
-          'I. MỤC TIÊU', 'I. Mục tiêu', '1. Kiến thức', 'a) Kiến thức'
-        ];
-      }
-      // Parse format: HOẠT_ĐỘNG_X hoặc HOẠT_ĐỘNG_X_VỊ_TRÍ
-      else if (marker.startsWith('HOẠT_ĐỘNG_')) {
-        const parts = marker.replace('HOẠT_ĐỘNG_', '').split('_');
-        const actNum = parts[0]; // Số hoạt động
-        const subPart = parts.slice(1).join('_'); // VỊ_TRÍ: NỘI_DUNG, SẢN_PHẨM, TỔ_CHỨC, BƯỚC_X...
+      // ================== VIETNAMESE NLS MARKERS ==================
+      if (prefix === 'NLS') {
+        if (marker === 'MỤC_TIÊU') {
+          // Chèn NLS Mục tiêu SAU phần "Năng lực chung" hoặc "3. Thái độ" trong I. MỤC TIÊU
+          searchPatterns = [
+            // Ưu tiên tìm "Năng lực chung" hoặc "Năng lực" trong phần mục tiêu
+            'Năng lực chung', 'năng lực chung', 'NĂNG LỰC CHUNG',
+            'Năng lực:', 'năng lực:', '3. Năng lực',
+            // Tìm "Thái độ" hoặc "Phẩm chất" - thường ở sau phần năng lực
+            '3. Thái độ', 'c) Thái độ', 'c. Thái độ',
+            'Thái độ', 'thái độ', 'THÁI ĐỘ',
+            'Phẩm chất', 'phẩm chất', 'PHẨM CHẤT',
+            // Fallback - tìm phần mục tiêu chung
+            'I. MỤC TIÊU', 'I. Mục tiêu', '1. Kiến thức', 'a) Kiến thức'
+          ];
+        }
+        // Parse format: HOẠT_ĐỘNG_X hoặc HOẠT_ĐỘNG_X_VỊ_TRÍ
+        else if (marker.startsWith('HOẠT_ĐỘNG_')) {
+          const parts = marker.replace('HOẠT_ĐỘNG_', '').split('_');
+          const actNum = parts[0]; // Số hoạt động
+          const subPart = parts.slice(1).join('_'); // VỊ_TRÍ: NỘI_DUNG, SẢN_PHẨM, TỔ_CHỨC, BƯỚC_X...
 
-        // Tìm Hoạt động X trước
-        const actPatterns = [
-          `Hoạt động ${actNum}:`, `Hoạt động ${actNum}.`, `Hoạt động ${actNum} `,
-          `**Hoạt động ${actNum}`, `HOẠT ĐỘNG ${actNum}`, `HĐ ${actNum}:`,
-          `Hoạt động ${actNum}`, `HĐ${actNum}`, `hoạt động ${actNum}`
-        ];
+          // Tìm Hoạt động X trước
+          const actPatterns = [
+            `Hoạt động ${actNum}:`, `Hoạt động ${actNum}.`, `Hoạt động ${actNum} `,
+            `**Hoạt động ${actNum}`, `HOẠT ĐỘNG ${actNum}`, `HĐ ${actNum}:`,
+            `Hoạt động ${actNum}`, `HĐ${actNum}`, `hoạt động ${actNum}`
+          ];
 
-        // Ánh xạ VỊ_TRÍ sang search patterns linh hoạt
-        if (subPart === 'NỘI_DUNG') {
-          searchPatterns = [
-            ...actPatterns,
-            'b) Nội dung', 'b. Nội dung', 'Nội dung:', 'b)Nội dung',
-            '* Nội dung', '- Nội dung', 'NỘI DUNG'
-          ];
-        } else if (subPart === 'SẢN_PHẨM') {
-          searchPatterns = [
-            ...actPatterns,
-            'c) Sản phẩm', 'c. Sản phẩm', 'Sản phẩm:', 'c)Sản phẩm',
-            '* Sản phẩm', '- Sản phẩm', 'SẢN PHẨM'
-          ];
-        } else if (subPart === 'TỔ_CHỨC') {
-          searchPatterns = [
-            ...actPatterns,
-            'd) Tổ chức thực hiện', 'd. Tổ chức thực hiện', 'd)Tổ chức',
-            'Tổ chức thực hiện', 'd) Tổ chức', 'd. Tổ chức',
-            '* Tổ chức', 'TỔ CHỨC THỰC HIỆN'
-          ];
-        } else if (subPart === 'MỤC_TIÊU_HĐ') {
-          searchPatterns = [
-            ...actPatterns,
-            'a) Mục tiêu', 'a. Mục tiêu', 'Mục tiêu:', 'a)Mục tiêu',
-            '* Mục tiêu', '- Mục tiêu'
-          ];
-        } else if (subPart === 'BƯỚC_1') {
-          searchPatterns = [
-            ...actPatterns,
-            'Bước 1:', 'Bước 1.', 'Bước 1 ', 'bước 1',
-            'Giao nhiệm vụ', 'Chuyển giao nhiệm vụ', 'Chuyển giao'
-          ];
-        } else if (subPart === 'BƯỚC_2') {
-          searchPatterns = [
-            ...actPatterns,
-            'Bước 2:', 'Bước 2.', 'Bước 2 ', 'bước 2',
-            'Thực hiện nhiệm vụ', 'HS thực hiện'
-          ];
-        } else if (subPart === 'BƯỚC_3') {
-          searchPatterns = [
-            ...actPatterns,
-            'Bước 3:', 'Bước 3.', 'Bước 3 ', 'bước 3',
-            'Báo cáo', 'Thảo luận', 'Trình bày', 'báo cáo, thảo luận'
-          ];
-        } else if (subPart === 'BƯỚC_4' || subPart === 'KẾT_LUẬN') {
-          searchPatterns = [
-            ...actPatterns,
-            'Bước 4:', 'Bước 4.', 'Bước 4 ', 'bước 4',
-            'Kết luận', 'Nhận định', 'Đánh giá', 'kết luận, nhận định',
-            'Kết luận, nhận định'
-          ];
-        } else {
-          // Fallback cho HOẠT_ĐỘNG_X chung (không có VỊ_TRÍ cụ thể)
-          searchPatterns = actPatterns;
+          // Ánh xạ VỊ_TRÍ sang search patterns linh hoạt
+          if (subPart === 'NỘI_DUNG') {
+            searchPatterns = [
+              ...actPatterns,
+              'b) Nội dung', 'b. Nội dung', 'Nội dung:', 'b)Nội dung',
+              '* Nội dung', '- Nội dung', 'NỘI DUNG'
+            ];
+          } else if (subPart === 'SẢN_PHẨM') {
+            searchPatterns = [
+              ...actPatterns,
+              'c) Sản phẩm', 'c. Sản phẩm', 'Sản phẩm:', 'c)Sản phẩm',
+              '* Sản phẩm', '- Sản phẩm', 'SẢN PHẨM'
+            ];
+          } else if (subPart === 'TỔ_CHỨC') {
+            searchPatterns = [
+              ...actPatterns,
+              'd) Tổ chức thực hiện', 'd. Tổ chức thực hiện', 'd)Tổ chức',
+              'Tổ chức thực hiện', 'd) Tổ chức', 'd. Tổ chức',
+              '* Tổ chức', 'TỔ CHỨC THỰC HIỆN'
+            ];
+          } else if (subPart === 'MỤC_TIÊU_HĐ') {
+            searchPatterns = [
+              ...actPatterns,
+              'a) Mục tiêu', 'a. Mục tiêu', 'Mục tiêu:', 'a)Mục tiêu',
+              '* Mục tiêu', '- Mục tiêu'
+            ];
+          } else if (subPart === 'BƯỚC_1') {
+            searchPatterns = [
+              ...actPatterns,
+              'Bước 1:', 'Bước 1.', 'Bước 1 ', 'bước 1',
+              'Giao nhiệm vụ', 'Chuyển giao nhiệm vụ', 'Chuyển giao'
+            ];
+          } else if (subPart === 'BƯỚC_2') {
+            searchPatterns = [
+              ...actPatterns,
+              'Bước 2:', 'Bước 2.', 'Bước 2 ', 'bước 2',
+              'Thực hiện nhiệm vụ', 'HS thực hiện'
+            ];
+          } else if (subPart === 'BƯỚC_3') {
+            searchPatterns = [
+              ...actPatterns,
+              'Bước 3:', 'Bước 3.', 'Bước 3 ', 'bước 3',
+              'Báo cáo', 'Thảo luận', 'Trình bày', 'báo cáo, thảo luận'
+            ];
+          } else if (subPart === 'BƯỚC_4' || subPart === 'KẾT_LUẬN') {
+            searchPatterns = [
+              ...actPatterns,
+              'Bước 4:', 'Bước 4.', 'Bước 4 ', 'bước 4',
+              'Kết luận', 'Nhận định', 'Đánh giá', 'kết luận, nhận định',
+              'Kết luận, nhận định'
+            ];
+          } else {
+            // Fallback cho HOẠT_ĐỘNG_X chung (không có VỊ_TRÍ cụ thể)
+            searchPatterns = actPatterns;
+          }
+        }
+        // Backward compatibility với format cũ
+        else if (marker === 'NỘI_DUNG') {
+          searchPatterns = ['b) Nội dung', 'b. Nội dung', 'Nội dung:'];
+        } else if (marker === 'BƯỚC_1') {
+          searchPatterns = ['Bước 1:', 'Giao nhiệm vụ', 'Chuyển giao nhiệm vụ'];
+        } else if (marker === 'BƯỚC_2') {
+          searchPatterns = ['Bước 2:', 'Thực hiện nhiệm vụ', 'HS thực hiện'];
+        } else if (marker === 'BƯỚC_3') {
+          searchPatterns = ['Bước 3:', 'Báo cáo', 'Thảo luận'];
+        } else if (marker === 'BƯỚC_4') {
+          searchPatterns = ['Bước 4:', 'Kết luận', 'Nhận định'];
+        } else if (marker === 'CỦNG_CỐ') {
+          searchPatterns = ['Củng cố', 'Vận dụng'];
         }
       }
-      // Backward compatibility với format cũ
-      else if (marker === 'NỘI_DUNG') {
-        searchPatterns = ['b) Nội dung', 'b. Nội dung', 'Nội dung:'];
-      } else if (marker === 'BƯỚC_1') {
-        searchPatterns = ['Bước 1:', 'Giao nhiệm vụ', 'Chuyển giao nhiệm vụ'];
-      } else if (marker === 'BƯỚC_2') {
-        searchPatterns = ['Bước 2:', 'Thực hiện nhiệm vụ', 'HS thực hiện'];
-      } else if (marker === 'BƯỚC_3') {
-        searchPatterns = ['Bước 3:', 'Báo cáo', 'Thảo luận'];
-      } else if (marker === 'BƯỚC_4') {
-        searchPatterns = ['Bước 4:', 'Kết luận', 'Nhận định'];
-      } else if (marker === 'CỦNG_CỐ') {
-        searchPatterns = ['Củng cố', 'Vận dụng'];
+      // ================== ENGLISH DC MARKERS ==================
+      else if (prefix === 'DC') {
+        if (marker === 'OBJECTIVES') {
+          // Insert DC Objectives AFTER "3. Attitudes" or "Competences" section in I. OBJECTIVES
+          searchPatterns = [
+            // Priority: find "Competences" or similar
+            'Competences', 'competences', 'COMPETENCES',
+            '2. Competences', 'competence',
+            // Find "Attitudes" - usually after competences
+            '3. Attitudes', 'Attitudes', 'attitudes', 'ATTITUDES',
+            // Fallback - find general objectives section
+            'I. OBJECTIVES', 'OBJECTIVES', 'I. Objectives',
+            '1. Language knowledge', 'Language knowledge and skills'
+          ];
+        }
+        // Parse WARM_UP sections
+        else if (marker.startsWith('WARM_UP')) {
+          const parts = marker.replace('WARM_UP_', '').split('_');
+          const subPart = parts.join('_');
+
+          const warmUpPatterns = [
+            'A. Warm up', 'A.Warm up', 'Warm up:', 'WARM UP',
+            'Warm up', 'warm up', 'Warm-up'
+          ];
+
+          if (subPart === 'ORGANIZATION' || subPart === '') {
+            searchPatterns = [
+              ...warmUpPatterns,
+              'd) Organization', 'd. Organization', 'Organization:',
+              "TEACHER'S ACTIVITIES", "STUDENTS' ACTIVITIES"
+            ];
+          } else if (subPart === 'CONTENT') {
+            searchPatterns = [...warmUpPatterns, 'b) Content', 'b. Content', 'Content:'];
+          } else if (subPart === 'OUTCOMES') {
+            searchPatterns = [...warmUpPatterns, 'c) Outcomes', 'c. Outcomes', 'Outcomes:'];
+          } else if (subPart === 'OBJECTIVE') {
+            searchPatterns = [...warmUpPatterns, 'a) Objective', 'a. Objective', 'Objective:'];
+          } else {
+            searchPatterns = warmUpPatterns;
+          }
+        }
+        // Parse ACTIVITY_X sections  
+        else if (marker.startsWith('ACTIVITY_')) {
+          const parts = marker.replace('ACTIVITY_', '').split('_');
+          const actNum = parts[0]; // Activity number
+          const subPart = parts.slice(1).join('_'); // POSITION: CONTENT, OUTCOMES, ORGANIZATION...
+
+          // Search patterns for Activity X
+          const actPatterns = [
+            `Activity ${actNum}:`, `Activity ${actNum}.`, `Activity ${actNum} `,
+            `**Activity ${actNum}`, `ACTIVITY ${actNum}`, `Activity${actNum}`,
+            `Activity ${actNum}`, `activity ${actNum}`,
+            // Also support "Presentation", "Practice", "Production" naming
+            ...(actNum === '1' ? ['Presentation', 'presentation', 'PRESENTATION'] : []),
+            ...(actNum === '2' ? ['Practice', 'practice', 'PRACTICE'] : []),
+            ...(actNum === '3' ? ['Production', 'production', 'PRODUCTION'] : [])
+          ];
+
+          if (subPart === 'CONTENT') {
+            searchPatterns = [
+              ...actPatterns,
+              'b) Content', 'b. Content', 'Content:', 'b)Content',
+              '* Content', '- Content', 'CONTENT'
+            ];
+          } else if (subPart === 'OUTCOMES') {
+            searchPatterns = [
+              ...actPatterns,
+              'c) Outcomes', 'c. Outcomes', 'Outcomes:', 'c)Outcomes',
+              '* Outcomes', '- Outcomes', 'OUTCOMES'
+            ];
+          } else if (subPart === 'ORGANIZATION') {
+            searchPatterns = [
+              ...actPatterns,
+              'd) Organization', 'd. Organization', 'd)Organization',
+              'Organization:', 'd) Organization', 'd. Organization',
+              '* Organization', 'ORGANIZATION',
+              "TEACHER'S ACTIVITIES", "STUDENTS' ACTIVITIES"
+            ];
+          } else if (subPart === 'OBJECTIVE') {
+            searchPatterns = [
+              ...actPatterns,
+              'a) Objective', 'a. Objective', 'Objective:', 'a)Objective',
+              '* Objective', '- Objective'
+            ];
+          } else if (subPart === 'TEACHER_ACTIVITIES') {
+            searchPatterns = [
+              ...actPatterns,
+              "TEACHER'S ACTIVITIES", "Teacher's Activities", "Teacher's activities"
+            ];
+          } else if (subPart === 'STUDENT_ACTIVITIES') {
+            searchPatterns = [
+              ...actPatterns,
+              "STUDENTS' ACTIVITIES", "Students' Activities", "Students' activities"
+            ];
+          } else {
+            // Fallback for ACTIVITY_X general (no specific POSITION)
+            searchPatterns = actPatterns;
+          }
+        }
+        // Parse CONSOLIDATION sections
+        else if (marker.startsWith('CONSOLIDATION')) {
+          const parts = marker.replace('CONSOLIDATION_', '').split('_');
+          const subPart = parts.join('_');
+
+          const consolidationPatterns = [
+            'C. Consolidation', 'C.Consolidation', 'Consolidation:',
+            'CONSOLIDATION', 'Consolidation', 'consolidation'
+          ];
+
+          if (subPart === 'ORGANIZATION' || subPart === '' || marker === 'CONSOLIDATION') {
+            searchPatterns = [
+              ...consolidationPatterns,
+              'd) Organization', "TEACHER'S ACTIVITIES"
+            ];
+          } else {
+            searchPatterns = consolidationPatterns;
+          }
+        }
+        // Parse HOMEWORK sections
+        else if (marker.startsWith('HOMEWORK')) {
+          searchPatterns = [
+            'D. Homework', 'D.Homework', 'Homework:',
+            'HOMEWORK', 'Homework', 'homework'
+          ];
+        }
       }
 
       sections.push({
-        marker,
+        marker: `${prefix}_${marker}`,
         content: sectionContent,
         searchPatterns
       });
@@ -464,9 +594,10 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
   // Đếm số section NLS
   const sections = parseAllNLSSections(result);
 
-  // Hiển thị nội dung preview - hỗ trợ tất cả các markers linh hoạt
+  // Hiển thị nội dung preview - hỗ trợ tất cả các markers linh hoạt (Vietnamese + English)
   const getCleanResultForPreview = (content: string): string => {
     return content
+      // ================== VIETNAMESE NLS MARKERS ==================
       .replace(/===NLS_MỤC_TIÊU===/g, '\n**📌 MỤC TIÊU NĂNG LỰC SỐ:**\n')
       // Markers với VỊ_TRÍ đầy đủ: HOẠT_ĐỘNG_X_VỊ_TRÍ
       .replace(/===NLS_HOẠT_ĐỘNG_(\d+)_NỘI_DUNG===/g, '\n**📌 HOẠT ĐỘNG $1 - NỘI DUNG NLS:**\n')
@@ -478,6 +609,30 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       // Fallback cho markers đơn giản: HOẠT_ĐỘNG_X
       .replace(/===NLS_HOẠT_ĐỘNG_(\d+)===/g, '\n**📌 HOẠT ĐỘNG $1 - NLS:**\n')
       .replace(/===NLS_CỦNG_CỐ===/g, '\n**📌 CỦNG CỐ - TÍCH HỢP NLS:**\n')
+
+      // ================== ENGLISH DC MARKERS ==================
+      .replace(/===DC_OBJECTIVES===/g, '\n**📌 DIGITAL COMPETENCE OBJECTIVES:**\n')
+      // WARM UP markers
+      .replace(/===DC_WARM_UP_ORGANIZATION===/g, '\n**📌 WARM UP - DC ORGANIZATION:**\n')
+      .replace(/===DC_WARM_UP_CONTENT===/g, '\n**📌 WARM UP - DC CONTENT:**\n')
+      .replace(/===DC_WARM_UP_OUTCOMES===/g, '\n**📌 WARM UP - DC OUTCOMES:**\n')
+      .replace(/===DC_WARM_UP_OBJECTIVE===/g, '\n**📌 WARM UP - DC OBJECTIVE:**\n')
+      .replace(/===DC_WARM_UP===/g, '\n**📌 WARM UP - DC:**\n')
+      // ACTIVITY markers với POSITION đầy đủ
+      .replace(/===DC_ACTIVITY_(\d+)_CONTENT===/g, '\n**📌 ACTIVITY $1 - DC CONTENT:**\n')
+      .replace(/===DC_ACTIVITY_(\d+)_OUTCOMES===/g, '\n**📌 ACTIVITY $1 - DC OUTCOMES:**\n')
+      .replace(/===DC_ACTIVITY_(\d+)_ORGANIZATION===/g, '\n**📌 ACTIVITY $1 - DC ORGANIZATION:**\n')
+      .replace(/===DC_ACTIVITY_(\d+)_OBJECTIVE===/g, '\n**📌 ACTIVITY $1 - DC OBJECTIVE:**\n')
+      .replace(/===DC_ACTIVITY_(\d+)_TEACHER_ACTIVITIES===/g, '\n**📌 ACTIVITY $1 - TEACHER DC:**\n')
+      .replace(/===DC_ACTIVITY_(\d+)_STUDENT_ACTIVITIES===/g, '\n**📌 ACTIVITY $1 - STUDENT DC:**\n')
+      // Fallback cho ACTIVITY_X đơn giản
+      .replace(/===DC_ACTIVITY_(\d+)===/g, '\n**📌 ACTIVITY $1 - DC:**\n')
+      // CONSOLIDATION markers
+      .replace(/===DC_CONSOLIDATION_ORGANIZATION===/g, '\n**📌 CONSOLIDATION - DC:**\n')
+      .replace(/===DC_CONSOLIDATION===/g, '\n**📌 CONSOLIDATION - DC:**\n')
+      // HOMEWORK markers
+      .replace(/===DC_HOMEWORK===/g, '\n**📌 HOMEWORK - DC:**\n')
+
       .replace(/===END===/g, '\n---\n');
   };
 
