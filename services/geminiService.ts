@@ -1,5 +1,38 @@
 import { GoogleGenAI } from "@google/genai";
 import { LessonInfo, ProcessingOptions, Subject } from "../types";
+
+// Hàm xác định mức độ NLS phù hợp theo cấp lớp
+function getGradeLevelGuidance(grade: number): string {
+  if (grade >= 1 && grade <= 3) {
+    return `
+  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (CẤP TIỂU HỌC ĐẦU):
+  - CHỈ SỬ DỤNG mức CB1 (Cơ bản 1) và CB2 (Cơ bản 2)
+  - Học sinh cần được hướng dẫn từng bước, thao tác đơn giản
+  - Ví dụ phù hợp: Xem video, quan sát hình ảnh, sử dụng phần mềm học tập có hướng dẫn
+  - TRÁNH: Các hoạt động yêu cầu tự tìm kiếm, đánh giá phức tạp`;
+  } else if (grade >= 4 && grade <= 6) {
+    return `
+  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (CẤP TIỂU HỌC CUỐI):
+  - SỬ DỤNG mức CB2 (Cơ bản 2) và TC1 (Trung cấp 1)
+  - Học sinh có thể thực hiện tác vụ độc lập với hướng dẫn rõ ràng
+  - Ví dụ phù hợp: Tìm kiếm thông tin đơn giản, sử dụng MTCT, tạo nội dung cơ bản
+  - TRÁNH: Đánh giá độ tin cậy nguồn, lập trình phức tạp`;
+  } else if (grade >= 7 && grade <= 9) {
+    return `
+  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (CẤP THCS):
+  - SỬ DỤNG mức TC1 (Trung cấp 1) và TC2 (Trung cấp 2)
+  - Học sinh có thể giải quyết vấn đề, lựa chọn công cụ phù hợp
+  - Ví dụ phù hợp: GeoGebra, Excel cơ bản, hợp tác qua Google Docs, tìm kiếm nâng cao
+  - CÓ THỂ: Bắt đầu giới thiệu mức NC1 cho học sinh giỏi`;
+  } else {
+    return `
+  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (CẤP THPT):
+  - SỬ DỤNG mức TC2 (Trung cấp 2) và NC1 (Nâng cao 1)
+  - Học sinh có thể áp dụng linh hoạt, sáng tạo trong bối cảnh mới
+  - Ví dụ phù hợp: Phân tích dữ liệu phức tạp, đánh giá nguồn tin, lập trình Python/Block-code, sử dụng AI
+  - KHUYẾN KHÍCH: Hoạt động yêu cầu tư duy phản biện, sáng tạo nội dung số`;
+  }
+}
 import { SYSTEM_INSTRUCTION, NLS_FRAMEWORK_DATA, SYSTEM_INSTRUCTION_ENGLISH, NLS_FRAMEWORK_DATA_ENGLISH } from "../constants";
 
 // Define the hierarchy of models for fallback
@@ -64,15 +97,18 @@ export const generateNLSLessonPlan = async (
   const frameworkData = isEnglishSubject ? NLS_FRAMEWORK_DATA_ENGLISH : NLS_FRAMEWORK_DATA;
   const systemInstruction = isEnglishSubject ? SYSTEM_INSTRUCTION_ENGLISH : SYSTEM_INSTRUCTION;
 
+  // Lấy hướng dẫn mức độ NLS theo cấp lớp
+  const gradeLevelGuidance = getGradeLevelGuidance(info.grade);
+
   // User prompt - use English for English subject, Vietnamese for others
   const userPrompt = isEnglishSubject ? `
     DIGITAL COMPETENCE FRAMEWORK REFERENCE DATA (Only use when NO PPCT file is provided or to understand competence codes in PPCT):
     ${frameworkData}
 
     LESSON PLAN INPUT INFORMATION:
-    - Textbook: ${info.textbook}
     - Subject: ${info.subject}
     - Grade: ${info.grade}
+    ${gradeLevelGuidance}
     
     ${distributionContext}
 
@@ -98,9 +134,9 @@ export const generateNLSLessonPlan = async (
     ${frameworkData}
 
     THÔNG TIN GIÁO ÁN ĐẦU VÀO:
-    - Bộ sách: ${info.textbook}
     - Môn học: ${info.subject}
     - Khối lớp: ${info.grade}
+    ${gradeLevelGuidance}
     
     ${distributionContext}
 
