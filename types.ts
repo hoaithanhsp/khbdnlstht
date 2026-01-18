@@ -1,8 +1,4 @@
-export enum Textbook {
-  CTST = "Chân trời sáng tạo",
-  KNTT = "Kết nối tri thức",
-  CD = "Cánh diều"
-}
+
 
 export enum Subject {
   TOAN = "Toán",
@@ -22,10 +18,9 @@ export enum Subject {
 }
 
 export interface LessonInfo {
-  textbook: Textbook;
   subject: Subject;
   grade: number;
-  content: string; 
+  content: string;
   distributionContent?: string; // Nội dung phân phối chương trình
 }
 
