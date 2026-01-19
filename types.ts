@@ -14,7 +14,9 @@ export enum Subject {
   TIN = "Tin Học",
   THE_DUC = "Thể Dục",
   NQTN = "Nghệ thuật",
-  HDKH = "Hoạt động trải nghiệm"
+  HDKH = "Hoạt động trải nghiệm",
+  GDQPAN = "Giáo dục Quốc phòng - An ninh",
+  GDDP = "Giáo dục Địa phương"
 }
 
 export interface LessonInfo {
