@@ -134,7 +134,12 @@ const App: React.FC = () => {
             </div>
 
             {/* API Key Config Button */}
-            <div className="flex justify-end">
+            <div className="flex justify-end items-center space-x-3">
+              {!apiKey && (
+                <span className="text-sm text-orange-600 font-medium animate-pulse">
+                  ⚠️ Vui lòng lấy API KEY trước khi sử dụng app
+                </span>
+              )}
               <button
                 onClick={() => setShowApiKeyModal(true)}
                 className="text-sm text-blue-600 hover:text-blue-800 flex items-center space-x-1"
