@@ -33,6 +33,133 @@ function getGradeLevelGuidance(grade: number): string {
   - KHUYẾN KHÍCH: Hoạt động yêu cầu tư duy phản biện, sáng tạo nội dung số`;
   }
 }
+
+// Hàm phân tích đặc thù môn học và đưa ra hướng dẫn NLS phù hợp
+function getSubjectGuidance(subject: Subject): string {
+  switch (subject) {
+    case Subject.TOAN:
+      return `
+📚 ĐẶC THÙ MÔN TOÁN - HƯỚNG DẪN NLS:
+- ƯU TIÊN: Sử dụng công cụ tính toán số (MTCT, GeoGebra, Excel, Desmos)
+- NLS PHÙ HỢP: 5.2 (Xác định nhu cầu công nghệ), 3.4 (Lập trình), 1.1 (Tìm kiếm dữ liệu)
+- VÍ DỤ: Vẽ đồ thị hàm số bằng GeoGebra, tính toán bằng MTCT, lập bảng tính Excel
+- CHÚ Ý: Công thức toán học cần viết dạng LaTeX ($x^2$)`;
+
+    case Subject.VAN:
+      return `
+📚 ĐẶC THÙ MÔN NGỮ VĂN - HƯỚNG DẪN NLS:
+- ƯU TIÊN: Khai thác thông tin, sáng tạo nội dung, giao tiếp hợp tác
+- NLS PHÙ HỢP: 1.1, 1.2 (Tìm kiếm, đánh giá thông tin), 2.2, 2.4 (Chia sẻ, hợp tác), 3.1 (Sáng tạo nội dung)
+- VÍ DỤ: Tìm kiếm tài liệu văn học trực tuyến, viết bài trên Google Docs, thảo luận nhóm qua Padlet
+- CHÚ Ý: Đánh giá độ tin cậy nguồn tư liệu văn học, tránh thông tin sai lệch`;
+
+    case Subject.LY:
+    case Subject.HOA:
+    case Subject.SINH:
+      return `
+📚 ĐẶC THÙ MÔN KHTN (${subject}) - HƯỚNG DẪN NLS:
+- ƯU TIÊN: Mô phỏng thí nghiệm, thu thập dữ liệu, phân tích kết quả
+- NLS PHÙ HỢP: 5.2 (Công cụ giải quyết vấn đề), 1.1, 1.2 (Tìm kiếm, đánh giá dữ liệu), 3.1 (Tạo nội dung)
+- VÍ DỤ: Sử dụng phần mềm mô phỏng thí nghiệm (PhET), vẽ biểu đồ bằng Excel, tra cứu dữ liệu khoa học
+- CHÚ Ý: Xác minh tính chính xác của dữ liệu khoa học từ các nguồn đáng tin cậy`;
+
+    case Subject.ANH:
+      return `
+📚 ĐẶC THÙ MÔN TIẾNG ANH - HƯỚNG DẪN NLS:
+- ƯU TIÊN: Công cụ học ngôn ngữ, giao tiếp trực tuyến, sáng tạo nội dung đa phương tiện
+- NLS PHÙ HỢP: 2.1, 2.4 (Tương tác, hợp tác), 1.1 (Tìm kiếm), 3.1 (Sáng tạo nội dung)
+- VÍ DỤ: Sử dụng từ điển trực tuyến, luyện phát âm qua app, tạo video bài thuyết trình
+- CHÚ Ý: Khuyến khích sử dụng các nền tảng học tiếng Anh (Duolingo, Quizlet, Kahoot)`;
+
+    case Subject.SU:
+    case Subject.DIA:
+      return `
+📚 ĐẶC THÙ MÔN KHXH (${subject}) - HƯỚNG DẪN NLS:
+- ƯU TIÊN: Tìm kiếm tư liệu, đánh giá nguồn tin, trình bày đa phương tiện
+- NLS PHÙ HỢP: 1.1, 1.2 (Tìm kiếm, đánh giá nguồn), 2.2 (Chia sẻ), 3.1 (Sáng tạo nội dung)
+- VÍ DỤ: Tra cứu bản đồ trực tuyến, tìm hiểu tài liệu lịch sử số hóa, thuyết trình bằng PowerPoint
+- CHÚ Ý: Đánh giá độ tin cậy của các nguồn tư liệu lịch sử/địa lý`;
+
+    case Subject.TIN:
+      return `
+📚 ĐẶC THÙ MÔN TIN HỌC - HƯỚNG DẪN NLS:
+- ƯU TIÊN: Lập trình, an toàn thông tin, giải quyết lỗi kỹ thuật
+- NLS PHÙ HỢP: 3.4 (Lập trình), 4.1, 4.2 (An toàn, bảo mật), 5.1 (Giải quyết lỗi), 6.2 (Sử dụng AI)
+- VÍ DỤ: Viết code Python/Scratch, thiết lập bảo mật tài khoản, debug chương trình
+- CHÚ Ý: Môn này là trọng tâm của NLS, tích hợp tự nhiên vào mọi hoạt động`;
+
+    case Subject.GDCD:
+      return `
+📚 ĐẶC THÙ MÔN GDCD - HƯỚNG DẪN NLS:
+- ƯU TIÊN: Tham gia công dân số, văn hóa mạng, bảo vệ quyền riêng tư
+- NLS PHÙ HỢP: 2.3 (Công dân số), 2.5 (Văn hóa mạng), 4.2 (Bảo vệ dữ liệu), 1.2 (Đánh giá tin giả)
+- VÍ DỤ: Nhận diện thông tin sai lệch, ứng xử văn minh trên mạng, bảo vệ thông tin cá nhân
+- CHÚ Ý: Giáo dục ý thức công dân số có trách nhiệm`;
+
+    case Subject.GDQPAN:
+      return `
+📚 ĐẶC THÙ MÔN GDQP-AN - HƯỚNG DẪN NLS:
+- ƯU TIÊN: An ninh mạng, bảo vệ thông tin quốc phòng, nhận diện thông tin xấu độc
+- NLS PHÙ HỢP: 4.1, 4.2 (Bảo vệ thiết bị, dữ liệu), 2.3 (Trách nhiệm công dân), 1.2 (Đánh giá thông tin)
+- VÍ DỤ: Nhận diện và phòng chống thông tin xấu độc trên mạng, bảo mật thông tin cá nhân và quốc phòng
+- CHÚ Ý ĐẶC BIỆT: 
+  + Tích hợp giáo dục an ninh mạng, phòng chống tội phạm công nghệ cao
+  + Nhận biết các thủ đoạn lừa đảo, tuyên truyền xuyên tạc trên không gian mạng
+  + Bảo vệ bí mật quốc gia, thông tin nhạy cảm về quốc phòng an ninh
+  + Ý thức trách nhiệm bảo vệ chủ quyền số quốc gia`;
+
+    case Subject.GDDP:
+      return `
+📚 ĐẶC THÙ MÔN GIÁO DỤC ĐỊA PHƯƠNG - HƯỚNG DẪN NLS:
+- ƯU TIÊN: Khai thác thông tin địa phương, sáng tạo nội dung quảng bá văn hóa, hợp tác cộng đồng
+- NLS PHÙ HỢP: 1.1 (Tìm kiếm thông tin), 2.2, 2.4 (Chia sẻ, hợp tác), 3.1 (Sáng tạo nội dung)
+- VÍ DỤ: Tìm hiểu di sản văn hóa địa phương qua các nguồn số, tạo video giới thiệu quê hương
+- CHÚ Ý ĐẶC BIỆT:
+  + Sử dụng công nghệ số để tìm hiểu, lưu giữ và quảng bá văn hóa địa phương
+  + Tạo bản đồ số về các địa điểm du lịch, di tích lịch sử địa phương
+  + Sưu tầm và số hóa các tài liệu về lịch sử, văn hóa, con người địa phương
+  + Kết nối cộng đồng qua các nền tảng số để bảo tồn và phát triển giá trị địa phương`;
+
+    case Subject.CONG_NGHE:
+      return `
+📚 ĐẶC THÙ MÔN CÔNG NGHỆ - HƯỚNG DẪN NLS:
+- ƯU TIÊN: Thiết kế kỹ thuật số, mô phỏng quy trình, giải quyết vấn đề công nghệ
+- NLS PHÙ HỢP: 5.2 (Xác định giải pháp công nghệ), 3.1 (Sáng tạo nội dung), 5.3 (Sử dụng sáng tạo)
+- VÍ DỤ: Vẽ thiết kế bằng phần mềm CAD, mô phỏng quy trình sản xuất, tìm hiểu công nghệ mới
+- CHÚ Ý: Kết hợp thực hành với công cụ số để nâng cao hiệu quả`;
+
+    case Subject.THE_DUC:
+      return `
+📚 ĐẶC THÙ MÔN THỂ DỤC - HƯỚNG DẪN NLS:
+- ƯU TIÊN: Theo dõi sức khỏe, học kỹ thuật qua video, bảo vệ sức khỏe số
+- NLS PHÙ HỢP: 4.3 (Bảo vệ sức khỏe), 1.1 (Tìm kiếm thông tin), 2.2 (Chia sẻ)
+- VÍ DỤ: Xem video hướng dẫn kỹ thuật, sử dụng app theo dõi sức khỏe, chia sẻ thành tích
+- CHÚ Ý: Cân bằng thời gian sử dụng thiết bị số và hoạt động thể chất`;
+
+    case Subject.NQTN:
+      return `
+📚 ĐẶC THÙ MÔN NGHỆ THUẬT - HƯỚNG DẪN NLS:
+- ƯU TIÊN: Sáng tạo nghệ thuật số, chia sẻ tác phẩm, bản quyền sáng tạo
+- NLS PHÙ HỢP: 3.1 (Sáng tạo nội dung), 3.3 (Bản quyền), 2.2 (Chia sẻ)
+- VÍ DỤ: Vẽ tranh số, chỉnh sửa ảnh/video, tạo nhạc số, triển lãm trực tuyến
+- CHÚ Ý: Giáo dục về bản quyền tác phẩm nghệ thuật`;
+
+    case Subject.HDKH:
+      return `
+📚 ĐẶC THÙ MÔN HOẠT ĐỘNG TRẢI NGHIỆM - HƯỚNG DẪN NLS:
+- ƯU TIÊN: Hợp tác nhóm trực tuyến, quản lý dự án, giao tiếp số
+- NLS PHÙ HỢP: 2.4 (Hợp tác), 2.1 (Tương tác), 3.1 (Sáng tạo nội dung), 1.3 (Quản lý dữ liệu)
+- VÍ DỤ: Lập kế hoạch dự án trên Trello, họp nhóm qua Google Meet, báo cáo bằng slide
+- CHÚ Ý: Phát triển kỹ năng làm việc nhóm và quản lý dự án số`;
+
+    default:
+      return `
+📚 HƯỚNG DẪN NLS CHUNG:
+- Tích hợp các năng lực số phù hợp với nội dung bài học
+- Ưu tiên các năng lực: Tìm kiếm thông tin, Sáng tạo nội dung, Hợp tác trực tuyến
+- Chú ý bảo vệ an toàn thông tin và văn hóa mạng`;
+  }
+}
 import { SYSTEM_INSTRUCTION, NLS_FRAMEWORK_DATA, SYSTEM_INSTRUCTION_ENGLISH, NLS_FRAMEWORK_DATA_ENGLISH } from "../constants";
 
 // Define the hierarchy of models for fallback
@@ -100,6 +227,9 @@ export const generateNLSLessonPlan = async (
   // Lấy hướng dẫn mức độ NLS theo cấp lớp
   const gradeLevelGuidance = getGradeLevelGuidance(info.grade);
 
+  // Lấy hướng dẫn đặc thù môn học
+  const subjectGuidance = getSubjectGuidance(info.subject);
+
   // User prompt - use English for English subject, Vietnamese for others
   const userPrompt = isEnglishSubject ? `
     DIGITAL COMPETENCE FRAMEWORK REFERENCE DATA (Only use when NO PPCT file is provided or to understand competence codes in PPCT):
@@ -109,6 +239,7 @@ export const generateNLSLessonPlan = async (
     - Subject: ${info.subject}
     - Grade: ${info.grade}
     ${gradeLevelGuidance}
+    ${subjectGuidance}
     
     ${distributionContext}
 
@@ -137,6 +268,7 @@ export const generateNLSLessonPlan = async (
     - Môn học: ${info.subject}
     - Khối lớp: ${info.grade}
     ${gradeLevelGuidance}
+    ${subjectGuidance}
     
     ${distributionContext}
 
