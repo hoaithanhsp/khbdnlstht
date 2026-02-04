@@ -48,6 +48,10 @@ const App: React.FC = () => {
     setShowApiKeyModal(false);
   };
 
+  // Progress state for simulated progress bar
+  const [progress, setProgress] = useState<number>(0);
+  const [progressText, setProgressText] = useState<string>('');
+
   const handleProcess = async () => {
     if (!lessonContent || lessonContent.trim().length === 0) {
       setError("Vui lòng tải lên file giáo án (Giáo án trống hoặc chưa được tải).");
@@ -57,6 +61,28 @@ const App: React.FC = () => {
     setLoading(true);
     setError(null);
     setResult(null);
+    setProgress(0);
+    setProgressText('Đang chuẩn bị...');
+
+    // Simulated progress timer - increases progress over time to show activity
+    const progressSteps = [
+      { percent: 10, text: 'Đang phân tích cấu trúc giáo án...', delay: 1000 },
+      { percent: 25, text: 'Đang xác định các hoạt động dạy học...', delay: 3000 },
+      { percent: 40, text: 'Đang tích hợp năng lực số...', delay: 6000 },
+      { percent: 55, text: 'Đang lựa chọn vị trí chèn NLS...', delay: 10000 },
+      { percent: 70, text: 'Đang tạo nội dung NLS chi tiết...', delay: 15000 },
+      { percent: 85, text: 'Đang hoàn thiện giáo án...', delay: 25000 },
+      { percent: 95, text: 'Sắp hoàn thành...', delay: 40000 },
+    ];
+
+    const timers: NodeJS.Timeout[] = [];
+    progressSteps.forEach(step => {
+      const timer = setTimeout(() => {
+        setProgress(step.percent);
+        setProgressText(step.text);
+      }, step.delay);
+      timers.push(timer);
+    });
 
     try {
       // Pass both contents to service
@@ -74,11 +100,15 @@ const App: React.FC = () => {
         throw new Error("AI trả về kết quả rỗng. Vui lòng thử lại với file giáo án rõ ràng hơn.");
       }
 
+      setProgress(100);
+      setProgressText('Hoàn thành!');
       setResult(generatedText);
     } catch (err: any) {
       console.error("Process Error:", err);
       setError(err.message || "Đã xảy ra lỗi không xác định khi kết nối với AI.");
     } finally {
+      // Clear all timers
+      timers.forEach(timer => clearTimeout(timer));
       setLoading(false);
     }
   };
@@ -217,7 +247,7 @@ const App: React.FC = () => {
 
         {/* Result Section */}
         <div className="mt-8">
-          <ResultDisplay result={result} loading={loading} originalDocx={originalDocx} />
+          <ResultDisplay result={result} loading={loading} originalDocx={originalDocx} progress={progress} progressText={progressText} />
         </div>
       </main>
 

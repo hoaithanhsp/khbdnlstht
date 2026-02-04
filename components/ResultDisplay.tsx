@@ -24,6 +24,8 @@ interface ResultDisplayProps {
   result: string | null;
   loading: boolean;
   originalDocx?: OriginalDocxFile | null;
+  progress?: number;
+  progressText?: string;
 }
 
 // Interface cho các section NLS đã parse
@@ -33,7 +35,7 @@ interface NLSSection {
   searchPatterns: string[]; // Các pattern để tìm trong file gốc
 }
 
-const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, originalDocx }) => {
+const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, originalDocx, progress = 0, progressText = '' }) => {
   const [showPreview, setShowPreview] = useState(false);
   const [isGeneratingDoc, setIsGeneratingDoc] = useState(false);
 
@@ -575,10 +577,47 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
 
   if (loading) {
     return (
-      <div className="bg-white p-12 rounded-xl shadow-sm border border-blue-100 flex flex-col items-center justify-center min-h-[300px]">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-blue-600 mb-6"></div>
-        <h3 className="text-lg font-semibold text-blue-900 animate-pulse">Đang xử lý...</h3>
-        <p className="text-slate-500 mt-2 text-sm">Đang phân tích giáo án và tích hợp năng lực số...</p>
+      <div className="bg-white p-8 rounded-xl shadow-sm border border-blue-100 flex flex-col items-center justify-center min-h-[300px]">
+        {/* Progress Circle */}
+        <div className="relative w-24 h-24 mb-6">
+          <svg className="w-full h-full transform -rotate-90">
+            <circle
+              cx="48" cy="48" r="40"
+              stroke="#e2e8f0" strokeWidth="8" fill="none"
+            />
+            <circle
+              cx="48" cy="48" r="40"
+              stroke="#3b82f6" strokeWidth="8" fill="none"
+              strokeLinecap="round"
+              strokeDasharray={`${2 * Math.PI * 40}`}
+              strokeDashoffset={`${2 * Math.PI * 40 * (1 - progress / 100)}`}
+              className="transition-all duration-500 ease-out"
+            />
+          </svg>
+          <div className="absolute inset-0 flex items-center justify-center">
+            <span className="text-2xl font-bold text-blue-600">{progress}%</span>
+          </div>
+        </div>
+
+        {/* Progress Bar */}
+        <div className="w-full max-w-md mb-4">
+          <div className="h-3 bg-slate-200 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full transition-all duration-500 ease-out"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Status Text */}
+        <h3 className="text-lg font-semibold text-blue-900">{progressText || 'Đang xử lý...'}</h3>
+        <p className="text-slate-400 mt-2 text-sm text-center max-w-md">
+          Powered by Gemini AI
+        </p>
+
+        <div className="mt-4 text-xs text-slate-400 text-center">
+          <p className="text-amber-500 font-medium">💡 Vui lòng không đóng trang này</p>
+        </div>
       </div>
     );
   }
