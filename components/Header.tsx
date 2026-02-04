@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, GraduationCap, Settings } from 'lucide-react';
+import { BookOpen, GraduationCap, Settings, Key } from 'lucide-react';
 
 interface HeaderProps {
   onOpenSettings: () => void;
@@ -19,14 +19,19 @@ const Header: React.FC<HeaderProps> = ({ onOpenSettings }) => {
           </div>
         </div>
         <div className="flex items-center space-x-3">
+          {/* API Key Settings Button with Red Guide Text */}
           <button
             onClick={onOpenSettings}
-            className="p-2 hover:bg-blue-700 rounded-full transition-colors text-blue-100 hover:text-white"
+            className="flex items-center space-x-2 bg-white/10 hover:bg-white/20 px-4 py-2 rounded-lg transition-colors"
             title="Cài đặt API Key"
           >
-            <Settings size={20} />
+            <Key size={18} className="text-yellow-300" />
+            <span className="hidden md:inline text-red-300 font-medium text-sm">
+              Lấy API key để sử dụng app
+            </span>
+            <Settings size={18} className="text-white" />
           </button>
-          <div className="hidden md:flex items-center space-x-2 text-blue-100 bg-blue-700 px-4 py-2 rounded-full text-sm">
+          <div className="hidden lg:flex items-center space-x-2 text-blue-100 bg-blue-700 px-4 py-2 rounded-full text-sm">
             <BookOpen size={16} />
             <span>Powered by Gemini</span>
           </div>
