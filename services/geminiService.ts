@@ -302,17 +302,17 @@ export const generateNLSLessonPlan = async (
     📋 CÁCH TÍCH HỢP NĂNG LỰC AI VÀO GIÁO ÁN (2 VỊ TRÍ):
     
     ═══════════════════════════════════════════════════════════
-    📍 VỊ TRÍ 1: PHẦN I. MỤC TIÊU - Dưới mục "Về năng lực" hoặc "Năng lực"
+    📍 VỊ TRÍ 1: PHẦN I. MỤC TIÊU (NGHIÊM NGẶT - NL AI NGAY SAU NLS)
     ═══════════════════════════════════════════════════════════
-    - Trong phần I. MỤC TIÊU (hoặc I. Mục tiêu) ở đầu giáo án
-    - Tìm mục "Về năng lực", "Năng lực", hoặc "2. Năng lực" (trong đó có Năng lực số)
-    - Cấu trúc thường là:
-      + Năng lực chung: ...
-      + Năng lực đặc thù: ...
-      + Năng lực số: ... (màu đỏ)
-      + <blue>Năng lực trí tuệ nhân tạo (AI): ...</blue> ← THÊM NGAY SAU NLS
+    - Trong phần I. MỤC TIÊU, SAU mục "2. Về năng lực" hoặc "Năng lực chung"
+    - ⚠️ NGHIÊM NGẶT: Năng lực AI phải xếp NGAY SAU Năng lực số, không tách rời
+    - Cấu trúc bắt buộc trong phần MỤC TIÊU:
+      <red>- Năng lực số:</red>
+      <red>  + Nội dung NLS</red>
+      <blue>- Năng lực trí tuệ nhân tạo (AI):</blue>  ← NGAY SAU NLS
+      <blue>  + AI.X.Y: Nội dung năng lực AI</blue>
     
-    - VÍ DỤ THÊM MỤC TIÊU NĂNG LỰC AI:
+    - VÍ DỤ ĐÚNG (NL AI ngay sau NLS):
       <blue>- Năng lực trí tuệ nhân tạo (AI):</blue>
       <blue>  + AI.3.2: Sử dụng công cụ AI (ChatGPT, Gemini) hỗ trợ học tập.</blue>
       <blue>  + AI.1.2: Cộng tác hiệu quả với hệ thống AI để giải quyết vấn đề.</blue>
