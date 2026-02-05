@@ -58,23 +58,23 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       // ================== VIETNAMESE NLS MARKERS ==================
       if (prefix === 'NLS') {
         if (marker === 'MỤC_TIÊU') {
-          // Chèn NLS Mục tiêu SAU phần "Về năng lực" hoặc "2. Năng lực" trong I. MỤC TIÊU
+          // Chèn NLS Mục tiêu SAU phần "Về năng lực" TRONG mục I. MỤC TIÊU
           searchPatterns = [
             // ƯU TIÊN CAO NHẤT: Tìm "Về năng lực" với các biến thể
             '2. Về năng lực', '2.Về năng lực', '2 .Về năng lực',
             'Về năng lực', 'VỀ NĂNG LỰC', 'về năng lực',
             '2. Năng lực', '2.Năng lực', 'b) Năng lực', 'b. Năng lực',
-            // Tìm các mục con của Năng lực (in đậm hoặc không)
+            // Tìm nội dung cuối cùng của mục Năng lực
+            'Năng lực mô hình hóa', 'năng lực mô hình hóa',
+            'Năng lực giải quyết', 'năng lực giải quyết',
             'Năng lực chung', 'NĂNG LỰC CHUNG', 'năng lực chung',
             'Năng lực đặc thù', 'năng lực đặc thù',
-            'Năng lực:', 'năng lực:',
-            // Fallback 1: Tìm "Về phẩm chất" (thường ở sau năng lực)
-            '3. Về phẩm chất', '3.Về phẩm chất', 'Về phẩm chất',
-            '3. Thái độ', 'c) Thái độ', 'Thái độ',
-            'Phẩm chất', 'phẩm chất',
-            // Fallback 2: Tìm "II." (phần tiếp theo) để chèn trước nó
-            'II. THIẾT BỊ', 'II. Thiết bị', 'II. CHUẨN BỊ',
-            // Fallback cuối cùng: MỤC TIÊU chung
+            // Tìm các nội dung trong mục năng lực
+            'ý thức tìm tòi', 'khám phá', 'sáng tạo cho HS',
+            'làm việc nhóm', 'hứng thú học tập',
+            // Fallback - tìm Kiến thức/Mục tiêu chung (để chèn sau đó)
+            '1. Về kiến thức', '1.Về kiến thức', 'Về kiến thức',
+            'a) Kiến thức', 'a. Kiến thức', '1. Kiến thức',
             'I. MỤC TIÊU', 'I. Mục tiêu', 'MỤC TIÊU'
           ];
         }
