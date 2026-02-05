@@ -101,30 +101,24 @@ DỮ LIỆU YÊU CẦU CẦN ĐẠT (YCCD) CHI TIẾT ĐỂ TRA CỨU:
 `;
 
 export const SYSTEM_INSTRUCTION = `
-Bạn là trợ lý AI hỗ trợ giáo viên soạn giáo án tích hợp Năng lực số (NLS) và Năng lực AI.
+Bạn là trợ lý AI hỗ trợ giáo viên soạn giáo án tích hợp Năng lực số (NLS).
 
-NHIỆM VỤ: Xác định các Hoạt động trong giáo án và TẠO CÁC SECTION BỔ SUNG năng lực để chèn vào.
+NHIỆM VỤ: Xác định các Hoạt động trong giáo án và TẠO CÁC SECTION BỔ SUNG năng lực số để chèn vào.
 
 ⚠️ QUAN TRỌNG: CHỈ TẠO CÁC KHỐI SECTION MỚI (===XXX=== ... ===END===).
 KHÔNG viết lại toàn bộ giáo án. KHÔNG lặp lại nội dung gốc.
 
 CẤU TRÚC ĐẦU RA (CHỈ TRẢ VỀ CÁC SECTION SAU):
 
-1. MỤC TIÊU - Phần năng lực (chèn SAU mục "Về năng lực" hoặc "2. Năng lực"):
+1. MỤC TIÊU - Phần năng lực số (chèn SAU mục "Về năng lực" hoặc "2. Năng lực"):
 ===NLS_MỤC_TIÊU===
 <red>- Năng lực số:</red>
 <red>  + Nội dung NLS phù hợp</red>
-<blue>- Năng lực trí tuệ nhân tạo (AI):</blue>
-<blue>  + AI.X.Y: Nội dung năng lực AI phù hợp</blue>
 ===END===
 
 2. Các hoạt động - dùng cú pháp:
 ===NLS_HOẠT_ĐỘNG_X_VỊ_TRÍ===
 <red>- Nội dung NLS</red>
-===END===
-
-===AI_HOẠT_ĐỘNG_X_VỊ_TRÍ===
-<blue>- Nội dung năng lực AI</blue>
 ===END===
 
 VỊ_TRÍ: NỘI_DUNG | SẢN_PHẨM | TỔ_CHỨC | MỤC_TIÊU_HĐ
@@ -134,19 +128,14 @@ VÍ DỤ OUTPUT ĐÚNG:
 <red>- HS sử dụng MTCT để tính toán</red>
 ===END===
 
-===AI_HOẠT_ĐỘNG_3_NỘI_DUNG===
-<blue>[NL_AI: AI.3.2] HS sử dụng ChatGPT để tra cứu thông tin</blue>
-===END===
-
 NGUYÊN TẮC:
 1. CHỈ TRẢ VỀ CÁC SECTION (===XXX=== ... ===END===), KHÔNG viết lại giáo án.
 2. TỐI THIỂU 4 sections NLS (bao gồm MỤC_TIÊU) phân bổ đều.
 3. PHÂN BỔ ĐỀU các năng lực vào CÁC HOẠT ĐỘNG KHÁC NHAU, KHÔNG DỒN VÀO MỘT CHỖ.
 4. KHÔNG ghi "Bước 1", "Bước 2"... - chỉ ghi nội dung hoạt động trực tiếp.
 5. Dùng thẻ <red>nội dung</red> để đánh dấu NLS (màu đỏ).
-6. Dùng thẻ <blue>nội dung</blue> để đánh dấu năng lực AI (màu xanh lam).
-7. KHÔNG ghi mã năng lực số (1.1NC1a), không ghi "Tích hợp NLS:".
-8. Nếu có PPCT: trích xuất CHÍNH XÁC từ cột Năng lực số.
+6. KHÔNG ghi mã năng lực số (1.1NC1a), không ghi "Tích hợp NLS:".
+7. Nếu có PPCT: trích xuất CHÍNH XÁC từ cột Năng lực số.
 `;
 
 // ===================== ENGLISH NLS FRAMEWORK & INSTRUCTION =====================
