@@ -299,25 +299,39 @@ export const generateNLSLessonPlan = async (
     
     ${getAICompetenceGuidance(info.grade)}
     
-    📋 CÁCH TÍCH HỢP NĂNG LỰC AI VÀO GIÁO ÁN:
+    📋 CÁCH TÍCH HỢP NĂNG LỰC AI VÀO GIÁO ÁN (QUAN TRỌNG - 2 VỊ TRÍ):
     
-    1. Thêm mục tiêu năng lực AI vào phần MỤC TIÊU:
-       - Viết riêng mục: <blue>5. Năng lực trí tuệ nhân tạo:</blue>
-       - Ghi rõ mã năng lực: <blue>- AI.3.2: Sử dụng công cụ AI hỗ trợ học tập.</blue>
+    ═══════════════════════════════════════════════════════════
+    📍 VỊ TRÍ 1: PHẦN I. MỤC TIÊU (ngay sau Năng lực số)
+    ═══════════════════════════════════════════════════════════
+    - Trong phần I. MỤC TIÊU của giáo án, tìm mục "Năng lực số" (hoặc "4. Năng lực số")
+    - THÊM NGAY SAU ĐÓ mục mới: <blue>5. Năng lực trí tuệ nhân tạo (AI):</blue>
+    - Liệt kê các năng lực AI phù hợp với bài học, ví dụ:
+      <blue>- AI.3.2: Sử dụng công cụ AI hỗ trợ học tập (ChatGPT, Gemini...).</blue>
+      <blue>- AI.1.2: Cộng tác hiệu quả với hệ thống AI để giải quyết vấn đề.</blue>
     
-    2. Tích hợp vào HOẠT ĐỘNG DẠY HỌC:
-       - Chèn hoạt động sử dụng AI vào tiến trình dạy học
-       - Đánh dấu bằng thẻ <blue>...</blue> để hiển thị màu xanh lam
-       - Ví dụ: <blue>[NL_AI: AI.3.2] HS sử dụng ChatGPT để tìm hiểu khái niệm mới</blue>
+    ═══════════════════════════════════════════════════════════
+    📍 VỊ TRÍ 2: CÁC HOẠT ĐỘNG DẠY HỌC (phân bổ khắp tiến trình)
+    ═══════════════════════════════════════════════════════════
+    - Giống như cách tích hợp Năng lực số vào các hoạt động
+    - Chèn hoạt động sử dụng AI vào các bước phù hợp trong tiến trình dạy học
+    - Có thể tích hợp vào: Hoạt động Khởi động, Hình thành kiến thức, Luyện tập, Vận dụng
+    - VÍ DỤ TÍCH HỢP VÀO HOẠT ĐỘNG:
+      + Trong phần "Nội dung": <blue>[NL_AI: AI.3.2] HS sử dụng ChatGPT để tra cứu thông tin về chủ đề bài học.</blue>
+      + Trong phần "Tổ chức thực hiện": <blue>[NL_AI: AI.1.2] GV hướng dẫn HS đặt câu hỏi cho AI và đánh giá câu trả lời.</blue>
+      + Trong phần "Sản phẩm": <blue>[NL_AI: AI.3.2] Bài tóm tắt được hỗ trợ bởi công cụ AI.</blue>
     
-    3. QUY TẮC ĐỊNH DẠNG:
-       - Dùng thẻ <blue>...</blue> cho TẤT CẢ nội dung liên quan đến năng lực AI
-       - Phân biệt với năng lực số (dùng thẻ <u>...</u>)
+    ═══════════════════════════════════════════════════════════
+    📝 QUY TẮC ĐỊNH DẠNG (BẮT BUỘC):
+    ═══════════════════════════════════════════════════════════
+    - Dùng thẻ <blue>...</blue> cho TẤT CẢ nội dung liên quan đến năng lực AI
+    - Năng lực AI hiển thị MÀU XANH LAM để phân biệt với Năng lực số (màu đỏ)
+    - Mã năng lực AI có dạng: AI.X.Y (ví dụ: AI.1.2, AI.3.2, AI.2.1)
     
-    4. LƯU Ý:
-       - Chỉ tích hợp 1-2 năng lực AI phù hợp nhất với bài học
-       - Năng lực AI phải phù hợp với cấp lớp và nội dung bài
-       - Hoạt động AI phải thực tế, khả thi trong điều kiện trường học
+    ⚠️ LƯU Ý QUAN TRỌNG:
+    - Chỉ tích hợp 1-2 năng lực AI phù hợp nhất với nội dung bài học
+    - Hoạt động AI phải thực tế, khả thi trong điều kiện trường học Việt Nam
+    - Năng lực AI phải phù hợp với cấp lớp (xem hướng dẫn theo cấp lớp ở trên)
     =========================================================
     `;
   }
