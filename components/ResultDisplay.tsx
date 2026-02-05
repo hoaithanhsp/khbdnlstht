@@ -39,16 +39,16 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
   const [showPreview, setShowPreview] = useState(false);
   const [isGeneratingDoc, setIsGeneratingDoc] = useState(false);
 
-  // Parse tất cả các section NLS từ kết quả AI (supports both Vietnamese NLS_ and English DC_ markers)
+  // Parse tất cả các section NLS từ kết quả AI (supports both Vietnamese NLS_, English DC_, and AI_ markers)
   const parseAllNLSSections = (content: string): NLSSection[] => {
     const sections: NLSSection[] = [];
 
-    // Regex để tìm tất cả các section: ===NLS_XXX=== hoặc ===DC_XXX=== ... ===END===
-    const sectionRegex = /===(NLS|DC)_([^=]+)===([\s\S]*?)===END===/g;
+    // Regex để tìm tất cả các section: ===NLS_XXX=== hoặc ===DC_XXX=== hoặc ===AI_XXX=== ... ===END===
+    const sectionRegex = /===(NLS|DC|AI)_([^=]+)===([\s\S]*?)===END===/g;
     let match;
 
     while ((match = sectionRegex.exec(content)) !== null) {
-      const prefix = match[1]; // NLS or DC
+      const prefix = match[1]; // NLS, DC, or AI
       const marker = match[2].trim();
       const sectionContent = match[3].trim();
 
@@ -279,6 +279,52 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
             'D. Homework', 'D.Homework', 'Homework:',
             'HOMEWORK', 'Homework', 'homework'
           ];
+        }
+      }
+      // ================== AI COMPETENCE MARKERS ==================
+      else if (prefix === 'AI') {
+        // Parse AI_HOẠT_ĐỘNG_X_VỊ_TRÍ markers
+        if (marker.startsWith('HOẠT_ĐỘNG_')) {
+          const parts = marker.replace('HOẠT_ĐỘNG_', '').split('_');
+          const actNum = parts[0]; // Số hoạt động
+          const subPart = parts.slice(1).join('_'); // VỊ_TRÍ: NỘI_DUNG, SẢN_PHẨM, TỔ_CHỨC
+
+          // Tìm Hoạt động X trước
+          const actPatterns = [
+            `Hoạt động ${actNum}:`, `Hoạt động ${actNum}.`, `Hoạt động ${actNum} `,
+            `**Hoạt động ${actNum}`, `HOẠT ĐỘNG ${actNum}`, `HĐ ${actNum}:`,
+            `Hoạt động ${actNum}`, `HĐ${actNum}`, `hoạt động ${actNum}`
+          ];
+
+          if (subPart === 'NỘI_DUNG') {
+            searchPatterns = [
+              ...actPatterns,
+              'b) Nội dung', 'b. Nội dung', 'Nội dung:', 'b)Nội dung',
+              '* Nội dung', '- Nội dung', 'NỘI DUNG'
+            ];
+          } else if (subPart === 'SẢN_PHẨM') {
+            searchPatterns = [
+              ...actPatterns,
+              'c) Sản phẩm', 'c. Sản phẩm', 'Sản phẩm:', 'c)Sản phẩm',
+              '* Sản phẩm', '- Sản phẩm', 'SẢN PHẨM'
+            ];
+          } else if (subPart === 'TỔ_CHỨC') {
+            searchPatterns = [
+              ...actPatterns,
+              'd) Tổ chức thực hiện', 'd. Tổ chức thực hiện', 'd)Tổ chức',
+              'Tổ chức thực hiện', 'd) Tổ chức', 'd. Tổ chức',
+              '* Tổ chức', 'TỔ CHỨC THỰC HIỆN'
+            ];
+          } else if (subPart === 'MỤC_TIÊU_HĐ') {
+            searchPatterns = [
+              ...actPatterns,
+              'a) Mục tiêu', 'a. Mục tiêu', 'Mục tiêu:', 'a)Mục tiêu',
+              '* Mục tiêu', '- Mục tiêu'
+            ];
+          } else {
+            // Fallback cho AI_HOẠT_ĐỘNG_X chung
+            searchPatterns = actPatterns;
+          }
         }
       }
 
@@ -681,6 +727,14 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       .replace(/===DC_CONSOLIDATION===/g, '\n**📌 CONSOLIDATION - DC:**\n')
       // HOMEWORK markers
       .replace(/===DC_HOMEWORK===/g, '\n**📌 HOMEWORK - DC:**\n')
+
+      // ================== AI COMPETENCE MARKERS ==================
+      .replace(/===AI_HOẠT_ĐỘNG_(\d+)_NỘI_DUNG===/g, '\n**🤖 HOẠT ĐỘNG $1 - NĂNG LỰC AI (NỘI DUNG):**\n')
+      .replace(/===AI_HOẠT_ĐỘNG_(\d+)_SẢN_PHẨM===/g, '\n**🤖 HOẠT ĐỘNG $1 - NĂNG LỰC AI (SẢN PHẨM):**\n')
+      .replace(/===AI_HOẠT_ĐỘNG_(\d+)_TỔ_CHỨC===/g, '\n**🤖 HOẠT ĐỘNG $1 - NĂNG LỰC AI (TỔ CHỨC):**\n')
+      .replace(/===AI_HOẠT_ĐỘNG_(\d+)_MỤC_TIÊU_HĐ===/g, '\n**🤖 HOẠT ĐỘNG $1 - NĂNG LỰC AI (MỤC TIÊU):**\n')
+      // Fallback cho AI_HOẠT_ĐỘNG_X đơn giản
+      .replace(/===AI_HOẠT_ĐỘNG_(\d+)===/g, '\n**🤖 HOẠT ĐỘNG $1 - NĂNG LỰC AI:**\n')
 
       .replace(/===END===/g, '\n---\n');
   };
