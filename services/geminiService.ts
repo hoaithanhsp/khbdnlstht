@@ -318,34 +318,31 @@ export const generateNLSLessonPlan = async (
       <blue>  + AI.1.2: Cộng tác hiệu quả với hệ thống AI để giải quyết vấn đề.</blue>
     
     ═══════════════════════════════════════════════════════════
-    📍 VỊ TRÍ 2: CÁC HOẠT ĐỘNG DẠY HỌC (phân bổ khắp tiến trình)
+    📍 VỊ TRÍ 2: CÁC HOẠT ĐỘNG DẠY HỌC (PHÂN BỔ ĐỘC LẬP)
     ═══════════════════════════════════════════════════════════
-    - Phân bổ năng lực AI vào các hoạt động phù hợp trong tiến trình dạy học
-    - KHÔNG NHẤT THIẾT năng lực AI phải cùng vị trí với năng lực số
-    - Logic tương tự như phân bổ năng lực số, nhưng độc lập về vị trí
     
-    📌 CÁC HOẠT ĐỘNG LỚN có thể tích hợp:
-       • Hoạt động Khởi động
-       • Hoạt động Hình thành kiến thức mới
-       • Hoạt động Luyện tập
-       • Hoạt động Vận dụng
+    ⚠️ QUAN TRỌNG - NGUYÊN TẮC PHÂN BỔ:
+    - NLS và NL AI nên được phân bổ vào CÁC HOẠT ĐỘNG KHÁC NHAU
+    - KHÔNG đặt NL AI ngay sau NLS trong cùng một hoạt động
+    - Ví dụ: Nếu NLS ở Hoạt động 2, thì NL AI nên ở Hoạt động 3 hoặc 4
     
-    📌 TRONG MỖI HOẠT ĐỘNG LỚN, có thể tích hợp vào các VỊ TRÍ NHỎ:
-       • Nội dung
-       • Sản phẩm
-       • Tổ chức hoạt động:
-         - Chuyển giao nhiệm vụ
-         - Thực hiện nhiệm vụ
-         - Báo cáo, thảo luận
-         - Kết luận, nhận định
+    📌 CÁCH PHÂN BỔ HỢP LÝ:
+    - Hoạt động Khởi động: có thể có NLS HOẶC NL AI (không cả hai)
+    - Hoạt động Hình thành kiến thức: có thể có NLS HOẶC NL AI (không cả hai)
+    - Hoạt động Luyện tập: có thể có NLS HOẶC NL AI (không cả hai)
+    - Hoạt động Vận dụng: có thể có NLS HOẶC NL AI (không cả hai)
     
-    - VÍ DỤ TÍCH HỢP VÀO CÁC VỊ TRÍ:
-      + [Nội dung]: <blue>[NL_AI: AI.3.2] Sử dụng ChatGPT để tra cứu thông tin về chủ đề bài học.</blue>
-      + [Sản phẩm]: <blue>[NL_AI: AI.3.2] Bài tóm tắt được hỗ trợ bởi công cụ AI.</blue>
-      + [Chuyển giao NV]: <blue>[NL_AI: AI.1.2] GV hướng dẫn HS cách đặt câu hỏi cho AI.</blue>
-      + [Thực hiện NV]: <blue>[NL_AI: AI.3.2] HS sử dụng AI để tìm kiếm và xử lý thông tin.</blue>
-      + [Báo cáo, thảo luận]: <blue>[NL_AI: AI.2.1] HS thảo luận về độ chính xác của câu trả lời từ AI.</blue>
-      + [Kết luận, nhận định]: <blue>[NL_AI: AI.1.2] GV nhận xét về cách sử dụng AI hiệu quả.</blue>
+    📌 VÍ DỤ PHÂN BỔ ĐÚNG:
+    - Hoạt động 1 (Khởi động): có NLS
+    - Hoạt động 2 (Hình thành KT): có NL AI ← KHÁC hoạt động với NLS
+    - Hoạt động 3 (Luyện tập): có NLS
+    - Hoạt động 4 (Vận dụng): có NL AI ← KHÁC hoạt động với NLS
+    
+    📌 VÍ DỤ PHÂN BỔ SAI (TRÁNH):
+    - Hoạt động 2: có NLS rồi ngay sau đó có NL AI ← SAI!
+    
+    📌 VỊ TRÍ NHỎ TRONG MỖI HOẠT ĐỘNG:
+       • Nội dung | Sản phẩm | Tổ chức hoạt động
     
     ═══════════════════════════════════════════════════════════
     📝 QUY TẮC ĐỊNH DẠNG (BẮT BUỘC):
@@ -354,14 +351,12 @@ export const generateNLSLessonPlan = async (
     - Năng lực AI hiển thị MÀU XANH LAM để phân biệt với Năng lực số (màu đỏ)
     - Mã năng lực AI có dạng: AI.X.Y (ví dụ: AI.1.2, AI.3.2, AI.2.1)
     - KHÔNG ghi "Bước 1", "Bước 2"... khi tích hợp năng lực AI
-    - Chỉ ghi nội dung hoạt động trực tiếp, tự nhiên
     
     ⚠️ LƯU Ý QUAN TRỌNG:
     - Chỉ tích hợp 1-2 năng lực AI phù hợp nhất với nội dung bài học
-    - PHÂN BỔ ĐỀU năng lực AI vào các hoạt động khác nhau, KHÔNG dồn vào một chỗ
+    - PHÂN BỔ ĐỀU năng lực AI vào các hoạt động KHÁC với hoạt động có NLS
     - Hoạt động AI phải thực tế, khả thi trong điều kiện trường học Việt Nam
-    - Năng lực AI phải phù hợp với cấp lớp (xem hướng dẫn theo cấp lớp ở trên)
-    - Năng lực AI và Năng lực số có thể nằm ở các hoạt động khác nhau
+    - Năng lực AI phải phù hợp với cấp lớp
     =========================================================
     `;
   }
