@@ -299,27 +299,53 @@ export const generateNLSLessonPlan = async (
     
     ${getAICompetenceGuidance(info.grade)}
     
-    📋 CÁCH TÍCH HỢP NĂNG LỰC AI VÀO GIÁO ÁN (QUAN TRỌNG - 2 VỊ TRÍ):
+    📋 CÁCH TÍCH HỢP NĂNG LỰC AI VÀO GIÁO ÁN (2 VỊ TRÍ):
     
     ═══════════════════════════════════════════════════════════
-    📍 VỊ TRÍ 1: PHẦN I. MỤC TIÊU (ngay sau Năng lực số)
+    📍 VỊ TRÍ 1: PHẦN I. MỤC TIÊU - Dưới mục "Về năng lực" hoặc "Năng lực"
     ═══════════════════════════════════════════════════════════
-    - Trong phần I. MỤC TIÊU của giáo án, tìm mục "Năng lực số" (hoặc "4. Năng lực số")
-    - THÊM NGAY SAU ĐÓ mục mới: <blue>5. Năng lực trí tuệ nhân tạo (AI):</blue>
-    - Liệt kê các năng lực AI phù hợp với bài học, ví dụ:
-      <blue>- AI.3.2: Sử dụng công cụ AI hỗ trợ học tập (ChatGPT, Gemini...).</blue>
-      <blue>- AI.1.2: Cộng tác hiệu quả với hệ thống AI để giải quyết vấn đề.</blue>
+    - Trong phần I. MỤC TIÊU (hoặc I. Mục tiêu) ở đầu giáo án
+    - Tìm mục "Về năng lực", "Năng lực", hoặc "2. Năng lực" (trong đó có Năng lực số)
+    - Cấu trúc thường là:
+      + Năng lực chung: ...
+      + Năng lực đặc thù: ...
+      + Năng lực số: ... (màu đỏ)
+      + <blue>Năng lực trí tuệ nhân tạo (AI): ...</blue> ← THÊM NGAY SAU NLS
+    
+    - VÍ DỤ THÊM MỤC TIÊU NĂNG LỰC AI:
+      <blue>- Năng lực trí tuệ nhân tạo (AI):</blue>
+      <blue>  + AI.3.2: Sử dụng công cụ AI (ChatGPT, Gemini) hỗ trợ học tập.</blue>
+      <blue>  + AI.1.2: Cộng tác hiệu quả với hệ thống AI để giải quyết vấn đề.</blue>
     
     ═══════════════════════════════════════════════════════════
     📍 VỊ TRÍ 2: CÁC HOẠT ĐỘNG DẠY HỌC (phân bổ khắp tiến trình)
     ═══════════════════════════════════════════════════════════
-    - Giống như cách tích hợp Năng lực số vào các hoạt động
-    - Chèn hoạt động sử dụng AI vào các bước phù hợp trong tiến trình dạy học
-    - Có thể tích hợp vào: Hoạt động Khởi động, Hình thành kiến thức, Luyện tập, Vận dụng
-    - VÍ DỤ TÍCH HỢP VÀO HOẠT ĐỘNG:
-      + Trong phần "Nội dung": <blue>[NL_AI: AI.3.2] HS sử dụng ChatGPT để tra cứu thông tin về chủ đề bài học.</blue>
-      + Trong phần "Tổ chức thực hiện": <blue>[NL_AI: AI.1.2] GV hướng dẫn HS đặt câu hỏi cho AI và đánh giá câu trả lời.</blue>
-      + Trong phần "Sản phẩm": <blue>[NL_AI: AI.3.2] Bài tóm tắt được hỗ trợ bởi công cụ AI.</blue>
+    - Phân bổ năng lực AI vào các hoạt động phù hợp trong tiến trình dạy học
+    - KHÔNG NHẤT THIẾT năng lực AI phải cùng vị trí với năng lực số
+    - Logic tương tự như phân bổ năng lực số, nhưng độc lập về vị trí
+    
+    📌 CÁC HOẠT ĐỘNG LỚN có thể tích hợp:
+       • Hoạt động Khởi động
+       • Hoạt động Hình thành kiến thức mới
+       • Hoạt động Luyện tập
+       • Hoạt động Vận dụng
+    
+    📌 TRONG MỖI HOẠT ĐỘNG LỚN, có thể tích hợp vào các VỊ TRÍ NHỎ:
+       • Nội dung
+       • Sản phẩm
+       • Tổ chức hoạt động:
+         - Chuyển giao nhiệm vụ
+         - Thực hiện nhiệm vụ
+         - Báo cáo, thảo luận
+         - Kết luận, nhận định
+    
+    - VÍ DỤ TÍCH HỢP VÀO CÁC VỊ TRÍ:
+      + [Nội dung]: <blue>[NL_AI: AI.3.2] Sử dụng ChatGPT để tra cứu thông tin về chủ đề bài học.</blue>
+      + [Sản phẩm]: <blue>[NL_AI: AI.3.2] Bài tóm tắt được hỗ trợ bởi công cụ AI.</blue>
+      + [Chuyển giao NV]: <blue>[NL_AI: AI.1.2] GV hướng dẫn HS cách đặt câu hỏi cho AI.</blue>
+      + [Thực hiện NV]: <blue>[NL_AI: AI.3.2] HS sử dụng AI để tìm kiếm và xử lý thông tin.</blue>
+      + [Báo cáo, thảo luận]: <blue>[NL_AI: AI.2.1] HS thảo luận về độ chính xác của câu trả lời từ AI.</blue>
+      + [Kết luận, nhận định]: <blue>[NL_AI: AI.1.2] GV nhận xét về cách sử dụng AI hiệu quả.</blue>
     
     ═══════════════════════════════════════════════════════════
     📝 QUY TẮC ĐỊNH DẠNG (BẮT BUỘC):
@@ -332,6 +358,7 @@ export const generateNLSLessonPlan = async (
     - Chỉ tích hợp 1-2 năng lực AI phù hợp nhất với nội dung bài học
     - Hoạt động AI phải thực tế, khả thi trong điều kiện trường học Việt Nam
     - Năng lực AI phải phù hợp với cấp lớp (xem hướng dẫn theo cấp lớp ở trên)
+    - Năng lực AI và Năng lực số có thể nằm ở các hoạt động khác nhau
     =========================================================
     `;
   }
