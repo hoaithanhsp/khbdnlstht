@@ -58,24 +58,25 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       // ================== VIETNAMESE NLS MARKERS ==================
       if (prefix === 'NLS') {
         if (marker === 'MỤC_TIÊU') {
-          // Chèn NLS Mục tiêu SAU phần "Về năng lực" TRONG mục I. MỤC TIÊU
+          // Chèn NLS SAU phần "2. Về năng lực" trong I. MỤC TIÊU
+          // Tìm nội dung CUỐI CÙNG của mục "Về năng lực" để chèn SAU đó
           searchPatterns = [
-            // ƯU TIÊN CAO NHẤT: Tìm "Về năng lực" với các biến thể
-            '2. Về năng lực', '2.Về năng lực', '2 .Về năng lực',
-            'Về năng lực', 'VỀ NĂNG LỰC', 'về năng lực',
-            '2. Năng lực', '2.Năng lực', 'b) Năng lực', 'b. Năng lực',
-            // Tìm nội dung cuối cùng của mục Năng lực
-            'Năng lực mô hình hóa', 'năng lực mô hình hóa',
-            'Năng lực giải quyết', 'năng lực giải quyết',
-            'Năng lực chung', 'NĂNG LỰC CHUNG', 'năng lực chung',
-            'Năng lực đặc thù', 'năng lực đặc thù',
-            // Tìm các nội dung trong mục năng lực
-            'ý thức tìm tòi', 'khám phá', 'sáng tạo cho HS',
-            'làm việc nhóm', 'hứng thú học tập',
-            // Fallback - tìm Kiến thức/Mục tiêu chung (để chèn sau đó)
-            '1. Về kiến thức', '1.Về kiến thức', 'Về kiến thức',
-            'a) Kiến thức', 'a. Kiến thức', '1. Kiến thức',
-            'I. MỤC TIÊU', 'I. Mục tiêu', 'MỤC TIÊU'
+            // Tìm các cụm từ thường xuất hiện CUỐI mục "Về năng lực"
+            'sáng tạo cho HS', 'sáng tạo cho học sinh',
+            'khám phá và sáng tạo', 'tìm tòi, khám phá',
+            'ý thức tìm tòi', 'hứng thú học tập',
+            'làm việc nhóm', 'ý thức làm việc nhóm',
+            'năng lực giải quyết vấn đề', 'giải quyết vấn đề toán học',
+            'năng lực mô hình hóa', 'mô hình hóa toán học',
+            // Tìm tiêu đề "2. Về năng lực" với các biến thể
+            '2. Về năng lực', '2.Về năng lực',
+            'Về năng lực', 'VỀ NĂNG LỰC',
+            '2. Năng lực', '2.Năng lực',
+            'b) Năng lực', 'b. Năng lực',
+            // Tìm các mục con của Năng lực
+            'Năng lực chung', 'Năng lực đặc thù',
+            // Fallback cuối cùng
+            'I. MỤC TIÊU', 'MỤC TIÊU'
           ];
         }
         // Parse format: HOẠT_ĐỘNG_X hoặc HOẠT_ĐỘNG_X_VỊ_TRÍ
