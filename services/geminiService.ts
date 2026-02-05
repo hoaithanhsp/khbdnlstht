@@ -353,9 +353,12 @@ export const generateNLSLessonPlan = async (
     - Dùng thẻ <blue>...</blue> cho TẤT CẢ nội dung liên quan đến năng lực AI
     - Năng lực AI hiển thị MÀU XANH LAM để phân biệt với Năng lực số (màu đỏ)
     - Mã năng lực AI có dạng: AI.X.Y (ví dụ: AI.1.2, AI.3.2, AI.2.1)
+    - KHÔNG ghi "Bước 1", "Bước 2"... khi tích hợp năng lực AI
+    - Chỉ ghi nội dung hoạt động trực tiếp, tự nhiên
     
     ⚠️ LƯU Ý QUAN TRỌNG:
     - Chỉ tích hợp 1-2 năng lực AI phù hợp nhất với nội dung bài học
+    - PHÂN BỔ ĐỀU năng lực AI vào các hoạt động khác nhau, KHÔNG dồn vào một chỗ
     - Hoạt động AI phải thực tế, khả thi trong điều kiện trường học Việt Nam
     - Năng lực AI phải phù hợp với cấp lớp (xem hướng dẫn theo cấp lớp ở trên)
     - Năng lực AI và Năng lực số có thể nằm ở các hoạt động khác nhau
