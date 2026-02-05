@@ -60,18 +60,22 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
         if (marker === 'MỤC_TIÊU') {
           // Chèn NLS Mục tiêu SAU phần "Về năng lực" hoặc "2. Năng lực" trong I. MỤC TIÊU
           searchPatterns = [
-            // ƯU TIÊN CAO NHẤT: Tìm "Về năng lực" hoặc "2. Năng lực"
+            // ƯU TIÊN CAO NHẤT: Tìm "Về năng lực" với các biến thể
+            '2. Về năng lực', '2.Về năng lực', '2 .Về năng lực',
             'Về năng lực', 'VỀ NĂNG LỰC', 'về năng lực',
-            '2. Về năng lực', '2. Năng lực', '2.Năng lực',
-            'b) Năng lực', 'b. Năng lực', 'b)Năng lực',
-            // Tìm các mục con của Năng lực
-            'Năng lực chung', 'năng lực chung', 'NĂNG LỰC CHUNG',
+            '2. Năng lực', '2.Năng lực', 'b) Năng lực', 'b. Năng lực',
+            // Tìm các mục con của Năng lực (in đậm hoặc không)
+            'Năng lực chung', 'NĂNG LỰC CHUNG', 'năng lực chung',
             'Năng lực đặc thù', 'năng lực đặc thù',
-            // Fallback - tìm "Năng lực:" hoặc các mục khác
-            'Năng lực:', 'năng lực:', '3. Năng lực',
-            // Fallback tiếp theo - tìm Thái độ/Phẩm chất (thường ở sau năng lực)
+            'Năng lực:', 'năng lực:',
+            // Fallback 1: Tìm "Về phẩm chất" (thường ở sau năng lực)
+            '3. Về phẩm chất', '3.Về phẩm chất', 'Về phẩm chất',
             '3. Thái độ', 'c) Thái độ', 'Thái độ',
-            'Phẩm chất', 'phẩm chất'
+            'Phẩm chất', 'phẩm chất',
+            // Fallback 2: Tìm "II." (phần tiếp theo) để chèn trước nó
+            'II. THIẾT BỊ', 'II. Thiết bị', 'II. CHUẨN BỊ',
+            // Fallback cuối cùng: MỤC TIÊU chung
+            'I. MỤC TIÊU', 'I. Mục tiêu', 'MỤC TIÊU'
           ];
         }
         // Parse format: HOẠT_ĐỘNG_X hoặc HOẠT_ĐỘNG_X_VỊ_TRÍ
