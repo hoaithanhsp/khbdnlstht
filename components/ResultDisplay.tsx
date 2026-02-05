@@ -58,17 +58,20 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       // ================== VIETNAMESE NLS MARKERS ==================
       if (prefix === 'NLS') {
         if (marker === 'MỤC_TIÊU') {
-          // Chèn NLS Mục tiêu SAU phần "Năng lực chung" hoặc "3. Thái độ" trong I. MỤC TIÊU
+          // Chèn NLS Mục tiêu SAU phần "Về năng lực" hoặc "2. Năng lực" trong I. MỤC TIÊU
           searchPatterns = [
-            // Ưu tiên tìm "Năng lực chung" hoặc "Năng lực" trong phần mục tiêu
+            // ƯU TIÊN CAO NHẤT: Tìm "Về năng lực" hoặc "2. Năng lực"
+            'Về năng lực', 'VỀ NĂNG LỰC', 'về năng lực',
+            '2. Về năng lực', '2. Năng lực', '2.Năng lực',
+            'b) Năng lực', 'b. Năng lực', 'b)Năng lực',
+            // Tìm các mục con của Năng lực
             'Năng lực chung', 'năng lực chung', 'NĂNG LỰC CHUNG',
+            'Năng lực đặc thù', 'năng lực đặc thù',
+            // Fallback - tìm "Năng lực:" hoặc các mục khác
             'Năng lực:', 'năng lực:', '3. Năng lực',
-            // Tìm "Thái độ" hoặc "Phẩm chất" - thường ở sau phần năng lực
-            '3. Thái độ', 'c) Thái độ', 'c. Thái độ',
-            'Thái độ', 'thái độ', 'THÁI ĐỘ',
-            'Phẩm chất', 'phẩm chất', 'PHẨM CHẤT',
-            // Fallback - tìm phần mục tiêu chung
-            'I. MỤC TIÊU', 'I. Mục tiêu', '1. Kiến thức', 'a) Kiến thức'
+            // Fallback tiếp theo - tìm Thái độ/Phẩm chất (thường ở sau năng lực)
+            '3. Thái độ', 'c) Thái độ', 'Thái độ',
+            'Phẩm chất', 'phẩm chất'
           ];
         }
         // Parse format: HOẠT_ĐỘNG_X hoặc HOẠT_ĐỘNG_X_VỊ_TRÍ
