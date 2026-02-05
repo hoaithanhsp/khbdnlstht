@@ -56,26 +56,19 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       let searchPatterns: string[] = [];
 
       // ================== VIETNAMESE NLS MARKERS ==================
-      if (prefix === 'NLS') {
+      if (prefix === 'NLS' || prefix === 'AI') {
         if (marker === 'MỤC_TIÊU') {
-          // Chèn NLS SAU phần "2. Về năng lực" trong I. MỤC TIÊU
-          // Tìm nội dung CUỐI CÙNG của mục "Về năng lực" để chèn SAU đó
+          // Chèn SAU "2. Về năng lực" và TRƯỚC "3. Về phẩm chất"
+          // Cấu trúc: I.MỤC TIÊU > 1. Về kiến thức > 2. Về năng lực > (CHÈN Ở ĐÂY) > 3. Về phẩm chất
           searchPatterns = [
-            // Tìm các cụm từ thường xuất hiện CUỐI mục "Về năng lực"
-            'sáng tạo cho HS', 'sáng tạo cho học sinh',
-            'khám phá và sáng tạo', 'tìm tòi, khám phá',
-            'ý thức tìm tòi', 'hứng thú học tập',
-            'làm việc nhóm', 'ý thức làm việc nhóm',
-            'năng lực giải quyết vấn đề', 'giải quyết vấn đề toán học',
-            'năng lực mô hình hóa', 'mô hình hóa toán học',
-            // Tìm tiêu đề "2. Về năng lực" với các biến thể
-            '2. Về năng lực', '2.Về năng lực',
+            // ƯU TIÊN 1: Tìm tiêu đề "2. Về năng lực"
+            '2. Về năng lực', '2.Về năng lực', '2 Về năng lực',
             'Về năng lực', 'VỀ NĂNG LỰC',
-            '2. Năng lực', '2.Năng lực',
-            'b) Năng lực', 'b. Năng lực',
-            // Tìm các mục con của Năng lực
-            'Năng lực chung', 'Năng lực đặc thù',
-            // Fallback cuối cùng
+            // ƯU TIÊN 2: Tìm "Năng lực chung" (thường là mục con cuối)
+            'Năng lực chung', 'NĂNG LỰC CHUNG', 'năng lực chung',
+            // ƯU TIÊN 3: Tìm các biến thể khác của mục năng lực
+            '2. Năng lực', 'b) Năng lực', 'b. Năng lực',
+            // Fallback
             'I. MỤC TIÊU', 'MỤC TIÊU'
           ];
         }
