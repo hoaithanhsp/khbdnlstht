@@ -110,10 +110,10 @@ KHÔNG viết lại toàn bộ giáo án. KHÔNG lặp lại nội dung gốc.
 
 CẤU TRÚC ĐẦU RA (CHỈ TRẢ VỀ CÁC SECTION SAU):
 
-1. MỤC TIÊU - Phần năng lực:
+1. MỤC TIÊU - Phần năng lực (chèn SAU mục "Về năng lực" hoặc "2. Năng lực"):
 ===NLS_MỤC_TIÊU===
-<red>4. Năng lực số:</red>
-<red>- Nội dung NLS phù hợp</red>
+<red>- Năng lực số:</red>
+<red>  + Nội dung NLS phù hợp</red>
 <blue>- Năng lực trí tuệ nhân tạo (AI):</blue>
 <blue>  + AI.X.Y: Nội dung năng lực AI phù hợp</blue>
 ===END===
