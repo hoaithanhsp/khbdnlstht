@@ -319,9 +319,9 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
     }
   };
 
-  // Helper: Parse text - CHỈ MÀU ĐỎ
+  // Helper: Parse text - HỖ TRỢ MÀU ĐỎ VÀ MÀU XANH LAM
   const parseTextWithFormatting = (text: string): TextRun[] => {
-    const parts = text.split(/(\*\*.*?\*\*|\*.*?\*|<u>.*?<\/u>|<red>.*?<\/red>)/g);
+    const parts = text.split(/(\*\*.*?\*\*|\*.*?\*|<u>.*?<\/u>|<red>.*?<\/red>|<blue>.*?<\/blue>)/g);
     return parts.map(part => {
       if (part.startsWith('**') && part.endsWith('**')) {
         return new TextRun({ text: part.slice(2, -2), bold: true });
@@ -334,6 +334,9 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       }
       if (part.startsWith('<red>') && part.endsWith('</red>')) {
         return new TextRun({ text: part.replace(/<\/?red>/g, ''), color: "FF0000" });
+      }
+      if (part.startsWith('<blue>') && part.endsWith('</blue>')) {
+        return new TextRun({ text: part.replace(/<\/?blue>/g, ''), color: "0066CC" });
       }
       return new TextRun({ text: part });
     });
@@ -349,7 +352,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       .replace(/'/g, '&apos;');
   };
 
-  // Chuyển Markdown sang Word XML - CHỈ MÀU ĐỎ
+  // Chuyển Markdown sang Word XML - HỖ TRỢ MÀU ĐỎ VÀ MÀU XANH LAM
   const convertMarkdownToWordXml = (markdown: string): string => {
     const lines = markdown.split('\n');
     let xml = '';
@@ -379,11 +382,15 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       processedLine = processedLine.replace(/<\/?u>/g, '');
 
       let isRedContent = trimmed.includes('<red>') || trimmed.includes('</red>');
+      let isBlueContent = trimmed.includes('<blue>') || trimmed.includes('</blue>');
       processedLine = processedLine.replace(/<\/?red>/g, '');
+      processedLine = processedLine.replace(/<\/?blue>/g, '');
 
       const content = escapeXml(processedLine);
 
-      if (isRedContent) {
+      if (isBlueContent) {
+        xml += `<w:p><w:r><w:rPr><w:color w:val="0066CC"/></w:rPr><w:t>${content}</w:t></w:r></w:p>`;
+      } else if (isRedContent) {
         xml += `<w:p><w:r><w:rPr><w:color w:val="FF0000"/></w:rPr><w:t>${content}</w:t></w:r></w:p>`;
       } else {
         xml += `<w:p><w:r><w:t>${content}</w:t></w:r></w:p>`;
@@ -628,6 +635,9 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
     red: ({ children }: { children: React.ReactNode }) => (
       <span style={{ color: 'red' }}>{children}</span>
     ),
+    blue: ({ children }: { children: React.ReactNode }) => (
+      <span style={{ color: '#0066CC' }}>{children}</span>
+    ),
   };
 
   // Đếm số section NLS
@@ -697,7 +707,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
             </p>
           )}
           <p className="text-red-600 font-medium mt-2 text-sm bg-red-50 p-2 rounded">
-            📌 Nội dung NLS: <span style={{ color: 'red' }}>màu đỏ</span> • Phân bố vào: Mục tiêu + Các Hoạt động
+            📌 Nội dung NLS: <span style={{ color: 'red' }}>màu đỏ</span> {result.includes('<blue>') && (<>• Năng lực AI: <span style={{ color: '#0066CC' }}>màu xanh lam</span></>)} • Phân bố vào: Mục tiêu + Các Hoạt động
           </p>
         </div>
 

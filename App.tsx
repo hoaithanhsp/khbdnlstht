@@ -18,8 +18,7 @@ const App: React.FC = () => {
   const [distributionContent, setDistributionContent] = useState<string>('');
 
   // State for Options
-  const [analyzeOnly, setAnalyzeOnly] = useState(false);
-  const [detailedReport, setDetailedReport] = useState(false);
+  const [includeAICompetence, setIncludeAICompetence] = useState(false);
 
   // App State
   const [loading, setLoading] = useState(false);
@@ -93,7 +92,7 @@ const App: React.FC = () => {
           content: lessonContent,
           distributionContent: distributionContent
         },
-        { analyzeOnly, detailedReport, comparisonExport: false, apiKey }
+        { analyzeOnly: false, detailedReport: false, comparisonExport: false, includeAICompetence, apiKey }
       );
 
       if (!generatedText || generatedText.trim().length === 0) {
@@ -136,29 +135,23 @@ const App: React.FC = () => {
             />
 
             {/* Options Panel */}
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-blue-100">
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-sky-200">
               <div className="flex items-center mb-4">
-                <Settings2 className="text-blue-600 mr-2" size={20} />
-                <h3 className="font-semibold text-blue-900">Tùy chọn nâng cao</h3>
+                <Settings2 className="text-sky-600 mr-2" size={20} />
+                <h3 className="font-semibold text-sky-900">Tùy chọn nâng cao</h3>
               </div>
-              <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-6">
-                <label className="flex items-center space-x-2 cursor-pointer">
+              <div className="flex flex-col space-y-2">
+                <label className="flex items-center space-x-3 cursor-pointer p-3 bg-sky-50 rounded-lg hover:bg-sky-100 transition-colors border border-sky-200">
                   <input
                     type="checkbox"
-                    checked={analyzeOnly}
-                    onChange={(e) => setAnalyzeOnly(e.target.checked)}
-                    className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
+                    checked={includeAICompetence}
+                    onChange={(e) => setIncludeAICompetence(e.target.checked)}
+                    className="w-5 h-5 text-sky-600 rounded border-sky-400 focus:ring-sky-500"
                   />
-                  <span className="text-sm text-slate-700">Chỉ phân tích, không chỉnh sửa</span>
-                </label>
-                <label className="flex items-center space-x-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={detailedReport}
-                    onChange={(e) => setDetailedReport(e.target.checked)}
-                    className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
-                  />
-                  <span className="text-sm text-slate-700">Kèm báo cáo chi tiết</span>
+                  <div>
+                    <span className="text-sm font-medium text-sky-800">Thêm năng lực trí tuệ nhân tạo vào giáo án</span>
+                    <p className="text-xs text-sky-600 mt-0.5">AI sẽ phân tích và gắn năng lực AI phù hợp vào các hoạt động dạy học (hiển thị màu xanh lam)</p>
+                  </div>
                 </label>
               </div>
             </div>

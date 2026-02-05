@@ -36,6 +36,7 @@ export interface ProcessingOptions {
   analyzeOnly: boolean;
   detailedReport: boolean;
   comparisonExport: boolean;
+  includeAICompetence?: boolean;  // Thêm năng lực trí tuệ nhân tạo vào giáo án
   apiKey?: string;
 }
 

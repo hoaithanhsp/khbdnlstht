@@ -230,6 +230,98 @@ export const generateNLSLessonPlan = async (
   // Lấy hướng dẫn đặc thù môn học
   const subjectGuidance = getSubjectGuidance(info.subject);
 
+  // Khung năng lực AI để tích hợp vào giáo án (dựa trên khung_nang_luc_ai_chi_tiet.md)
+  const AI_COMPETENCE_FRAMEWORK = `
+## KHUNG NĂNG LỰC TRÍ TUỆ NHÂN TẠO (AI)
+
+### 4 CHIỀU KÍCH VÀ 12 KHỐI NĂNG LỰC CỐT LÕI:
+
+**1. Tư duy lấy con người làm trung tâm:**
+- **AI.1.1** Quyền tự quyết của con người: Hiểu khả năng kiểm soát, ra quyết định của con người đối với AI
+- **AI.1.2** Cộng tác Người-AI: Kỹ năng làm việc hiệu quả cùng các hệ thống AI
+- **AI.1.3** AI vì lợi ích xã hội: Ứng dụng AI để giải quyết vấn đề xã hội, môi trường
+
+**2. Đạo đức AI:**
+- **AI.2.1** Các nguyên tắc đạo đức: Công bằng, minh bạch, trách nhiệm giải trình
+- **AI.2.2** Quyền riêng tư và Bảo vệ dữ liệu: Bảo vệ dữ liệu cá nhân trong AI
+- **AI.2.3** An toàn và Bảo mật: Nhận diện rủi ro và đảm bảo AI hoạt động an toàn
+
+**3. Nền tảng và Ứng dụng AI:**
+- **AI.3.1** Kỹ thuật AI: Machine Learning, Deep Learning, NLP, Computer Vision
+- **AI.3.2** Ứng dụng AI: Sử dụng công cụ AI trong học tập và đời sống
+- **AI.3.3** Tác động của AI: Phân tích ảnh hưởng của AI đến kinh tế, xã hội, văn hóa
+
+**4. Thiết kế hệ thống AI:**
+- **AI.4.1** Dữ liệu cho AI: Thu thập, xử lý, dán nhãn dữ liệu
+- **AI.4.2** Thuật toán AI: Logic và nguyên tắc hoạt động của thuật toán
+- **AI.4.3** Phát triển hệ thống AI: Quy trình phát triển, triển khai, đánh giá AI
+
+### 3 CẤP ĐỘ TIẾN TRIỂN:
+- **Tiếp thu (T):** Nhận diện, hiểu khái niệm cơ bản, sử dụng công cụ AI đơn giản
+- **Áp dụng (A):** Áp dụng giải quyết vấn đề, phân tích, đánh giá hệ thống AI
+- **Kiến tạo (K):** Thiết kế, xây dựng, tùy chỉnh giải pháp AI
+`;
+
+  // Hướng dẫn tích hợp năng lực AI theo cấp lớp
+  function getAICompetenceGuidance(grade: number): string {
+    if (grade >= 1 && grade <= 5) {
+      return `
+🤖 HƯỚNG DẪN TÍCH HỢP NĂNG LỰC AI CHO LỚP ${grade} (TIỂU HỌC):
+- TRỌNG TÂM: AI.1.2 (Cộng tác Người-AI), AI.3.2 (Ứng dụng AI đơn giản)
+- MỨC ĐỘ: Chỉ sử dụng cấp độ Tiếp thu (T)
+- VÍ DỤ PHÙ HỢP: Sử dụng trợ lý ảo hỏi đáp, chatbot học tập, game AI đơn giản
+- CÁCH GẮN: Gắn vào hoạt động Khởi động hoặc Luyện tập`;
+    } else if (grade >= 6 && grade <= 9) {
+      return `
+🤖 HƯỚNG DẪN TÍCH HỢP NĂNG LỰC AI CHO LỚP ${grade} (THCS):
+- TRỌNG TÂM: AI.1.2, AI.2.1 (Đạo đức AI), AI.3.2, AI.3.3 (Tác động AI)
+- MỨC ĐỘ: Sử dụng cấp độ Tiếp thu (T) và Áp dụng (A)
+- VÍ DỤ PHÙ HỢP: ChatGPT hỗ trợ học, AI dịch thuật, tìm hiểu deepfake, AI tạo hình ảnh
+- CÁCH GẮN: Gắn vào Hình thành kiến thức mới hoặc Luyện tập`;
+    } else {
+      return `
+🤖 HƯỚNG DẪN TÍCH HỢP NĂNG LỰC AI CHO LỚP ${grade} (THPT):
+- TRỌNG TÂM: AI.1.2, AI.2.1, AI.2.2, AI.3.1, AI.3.2, AI.4.1
+- MỨC ĐỘ: Sử dụng cấp độ Áp dụng (A) và Kiến tạo (K)
+- VÍ DỤ PHÙ HỢP: Prompt engineering, phân tích dữ liệu với AI, tạo nội dung bằng AI
+- CÁCH GẮN: Gắn vào Hình thành kiến thức mới, Luyện tập, hoặc Vận dụng`;
+    }
+  }
+
+  // Thêm context về năng lực AI nếu được bật
+  let aiCompetenceContext = "";
+  if (options.includeAICompetence) {
+    aiCompetenceContext = `
+    =========================================================
+    🤖 YÊU CẦU TÍCH HỢP NĂNG LỰC TRÍ TUỆ NHÂN TẠO (AI):
+    
+    ${AI_COMPETENCE_FRAMEWORK}
+    
+    ${getAICompetenceGuidance(info.grade)}
+    
+    📋 CÁCH TÍCH HỢP NĂNG LỰC AI VÀO GIÁO ÁN:
+    
+    1. Thêm mục tiêu năng lực AI vào phần MỤC TIÊU:
+       - Viết riêng mục: <blue>5. Năng lực trí tuệ nhân tạo:</blue>
+       - Ghi rõ mã năng lực: <blue>- AI.3.2: Sử dụng công cụ AI hỗ trợ học tập.</blue>
+    
+    2. Tích hợp vào HOẠT ĐỘNG DẠY HỌC:
+       - Chèn hoạt động sử dụng AI vào tiến trình dạy học
+       - Đánh dấu bằng thẻ <blue>...</blue> để hiển thị màu xanh lam
+       - Ví dụ: <blue>[NL_AI: AI.3.2] HS sử dụng ChatGPT để tìm hiểu khái niệm mới</blue>
+    
+    3. QUY TẮC ĐỊNH DẠNG:
+       - Dùng thẻ <blue>...</blue> cho TẤT CẢ nội dung liên quan đến năng lực AI
+       - Phân biệt với năng lực số (dùng thẻ <u>...</u>)
+    
+    4. LƯU Ý:
+       - Chỉ tích hợp 1-2 năng lực AI phù hợp nhất với bài học
+       - Năng lực AI phải phù hợp với cấp lớp và nội dung bài
+       - Hoạt động AI phải thực tế, khả thi trong điều kiện trường học
+    =========================================================
+    `;
+  }
+
   // User prompt - use English for English subject, Vietnamese for others
   const userPrompt = isEnglishSubject ? `
     DIGITAL COMPETENCE FRAMEWORK REFERENCE DATA (Only use when NO PPCT file is provided or to understand competence codes in PPCT):
@@ -242,15 +334,18 @@ export const generateNLSLessonPlan = async (
     ${subjectGuidance}
     
     ${distributionContext}
+    ${aiCompetenceContext}
 
     PROCESSING REQUIREMENTS:
     ${options.analyzeOnly ? "- Analyze only, do not edit in detail." : "- Edit the lesson plan and INTEGRATE DIGITAL COMPETENCE into teaching activities."}
     ${options.detailedReport ? "- Include a detailed explanation table of selected competence codes at the end." : ""}
+    ${options.includeAICompetence ? "- INTEGRATE AI COMPETENCE into the lesson plan using <blue>...</blue> tags for AI competence content (display in blue color)." : ""}
     
     FORMAT REQUIREMENTS (MANDATORY):
     1. PRESERVE ORIGINAL FORMATTING: You must keep bold (**text**), italic (*text*) formatting from the original text.
     2. TABLES: Use standard Markdown Table.
     3. DC ADDITIONS: Use <red>...</red> tags to mark digital competence content in red.
+    ${options.includeAICompetence ? "4. AI COMPETENCE: Use <blue>...</blue> tags to mark AI competence content in BLUE color." : ""}
     
     NOTE ON ACTIVITY INTEGRATION (WHEN PPCT IS PROVIDED):
     - Teaching activities (in the Procedure section) should only be designed around digital competencies extracted from PPCT. Do not design activities for competencies outside PPCT.
@@ -271,16 +366,19 @@ export const generateNLSLessonPlan = async (
     ${subjectGuidance}
     
     ${distributionContext}
+    ${aiCompetenceContext}
 
     YÊU CẦU XỬ LÝ NỘI DUNG:
     ${options.analyzeOnly ? "- Chỉ phân tích, không chỉnh sửa chi tiết." : "- Chỉnh sửa giáo án và TÍCH HỢP NĂNG LỰC SỐ vào các hoạt động dạy học."}
     ${options.detailedReport ? "- Kèm theo bảng giải thích chi tiết mã năng lực đã chọn ở cuối bài." : ""}
+    ${options.includeAICompetence ? "- TÍCH HỢP NĂNG LỰC TRÍ TUỆ NHÂN TẠO vào giáo án, dùng thẻ <blue>...</blue> để đánh dấu nội dung năng lực AI (hiển thị MÀU XANH LAM)." : ""}
     
     YÊU CẦU VỀ ĐỊNH DẠNG (BẮT BUỘC):
     1. GIỮ NGUYÊN ĐỊNH DẠNG GỐC: Bạn phải giữ nguyên các đoạn in đậm (**text**), in nghiêng (*text*) của văn bản gốc. Không được làm mất định dạng này.
     2. TOÁN HỌC: Tất cả công thức toán phải viết dạng LaTeX trong dấu $. Ví dụ: $x^2$. Không dùng unicode.
     3. BẢNG: Sử dụng Markdown Table chuẩn.
     4. NLS BỔ SUNG: Dùng thẻ <u>...</u> để gạch chân nội dung bạn thêm vào.
+    ${options.includeAICompetence ? "5. NĂNG LỰC AI: Dùng thẻ <blue>...</blue> để đánh dấu nội dung năng lực AI - HIỂN THỊ MÀU XANH LAM." : ""}
     
     LƯU Ý VỀ TÍCH HỢP HOẠT ĐỘNG (KHI CÓ PPCT):
     - Các hoạt động dạy học (trong phần Tiến trình) cũng chỉ được thiết kế xoay quanh các năng lực số đã trích xuất từ PPCT. Không thiết kế hoạt động cho các năng lực nằm ngoài PPCT.
