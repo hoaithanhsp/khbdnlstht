@@ -7,6 +7,11 @@ import { Subject, OriginalDocxFile } from './types';
 import { generateNLSLessonPlan } from './services/geminiService';
 import { Sparkles, Settings2, Key } from 'lucide-react';
 import ApiKeyModal from './components/ApiKeyModal';
+import {
+  DEFAULT_GEMINI_MODEL,
+  isSupportedGeminiModel,
+  isValidGoogleAiApiKey,
+} from './services/googleAiApi';
 
 const App: React.FC = () => {
   // State for Form
@@ -27,6 +32,7 @@ const App: React.FC = () => {
 
   // API Key State
   const [apiKey, setApiKey] = useState<string>('');
+  const [selectedModel, setSelectedModel] = useState<string>(DEFAULT_GEMINI_MODEL);
   const [showApiKeyModal, setShowApiKeyModal] = useState<boolean>(false);
 
   // State lưu trữ file DOCX gốc cho XML Injection
@@ -34,6 +40,12 @@ const App: React.FC = () => {
 
   useEffect(() => {
     const storedKey = localStorage.getItem('GEMINI_API_KEY');
+    const storedModel = localStorage.getItem('GEMINI_MODEL_ID');
+
+    if (storedModel && isSupportedGeminiModel(storedModel)) {
+      setSelectedModel(storedModel);
+    }
+
     if (storedKey) {
       setApiKey(storedKey);
     } else {
@@ -41,9 +53,13 @@ const App: React.FC = () => {
     }
   }, []);
 
-  const handleSaveApiKey = (key: string) => {
+  const handleSaveApiKey = (key: string, model = DEFAULT_GEMINI_MODEL) => {
+    const modelToSave = isSupportedGeminiModel(model) ? model : DEFAULT_GEMINI_MODEL;
+
     localStorage.setItem('GEMINI_API_KEY', key);
+    localStorage.setItem('GEMINI_MODEL_ID', modelToSave);
     setApiKey(key);
+    setSelectedModel(modelToSave);
     setShowApiKeyModal(false);
   };
 
@@ -54,6 +70,12 @@ const App: React.FC = () => {
   const handleProcess = async () => {
     if (!lessonContent || lessonContent.trim().length === 0) {
       setError("Vui lòng tải lên file giáo án (Giáo án trống hoặc chưa được tải).");
+      return;
+    }
+
+    if (!isValidGoogleAiApiKey(apiKey)) {
+      setError("Vui long nhap Gemini API Key hop le (bat dau bang AIzaSy hoac AQ).");
+      setShowApiKeyModal(true);
       return;
     }
 
@@ -92,7 +114,7 @@ const App: React.FC = () => {
           content: lessonContent,
           distributionContent: distributionContent
         },
-        { analyzeOnly: false, detailedReport: false, comparisonExport: false, includeAICompetence, apiKey }
+        { analyzeOnly: false, detailedReport: false, comparisonExport: false, includeAICompetence, apiKey, selectedModel }
       );
 
       if (!generatedText || generatedText.trim().length === 0) {
@@ -287,6 +309,7 @@ const App: React.FC = () => {
         onSave={handleSaveApiKey}
         onClose={() => setShowApiKeyModal(false)}
         initialKey={apiKey}
+        initialModel={selectedModel}
       />
     </div>
   );

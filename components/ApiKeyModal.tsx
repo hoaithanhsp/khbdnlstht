@@ -1,5 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Key, Save, X, Zap, Brain, Sparkles } from 'lucide-react';
+import { AlertCircle, Check, Key, Save, X, Zap, Brain, Sparkles } from 'lucide-react';
+import {
+    DEFAULT_GEMINI_MODEL,
+    GEMINI_MODEL_OPTIONS,
+    isValidGoogleAiApiKey,
+} from '../services/googleAiApi';
 
 interface ApiKeyModalProps {
     isOpen: boolean;
@@ -9,18 +14,20 @@ interface ApiKeyModalProps {
     initialModel?: string;
 }
 
-const MODELS = [
-    { id: 'gemini-3-flash-preview', name: 'Gemini 3 Flash', desc: 'Nhanh & Tốt (Mặc định)', icon: Zap, isDefault: true },
-    { id: 'gemini-3-pro-preview', name: 'Gemini 3 Pro', desc: 'Suy nghĩ sâu / Chất lượng cao', icon: Brain, isDefault: false },
-    { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash', desc: 'Ổn định dự phòng', icon: Sparkles, isDefault: false },
-];
+const getModelIcon = (modelId: string) => {
+    if (modelId.includes('pro')) return Brain;
+    if (modelId.includes('lite')) return Sparkles;
+    return Zap;
+};
 
-const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onSave, onClose, initialKey = '', initialModel = 'gemini-3-flash-preview' }) => {
+const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onSave, onClose, initialKey = '', initialModel = DEFAULT_GEMINI_MODEL }) => {
     const [key, setKey] = useState(initialKey);
     const [selectedModel, setSelectedModel] = useState(initialModel);
+    const [keyError, setKeyError] = useState<string | null>(null);
 
     useEffect(() => {
         setKey(initialKey);
+        setKeyError(null);
     }, [initialKey]);
 
     useEffect(() => {
@@ -31,9 +38,14 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onSave, onClose, init
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (key.trim()) {
-            onSave(key.trim(), selectedModel);
+        const trimmedKey = key.trim();
+
+        if (!isValidGoogleAiApiKey(trimmedKey)) {
+            setKeyError('API Key Google AI phai bat dau bang AIzaSy hoac AQ.');
+            return;
         }
+
+        onSave(trimmedKey, selectedModel);
     };
 
     return (
@@ -61,8 +73,8 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onSave, onClose, init
                             Chọn Model AI
                         </label>
                         <div className="grid grid-cols-1 gap-3">
-                            {MODELS.map((model) => {
-                                const IconComponent = model.icon;
+                            {GEMINI_MODEL_OPTIONS.map((model) => {
+                                const IconComponent = getModelIcon(model.id);
                                 return (
                                     <button
                                         key={model.id}
@@ -84,7 +96,7 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onSave, onClose, init
                                                 <span className={`font-medium ${selectedModel === model.id ? 'text-blue-700' : 'text-slate-700'}`}>
                                                     {model.name}
                                                 </span>
-                                                {model.isDefault && (
+                                                {model.id === DEFAULT_GEMINI_MODEL && (
                                                     <span className="ml-2 text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">
                                                         Default
                                                     </span>
@@ -94,9 +106,7 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onSave, onClose, init
                                         </div>
                                         {selectedModel === model.id && (
                                             <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
-                                                <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
-                                                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                                                </svg>
+                                                <Check className="w-3 h-3 text-white" />
                                             </div>
                                         )}
                                     </button>
@@ -117,11 +127,23 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onSave, onClose, init
                             <input
                                 type="password"
                                 value={key}
-                                onChange={(e) => setKey(e.target.value)}
-                                placeholder="AIzaSy..."
+                                onChange={(e) => {
+                                    setKey(e.target.value);
+                                    setKeyError(null);
+                                }}
+                                placeholder="AIzaSy... hoặc AQ..."
                                 className="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all font-mono text-sm"
                                 autoFocus
                             />
+                            <p className="mt-1 text-xs text-slate-500">
+                                Ho tro ca key Google AI cu (AIzaSy...) va key moi (AQ...).
+                            </p>
+                            {keyError && (
+                                <div className="mt-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                                    <AlertCircle size={16} />
+                                    <span>{keyError}</span>
+                                </div>
+                            )}
                         </div>
 
                         <div className="flex justify-end pt-2">

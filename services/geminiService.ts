@@ -1,5 +1,12 @@
 import { GoogleGenAI } from "@google/genai";
 import { LessonInfo, ProcessingOptions, Subject } from "../types";
+import {
+  GeminiApiErrorType,
+  getCleanGeminiErrorMessage,
+  getFriendlyGeminiErrorMessage,
+  getOrderedGeminiModels,
+  parseGeminiApiError,
+} from "./googleAiApi";
 
 // Hàm xác định mức độ NLS phù hợp theo cấp lớp
 function getGradeLevelGuidance(grade: number): string {
@@ -161,13 +168,6 @@ function getSubjectGuidance(subject: Subject): string {
   }
 }
 import { SYSTEM_INSTRUCTION, NLS_FRAMEWORK_DATA, SYSTEM_INSTRUCTION_ENGLISH, NLS_FRAMEWORK_DATA_ENGLISH, formatAIContentForPrompt } from "../constants";
-
-// Define the hierarchy of models for fallback
-const MODELS = [
-  "gemini-3-flash-preview",  // Priority 1: Default - Fast & Good quality
-  "gemini-3-pro-preview",    // Priority 2: Deep thinking / Best quality
-  "gemini-2.5-flash"         // Priority 3: Fallback stable
-];
 
 export const generateNLSLessonPlan = async (
   info: LessonInfo,
@@ -373,20 +373,25 @@ export const generateNLSLessonPlan = async (
     ${info.content}
   `;
 
-  // Fallback Logic: Try each model in sequence
-  let lastError = null;
+  const modelsToTry = getOrderedGeminiModels(options.selectedModel);
+  let lastError: any = null;
+  let lastErrorType: GeminiApiErrorType = "UNKNOWN";
 
-  for (let i = 0; i < MODELS.length; i++) {
-    const currentModelId = MODELS[i];
+  for (let i = 0; i < modelsToTry.length; i++) {
+    const currentModelId = modelsToTry[i];
     console.log(`Attempting generation with model: ${currentModelId}...`);
 
     try {
+      const config = currentModelId.startsWith("gemini-3")
+        ? { systemInstruction }
+        : {
+            systemInstruction,
+            temperature: 0.1,
+          };
+
       const response = await ai.models.generateContent({
         model: currentModelId,
-        config: {
-          systemInstruction: systemInstruction,
-          temperature: 0.1, // Low temperature for strict instruction adherence
-        },
+        config,
         contents: userPrompt,
       });
 
@@ -394,56 +399,33 @@ export const generateNLSLessonPlan = async (
       if (!text) {
         throw new Error("API trả về kết quả rỗng (Empty Response).");
       }
-      return text; // Success!
+      return text;
 
     } catch (error: any) {
-      console.error(`Error with model ${currentModelId}:`, error);
-
-      // Extract detailed error message
-      let errorMessage = error.message || "";
-
-      // Try parsing JSON error message if applicable
-      if (typeof errorMessage === 'string' && errorMessage.trim().startsWith('{')) {
-        try {
-          const errorObj = JSON.parse(errorMessage);
-          if (errorObj.error && errorObj.error.message) {
-            errorMessage = errorObj.error.message;
-          }
-        } catch (e) { /* ignore parse error */ }
+      const errorMessage = getCleanGeminiErrorMessage(error);
+      if (error && typeof error === "object") {
+        error.message = errorMessage;
       }
 
-      // Update error with cleaner message
-      error.message = errorMessage;
+      const errorType = parseGeminiApiError(error);
       lastError = error;
+      lastErrorType = errorType;
+      console.error(`Error with model ${currentModelId} (${errorType}):`, error);
 
-      // Check if we should retry with next model
-      const isRetryable =
-        errorMessage.includes("503") ||
-        errorMessage.toLowerCase().includes("overloaded") ||
-        errorMessage.includes("UNAVAILABLE") ||
-        errorMessage.includes("429"); // Also retry on rate limits if we have other models
+      if (errorType === "INVALID_API_KEY" || errorType === "QUOTA_EXCEEDED") {
+        throw new Error(getFriendlyGeminiErrorMessage(error, errorType));
+      }
 
-      if (isRetryable && i < MODELS.length - 1) {
-        console.warn(`Model ${currentModelId} failed/overloaded. Switching to fallback model...`);
-        continue; // Try next model
-      } else if (i < MODELS.length - 1) {
-        // Even for non-standard retryable errors, if it's a model-specific issue (like 404 Not Found for model), we should try next.
-        // But for API Key issues (403), we should stop.
-        if (errorMessage.includes("403") || errorMessage.includes("API key not valid")) {
-          throw error; // Stop immediately, key is wrong
+      if (i < modelsToTry.length - 1) {
+        if (errorType === "MODEL_OVERLOADED") {
+          console.warn(`Model ${currentModelId} is overloaded. Switching to fallback model...`);
+        } else {
+          console.warn(`Model ${currentModelId} encountered an error. Switching to fallback model...`);
         }
-        // For other errors, we might casually try the next model just in case, 
-        // but let's stick to the rule: "If model fails -> switch".
-        console.warn(`Model ${currentModelId} encountered error. Switching to fallback model...`);
         continue;
       }
     }
   }
 
-  // If all models failed
-  if (lastError) {
-    throw lastError; // Throw the last error encountered (likely contains the specific code like 429)
-  }
-
-  throw new Error("Tất cả các model đều thất bại. Vui lòng thử lại sau.");
+  throw new Error(getFriendlyGeminiErrorMessage(lastError, lastErrorType));
 };

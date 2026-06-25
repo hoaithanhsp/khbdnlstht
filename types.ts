@@ -38,6 +38,7 @@ export interface ProcessingOptions {
   comparisonExport: boolean;
   includeAICompetence?: boolean;  // Thêm năng lực trí tuệ nhân tạo vào giáo án
   apiKey?: string;
+  selectedModel?: string;
 }
 
 export interface GeminiResponse {
