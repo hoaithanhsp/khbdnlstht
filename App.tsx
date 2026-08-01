@@ -86,6 +86,11 @@ const App: React.FC = () => {
       return;
     }
 
+    if (bilingualMode !== 'none' && !originalDocx) {
+      setError("Để tạo song ngữ mà vẫn giữ nguyên bảng biểu, MathType và cấu trúc cũ, vui lòng tải giáo án định dạng DOCX.");
+      return;
+    }
+
     if (!isValidGoogleAiApiKey(apiKey)) {
       setError("Vui lòng nhập Gemini API Key hợp lệ (bắt đầu bằng AIzaSy hoặc AQ).");
       setShowApiKeyModal(true);
@@ -135,6 +140,7 @@ const App: React.FC = () => {
           includeAICompetence,
           bilingualMode,
           bilingualSection: bilingualSection.trim(),
+          docxAnchors: originalDocx?.anchors,
           apiKey,
           selectedModel,
           onStageChange: (stage) => {
