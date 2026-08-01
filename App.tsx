@@ -3,12 +3,14 @@ import Header from './components/Header';
 import LessonForm from './components/LessonForm';
 import ContentInput from './components/ContentInput';
 import ResultDisplay from './components/ResultDisplay';
-import { Subject, OriginalDocxFile } from './types';
+import { Subject, OriginalDocxFile, BilingualMode } from './types';
 import { generateNLSLessonPlan } from './services/geminiService';
-import { Sparkles, Settings2, Key } from 'lucide-react';
+import { Sparkles, Settings2, Key, Languages } from 'lucide-react';
 import ApiKeyModal from './components/ApiKeyModal';
 import {
   DEFAULT_GEMINI_MODEL,
+  GOOGLE_AI_API_KEY_STORAGE_KEY,
+  LEGACY_GOOGLE_AI_API_KEY_STORAGE_KEY,
   isSupportedGeminiModel,
   isValidGoogleAiApiKey,
 } from './services/googleAiApi';
@@ -24,11 +26,14 @@ const App: React.FC = () => {
 
   // State for Options
   const [includeAICompetence, setIncludeAICompetence] = useState(false);
+  const [bilingualMode, setBilingualMode] = useState<BilingualMode>('none');
+  const [bilingualSection, setBilingualSection] = useState('');
 
   // App State
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
 
   // API Key State
   const [apiKey, setApiKey] = useState<string>('');
@@ -39,8 +44,15 @@ const App: React.FC = () => {
   const [originalDocx, setOriginalDocx] = useState<OriginalDocxFile | null>(null);
 
   useEffect(() => {
-    const storedKey = localStorage.getItem('GEMINI_API_KEY');
+    const currentStoredKey = localStorage.getItem(GOOGLE_AI_API_KEY_STORAGE_KEY);
+    const legacyStoredKey = localStorage.getItem(LEGACY_GOOGLE_AI_API_KEY_STORAGE_KEY);
+    const storedKey = currentStoredKey || legacyStoredKey;
     const storedModel = localStorage.getItem('GEMINI_MODEL_ID');
+
+    if (!currentStoredKey && legacyStoredKey) {
+      localStorage.setItem(GOOGLE_AI_API_KEY_STORAGE_KEY, legacyStoredKey);
+      localStorage.removeItem(LEGACY_GOOGLE_AI_API_KEY_STORAGE_KEY);
+    }
 
     if (storedModel && isSupportedGeminiModel(storedModel)) {
       setSelectedModel(storedModel);
@@ -56,7 +68,8 @@ const App: React.FC = () => {
   const handleSaveApiKey = (key: string, model = DEFAULT_GEMINI_MODEL) => {
     const modelToSave = isSupportedGeminiModel(model) ? model : DEFAULT_GEMINI_MODEL;
 
-    localStorage.setItem('GEMINI_API_KEY', key);
+    localStorage.setItem(GOOGLE_AI_API_KEY_STORAGE_KEY, key);
+    localStorage.removeItem(LEGACY_GOOGLE_AI_API_KEY_STORAGE_KEY);
     localStorage.setItem('GEMINI_MODEL_ID', modelToSave);
     setApiKey(key);
     setSelectedModel(modelToSave);
@@ -74,13 +87,14 @@ const App: React.FC = () => {
     }
 
     if (!isValidGoogleAiApiKey(apiKey)) {
-      setError("Vui long nhap Gemini API Key hop le (bat dau bang AIzaSy hoac AQ).");
+      setError("Vui lòng nhập Gemini API Key hợp lệ (bắt đầu bằng AIzaSy hoặc AQ).");
       setShowApiKeyModal(true);
       return;
     }
 
     setLoading(true);
     setError(null);
+    setFallbackNotice(null);
     setResult(null);
     setProgress(0);
     setProgressText('Đang chuẩn bị...');
@@ -114,7 +128,28 @@ const App: React.FC = () => {
           content: lessonContent,
           distributionContent: distributionContent
         },
-        { analyzeOnly: false, detailedReport: false, comparisonExport: false, includeAICompetence, apiKey, selectedModel }
+        {
+          analyzeOnly: false,
+          detailedReport: false,
+          comparisonExport: false,
+          includeAICompetence,
+          bilingualMode,
+          bilingualSection: bilingualSection.trim(),
+          apiKey,
+          selectedModel,
+          onStageChange: (stage) => {
+            if (stage === 'planning') {
+              setProgress((current) => Math.max(current, 10));
+              setProgressText('Đang lập bản đồ nội dung giáo án...');
+            } else {
+              setProgress((current) => Math.max(current, 45));
+              setProgressText('Đang viết và kiểm định giáo án...');
+            }
+          },
+          onModelFallback: ({ fromModel, toModel, message }) => {
+            setFallbackNotice(`Model ${fromModel} gặp sự cố (${message}); app đang tự động chuyển sang ${toModel}.`);
+          },
+        }
       );
 
       if (!generatedText || generatedText.trim().length === 0) {
@@ -175,6 +210,55 @@ const App: React.FC = () => {
                     <p className="text-xs text-sky-600 mt-0.5">AI sẽ phân tích và gắn năng lực AI phù hợp vào các hoạt động dạy học (hiển thị màu xanh lam)</p>
                   </div>
                 </label>
+
+                <label className="flex items-start space-x-3 cursor-pointer p-3 bg-emerald-50 rounded-lg hover:bg-emerald-100 transition-colors border border-emerald-200">
+                  <input
+                    type="checkbox"
+                    checked={bilingualMode === 'partial'}
+                    onChange={(e) => setBilingualMode(e.target.checked ? 'partial' : 'none')}
+                    className="w-5 h-5 mt-0.5 text-emerald-600 rounded border-emerald-400 focus:ring-emerald-500"
+                  />
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <Languages size={17} className="text-emerald-700" />
+                      <span className="text-sm font-medium text-emerald-900">Tạo song ngữ Việt - Anh một phần giáo án</span>
+                    </div>
+                    <p className="text-xs text-emerald-700 mt-1">AI ưu tiên phần phù hợp như Khởi động, trò chơi hoặc hoạt động có từ khóa tiếng Anh.</p>
+                  </div>
+                </label>
+
+                {bilingualMode === 'partial' && (
+                  <div className="ml-8 rounded-lg border border-emerald-200 bg-white p-3">
+                    <label htmlFor="bilingual-section" className="block text-sm font-medium text-emerald-900 mb-1">
+                      Phần muốn tạo song ngữ (không bắt buộc)
+                    </label>
+                    <textarea
+                      id="bilingual-section"
+                      value={bilingualSection}
+                      onChange={(e) => setBilingualSection(e.target.value)}
+                      rows={2}
+                      placeholder="Ví dụ: Hoạt động khởi động hoặc Trò chơi ô chữ. Để trống để AI tự chọn."
+                      className="w-full rounded-lg border border-emerald-300 px-3 py-2 text-sm text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                    />
+                    <p className="mt-1 text-xs text-slate-500">Nếu để trống, AI sẽ phân tích nội dung và tự chọn phần phù hợp nhất.</p>
+                  </div>
+                )}
+
+                <label className="flex items-start space-x-3 cursor-pointer p-3 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-colors border border-indigo-200">
+                  <input
+                    type="checkbox"
+                    checked={bilingualMode === 'full'}
+                    onChange={(e) => setBilingualMode(e.target.checked ? 'full' : 'none')}
+                    className="w-5 h-5 mt-0.5 text-indigo-600 rounded border-indigo-400 focus:ring-indigo-500"
+                  />
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <Languages size={17} className="text-indigo-700" />
+                      <span className="text-sm font-medium text-indigo-900">Tạo song ngữ Việt - Anh toàn bộ giáo án</span>
+                    </div>
+                    <p className="text-xs text-indigo-700 mt-1">Mỗi nội dung tiếng Việt được trình bày kèm bản tiếng Anh đúng thuật ngữ sư phạm và chuyên môn.</p>
+                  </div>
+                </label>
               </div>
             </div>
 
@@ -197,6 +281,12 @@ const App: React.FC = () => {
             {error && (
               <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-center">
                 <span className="font-medium mr-2">Lỗi:</span> {error}
+              </div>
+            )}
+
+            {fallbackNotice && (
+              <div className="bg-amber-50 border border-amber-300 text-amber-800 px-4 py-3 rounded-lg text-sm" role="status">
+                <span className="font-semibold">Fallback tự động:</span> {fallbackNotice}
               </div>
             )}
 
@@ -262,26 +352,36 @@ const App: React.FC = () => {
 
         {/* Result Section */}
         <div className="mt-8">
-          <ResultDisplay result={result} loading={loading} originalDocx={originalDocx} progress={progress} progressText={progressText} />
+          <ResultDisplay result={result} loading={loading} originalDocx={originalDocx} progress={progress} progressText={progressText} bilingualMode={bilingualMode} />
         </div>
       </main>
 
       {/* Footer Promotion */}
       <footer className="bg-slate-800 text-slate-300 py-8 px-4 mt-auto border-t border-slate-700 no-print">
         <div className="max-w-5xl mx-auto text-center">
-          <div className="mb-6 p-6 bg-gradient-to-r from-blue-900/40 to-indigo-900/40 rounded-2xl border border-blue-500/20 backdrop-blur-sm">
-            <p className="font-bold text-lg md:text-xl text-blue-200 mb-3 leading-relaxed">
-              ĐĂNG KÝ KHOÁ HỌC THỰC CHIẾN VIẾT SKKN, TẠO APP DẠY HỌC, TẠO MÔ PHỎNG TRỰC QUAN <br className="hidden md:block" />
-              <span className="text-yellow-400">CHỈ VỚI 1 CÂU LỆNH</span>
+          <div className="mb-6 p-6 bg-gradient-to-r from-blue-900/40 to-indigo-900/40 rounded-2xl border border-blue-500/20 backdrop-blur-sm space-y-4">
+            <p className="font-semibold text-base md:text-lg text-blue-100 leading-relaxed">
+              Để cập nhật các tool AI mới nhất dành cho GV truy cập:{' '}
+              <a
+                href="https://giaovienai.vercel.app/"
+                target="_blank"
+                rel="noreferrer"
+                className="text-yellow-400 hover:text-yellow-300 underline underline-offset-4 break-all transition-colors"
+              >
+                https://giaovienai.vercel.app/
+              </a>
             </p>
-            <a
-              href="https://forms.gle/d7AmcT9MTyGy7bJd8"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 px-8 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-full transition-all transform hover:-translate-y-1 shadow-lg shadow-blue-900/50"
-            >
-              ĐĂNG KÝ NGAY
-            </a>
+            <p className="font-semibold text-base md:text-lg text-blue-100 leading-relaxed">
+              Để soạn giáo án CV5512 +NCBH+STEM truy cập:{' '}
+              <a
+                href="https://sinhgiaoanpro.vercel.app/"
+                target="_blank"
+                rel="noreferrer"
+                className="text-yellow-400 hover:text-yellow-300 underline underline-offset-4 break-all transition-colors"
+              >
+                https://sinhgiaoanpro.vercel.app/
+              </a>
+            </p>
           </div>
 
           <div className="space-y-2 text-sm md:text-base">

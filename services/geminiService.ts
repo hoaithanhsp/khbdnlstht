@@ -1,12 +1,73 @@
-import { GoogleGenAI } from "@google/genai";
-import { LessonInfo, ProcessingOptions, Subject } from "../types";
+import { GoogleGenAI, ThinkingLevel, type GenerateContentConfig } from "@google/genai";
+import { BilingualMode, LessonInfo, ProcessingOptions, Subject } from "../types";
 import {
-  GeminiApiErrorType,
-  getCleanGeminiErrorMessage,
-  getFriendlyGeminiErrorMessage,
-  getOrderedGeminiModels,
-  parseGeminiApiError,
+  runWithGeminiModelFallback,
 } from "./googleAiApi";
+
+const createGeminiConfig = ({
+  model,
+  systemInstruction,
+  maxOutputTokens,
+  responseMimeType,
+}: {
+  model: string;
+  systemInstruction: string;
+  maxOutputTokens: number;
+  responseMimeType?: string;
+}): GenerateContentConfig => {
+  const config: GenerateContentConfig = {
+    systemInstruction,
+    maxOutputTokens,
+    ...(responseMimeType ? { responseMimeType } : {}),
+  };
+
+  if (model.startsWith("gemini-3")) {
+    config.thinkingConfig = { thinkingLevel: ThinkingLevel.HIGH };
+  } else {
+    config.temperature = 0.1;
+  }
+
+  return config;
+};
+
+const getBilingualContext = (
+  mode: BilingualMode = 'none',
+  requestedSection = ''
+): string => {
+  if (mode === 'none') return '';
+
+  const sharedRules = `
+    QUY TẮC DỊCH VIỆT - ANH BẮT BUỘC:
+    - Dịch tự nhiên, đúng nghĩa sư phạm và đúng thuật ngữ chuyên môn; không dịch máy móc từng từ.
+    - Dùng thuật ngữ Lesson Plan chuẩn: Mục tiêu = Objectives; Nội dung = Content; Sản phẩm = Products; Tổ chức thực hiện = Implementation/Procedures; Hoạt động của giáo viên = Teacher's Activities; Hoạt động của học sinh = Students' Activities; Khởi động = Warm-up; Hình thành kiến thức mới = New Knowledge Formation; Luyện tập = Practice; Vận dụng = Application.
+    - Giữ nguyên 100% công thức Toán/Hóa, kí hiệu khoa học, đơn vị đo, mã năng lực, mã PPCT, thẻ <red>/<blue>/<u> và các ký hiệu đặc biệt.
+    - Với từng đơn vị nội dung được chọn: trình bày tiếng Việt trước, ngay sau đó là bản tiếng Anh in nghiêng bằng Markdown *English translation*.
+    - Trong ô bảng Markdown, trình bày theo dạng: nội dung tiếng Việt — *English translation*; không làm thay đổi số cột hoặc cấu trúc bảng.
+    - Nếu nội dung gốc đã viết bằng tiếng Anh, hãy tạo bản tiếng Việt tương ứng và vẫn trình bày theo thứ tự Việt trước - Anh sau.
+    - Không thêm kiến thức mới chỉ để phục vụ bản dịch; hai ngôn ngữ phải tương đương về ý nghĩa, nhiệm vụ, sản phẩm và tiêu chí đánh giá.`;
+
+  if (mode === 'full') {
+    return `
+    =========================================================
+    🌐 YÊU CẦU TẠO SONG NGỮ VIỆT - ANH TOÀN BỘ GIÁO ÁN:
+    - Chuyển TOÀN BỘ giáo án thành bản song ngữ, gồm tiêu đề, mục tiêu, thiết bị, từng hoạt động, lời dẫn, câu hỏi, nhiệm vụ, sản phẩm, tiêu chí, bài tập và đáp án.
+    ${sharedRules}
+    =========================================================`;
+  }
+
+  const sectionRule = requestedSection.trim()
+    ? `- Chỉ tạo song ngữ cho phần giáo viên chỉ định: "${requestedSection.trim()}".`
+    : `- Tự phân tích giáo án và chọn MỘT phần phù hợp nhất để tạo song ngữ; ưu tiên Hoạt động khởi động, trò chơi, hoạt động giao tiếp hoặc phần có từ khóa tiếng Anh.`;
+
+  return `
+    =========================================================
+    🌐 YÊU CẦU TẠO SONG NGỮ VIỆT - ANH MỘT PHẦN GIÁO ÁN:
+    ${sectionRule}
+    - Ghi rõ tiêu đề phần được chọn bằng nhãn "PHẦN SONG NGỮ VIỆT - ANH".
+    - Chỉ phần được chọn có hai ngôn ngữ; các phần còn lại giữ nguyên ngôn ngữ và cấu trúc giáo án.
+    ${sharedRules}
+    =========================================================`;
+};
 
 // Hàm xác định mức độ NLS phù hợp theo cấp lớp
 function getGradeLevelGuidance(grade: number): string {
@@ -222,7 +283,14 @@ export const generateNLSLessonPlan = async (
 
   // Select appropriate framework and instructions based on subject
   const frameworkData = isEnglishSubject ? NLS_FRAMEWORK_DATA_ENGLISH : NLS_FRAMEWORK_DATA;
-  const systemInstruction = isEnglishSubject ? SYSTEM_INSTRUCTION_ENGLISH : SYSTEM_INSTRUCTION;
+  const baseSystemInstruction = isEnglishSubject ? SYSTEM_INSTRUCTION_ENGLISH : SYSTEM_INSTRUCTION;
+  const systemInstruction = options.bilingualMode && options.bilingualMode !== 'none'
+    ? `Bạn là chuyên gia soạn giáo án và dịch thuật giáo dục Việt - Anh.
+NHIỆM VỤ BẮT BUỘC: trả về TOÀN BỘ giáo án đã hoàn thiện dưới dạng Markdown, giữ nguyên cấu trúc và nội dung gốc, đồng thời tích hợp năng lực số và các tùy chọn người dùng vào đúng vị trí.
+Không chỉ trả về các khối section NLS/DC/AI. Không rút gọn, không bỏ hoạt động, bảng, nhiệm vụ, sản phẩm, câu hỏi, bài tập hoặc đáp án.
+Nội dung năng lực số bổ sung dùng thẻ <red>...</red>; năng lực AI dùng thẻ <blue>...</blue>. Không tiết lộ quá trình suy luận hoặc bản đồ nội dung nội bộ.
+Tuân thủ chính xác các quy tắc song ngữ, PPCT và định dạng trong yêu cầu người dùng.`
+    : baseSystemInstruction;
 
   // Lấy hướng dẫn mức độ NLS theo cấp lớp
   const gradeLevelGuidance = getGradeLevelGuidance(info.grade);
@@ -305,6 +373,79 @@ export const generateNLSLessonPlan = async (
     `;
   }
 
+  const bilingualContext = getBilingualContext(
+    options.bilingualMode,
+    options.bilingualSection
+  );
+
+  const qualityControlContext = `
+    =========================================================
+    KIỂM ĐỊNH CHẤT LƯỢNG TRƯỚC KHI TRẢ KẾT QUẢ (THỰC HIỆN THẦM, KHÔNG IN BẢNG KIỂM):
+    - Bảo toàn đầy đủ cấu trúc và mức độ chi tiết hợp lý của giáo án gốc; không rút gọn thành dàn ý sơ sài.
+    - Mọi nội dung bổ sung phải bám đúng tên bài, môn ${info.subject}, lớp ${info.grade} và dữ liệu PPCT (nếu có).
+    - Mỗi hoạt động phải rõ mục tiêu, nội dung/nhiệm vụ, sản phẩm học tập, cách tổ chức và tiêu chí hoặc cách đánh giá phù hợp.
+    - Kiểm tra các nhiệm vụ có khả thi, sản phẩm quan sát/đánh giá được và năng lực được gắn đúng hoạt động.
+    ${info.subject === Subject.TOAN ? `- Riêng môn Toán: công thức phải ở dạng LaTeX; có ví dụ giải mẫu phù hợp, bài tập luyện tập/vận dụng và đáp án hoặc hướng dẫn giải chính xác.` : ''}
+    - Nếu bật song ngữ, kiểm tra hai bản Việt - Anh tương đương ý nghĩa và giữ nguyên công thức, mã năng lực, đơn vị đo.
+    =========================================================`;
+
+  const planningPrompt = `
+    Hãy lập bản đồ nội dung trước khi viết lại giáo án.
+
+    THÔNG TIN:
+    - Môn: ${info.subject}
+    - Lớp: ${info.grade}
+    - Có PPCT: ${info.distributionContent?.trim() ? 'Có' : 'Không'}
+    - Tích hợp năng lực AI: ${options.includeAICompetence ? 'Có' : 'Không'}
+    - Chế độ song ngữ: ${options.bilingualMode || 'none'}
+    - Phần song ngữ giáo viên chỉ định: ${options.bilingualSection?.trim() || 'Không chỉ định; AI tự chọn nếu dùng chế độ một phần'}
+
+    Chỉ trả về một đối tượng JSON hợp lệ gồm các khóa:
+    - lessonStructure: danh sách các phần/hoạt động hiện có.
+    - digitalCompetencePlacements: vị trí tích hợp năng lực số phù hợp.
+    - aiCompetencePlacements: vị trí tích hợp năng lực AI nếu được bật.
+    - bilingualPlan: phạm vi và cách trình bày song ngữ nếu được bật.
+    - qualityChecks: các điểm cần bảo toàn/kiểm tra theo môn học.
+
+    NỘI DUNG PPCT (nếu có):
+    ${info.distributionContent || 'Không có'}
+
+    NỘI DUNG GIÁO ÁN GỐC:
+    ${info.content}
+  `;
+
+  options.onStageChange?.('planning');
+  const planningResult = await runWithGeminiModelFallback({
+    selectedModel: options.selectedModel,
+    onFallback: options.onModelFallback,
+    execute: async (model) => {
+      const response = await ai.models.generateContent({
+        model,
+        config: createGeminiConfig({
+          model,
+          systemInstruction: 'Bạn là chuyên gia lập bản đồ nội dung giáo án. Chỉ trả về JSON đúng cấu trúc được yêu cầu.',
+          maxOutputTokens: 12288,
+          responseMimeType: 'application/json',
+        }),
+        contents: planningPrompt,
+      });
+
+      if (!response.text) {
+        throw new Error('API trả về bản đồ nội dung rỗng (Empty Planning Response).');
+      }
+
+      return response.text;
+    },
+  });
+
+  const contentMapContext = `
+    =========================================================
+    BẢN ĐỒ NỘI DUNG ĐÃ LẬP (DÙNG ĐỂ VIẾT, KHÔNG SAO CHÉP JSON VÀO KẾT QUẢ):
+    ${planningResult.data}
+    =========================================================`;
+
+  options.onStageChange?.('generation');
+
   // User prompt - use English for English subject, Vietnamese for others
   const userPrompt = isEnglishSubject ? `
     DIGITAL COMPETENCE FRAMEWORK REFERENCE DATA (Only use when NO PPCT file is provided or to understand competence codes in PPCT):
@@ -318,6 +459,9 @@ export const generateNLSLessonPlan = async (
     
     ${distributionContext}
     ${aiCompetenceContext}
+    ${bilingualContext}
+    ${contentMapContext}
+    ${qualityControlContext}
 
     PROCESSING REQUIREMENTS:
     ${options.analyzeOnly ? "- Analyze only, do not edit in detail." : "- Edit the lesson plan and INTEGRATE DIGITAL COMPETENCE into teaching activities."}
@@ -350,6 +494,9 @@ export const generateNLSLessonPlan = async (
     
     ${distributionContext}
     ${aiCompetenceContext}
+    ${bilingualContext}
+    ${contentMapContext}
+    ${qualityControlContext}
 
     YÊU CẦU XỬ LÝ NỘI DUNG:
     ${options.analyzeOnly ? "- Chỉ phân tích, không chỉnh sửa chi tiết." : "- Chỉnh sửa giáo án và TÍCH HỢP NĂNG LỰC SỐ vào các hoạt động dạy học."}
@@ -373,59 +520,27 @@ export const generateNLSLessonPlan = async (
     ${info.content}
   `;
 
-  const modelsToTry = getOrderedGeminiModels(options.selectedModel);
-  let lastError: any = null;
-  let lastErrorType: GeminiApiErrorType = "UNKNOWN";
-
-  for (let i = 0; i < modelsToTry.length; i++) {
-    const currentModelId = modelsToTry[i];
-    console.log(`Attempting generation with model: ${currentModelId}...`);
-
-    try {
-      const config = currentModelId.startsWith("gemini-3")
-        ? { systemInstruction }
-        : {
-            systemInstruction,
-            temperature: 0.1,
-          };
-
+  const generationResult = await runWithGeminiModelFallback({
+    selectedModel: planningResult.model,
+    onFallback: options.onModelFallback,
+    execute: async (model) => {
       const response = await ai.models.generateContent({
-        model: currentModelId,
-        config,
+        model,
+        config: createGeminiConfig({
+          model,
+          systemInstruction,
+          maxOutputTokens: 32768,
+        }),
         contents: userPrompt,
       });
 
-      const text = response.text;
-      if (!text) {
+      if (!response.text) {
         throw new Error("API trả về kết quả rỗng (Empty Response).");
       }
-      return text;
 
-    } catch (error: any) {
-      const errorMessage = getCleanGeminiErrorMessage(error);
-      if (error && typeof error === "object") {
-        error.message = errorMessage;
-      }
+      return response.text;
+    },
+  });
 
-      const errorType = parseGeminiApiError(error);
-      lastError = error;
-      lastErrorType = errorType;
-      console.error(`Error with model ${currentModelId} (${errorType}):`, error);
-
-      if (errorType === "INVALID_API_KEY" || errorType === "QUOTA_EXCEEDED") {
-        throw new Error(getFriendlyGeminiErrorMessage(error, errorType));
-      }
-
-      if (i < modelsToTry.length - 1) {
-        if (errorType === "MODEL_OVERLOADED") {
-          console.warn(`Model ${currentModelId} is overloaded. Switching to fallback model...`);
-        } else {
-          console.warn(`Model ${currentModelId} encountered an error. Switching to fallback model...`);
-        }
-        continue;
-      }
-    }
-  }
-
-  throw new Error(getFriendlyGeminiErrorMessage(lastError, lastErrorType));
+  return generationResult.data;
 };

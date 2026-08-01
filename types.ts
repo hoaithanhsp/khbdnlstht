@@ -32,13 +32,24 @@ export interface OriginalDocxFile {
   fileName: string;
 }
 
+export type BilingualMode = 'none' | 'partial' | 'full';
+
 export interface ProcessingOptions {
   analyzeOnly: boolean;
   detailedReport: boolean;
   comparisonExport: boolean;
   includeAICompetence?: boolean;  // Thêm năng lực trí tuệ nhân tạo vào giáo án
+  bilingualMode?: BilingualMode;
+  bilingualSection?: string;
   apiKey?: string;
   selectedModel?: string;
+  onStageChange?: (stage: 'planning' | 'generation') => void;
+  onModelFallback?: (event: {
+    fromModel: string;
+    toModel: string;
+    reason: string;
+    message: string;
+  }) => void;
 }
 
 export interface GeminiResponse {

@@ -18,7 +18,7 @@ import {
 } from 'docx';
 import FileSaver from 'file-saver';
 import JSZip from 'jszip';
-import { OriginalDocxFile } from '../types';
+import { BilingualMode, OriginalDocxFile } from '../types';
 
 interface ResultDisplayProps {
   result: string | null;
@@ -26,6 +26,7 @@ interface ResultDisplayProps {
   originalDocx?: OriginalDocxFile | null;
   progress?: number;
   progressText?: string;
+  bilingualMode?: BilingualMode;
 }
 
 // Interface cho các section NLS đã parse
@@ -35,7 +36,7 @@ interface NLSSection {
   searchPatterns: string[]; // Các pattern để tìm trong file gốc
 }
 
-const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, originalDocx, progress = 0, progressText = '' }) => {
+const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, originalDocx, progress = 0, progressText = '', bilingualMode = 'none' }) => {
   const [showPreview, setShowPreview] = useState(false);
   const [isGeneratingDoc, setIsGeneratingDoc] = useState(false);
 
@@ -603,14 +604,20 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       let blob: Blob;
       let fileName: string;
 
-      if (originalDocx?.arrayBuffer) {
+      if (originalDocx?.arrayBuffer && bilingualMode === 'none') {
         console.log('XML Injection: Chèn NLS vào nhiều vị trí...');
         blob = await injectContentToDocx(originalDocx.arrayBuffer, result);
-        fileName = originalDocx.fileName.replace('.docx', '_NLS.docx');
+        fileName = originalDocx.fileName.replace(/\.docx$/i, '_NLS.docx');
       } else {
         console.log('Tạo file DOCX mới...');
         blob = await createNewDocx(result);
-        fileName = 'Giao_an_NLS.docx';
+        const baseName = originalDocx?.fileName.replace(/\.docx$/i, '') || 'Giao_an_NLS';
+        const suffix = bilingualMode === 'full'
+          ? '_NLS_Song_ngu_toan_bo.docx'
+          : bilingualMode === 'partial'
+            ? '_NLS_Song_ngu_mot_phan.docx'
+            : '.docx';
+        fileName = `${baseName}${suffix}`;
       }
 
       FileSaver.saveAs(blob, fileName);
@@ -626,7 +633,12 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
   const handleDownloadTxt = () => {
     if (!result) return;
     const blob = new Blob([result], { type: 'text/plain' });
-    FileSaver.saveAs(blob, 'Giao_an_NLS.txt');
+    const suffix = bilingualMode === 'full'
+      ? '_Song_ngu_toan_bo.txt'
+      : bilingualMode === 'partial'
+        ? '_Song_ngu_mot_phan.txt'
+        : '.txt';
+    FileSaver.saveAs(blob, `Giao_an_NLS${suffix}`);
   };
 
   if (loading) {
@@ -747,16 +759,22 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
           <CheckCircle className="text-green-600" size={40} />
         </div>
         <div>
-          <h2 className="text-2xl font-bold text-blue-900">Phân tích giáo án thành công!</h2>
+          <h2 className="text-2xl font-bold text-blue-900">
+            {bilingualMode === 'none' ? 'Phân tích giáo án thành công!' : 'Tạo giáo án song ngữ thành công!'}
+          </h2>
           <p className="text-slate-600 mt-2 max-w-lg mx-auto">
-            Đã tạo <strong>{sections.length} phần</strong> nội dung NLS để chèn vào giáo án.
+            {bilingualMode === 'none' ? (
+              <>Đã tạo <strong>{sections.length} phần</strong> nội dung NLS để chèn vào giáo án.</>
+            ) : (
+              <>Đã hoàn thiện bản Việt - Anh {bilingualMode === 'full' ? 'cho toàn bộ giáo án' : 'cho phần được chọn phù hợp'}.</>
+            )}
             {result.includes("(Nội dung trích xuất nguyên văn từ PPCT)") && (
               <span className="block text-green-700 font-medium mt-1 text-sm bg-green-100 p-2 rounded">
                 ✓ Đã áp dụng CHÍNH XÁC năng lực số từ PPCT.
               </span>
             )}
           </p>
-          {originalDocx && (
+          {originalDocx && bilingualMode === 'none' && (
             <p className="text-green-600 font-medium mt-2 text-sm bg-green-50 p-2 rounded">
               ✓ XML Injection: Chèn NLS vào <strong>nhiều vị trí</strong> trong file gốc
             </p>
@@ -764,6 +782,11 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
           <p className="text-red-600 font-medium mt-2 text-sm bg-red-50 p-2 rounded">
             📌 Nội dung NLS: <span style={{ color: 'red' }}>màu đỏ</span> {result.includes('<blue>') && (<>• Năng lực AI: <span style={{ color: '#0066CC' }}>màu xanh lam</span></>)} • Phân bố vào: Mục tiêu + Các Hoạt động
           </p>
+          {bilingualMode !== 'none' && (
+            <p className="text-emerald-700 font-medium mt-2 text-sm bg-emerald-50 p-2 rounded">
+              🌐 Bản tiếng Anh được đặt ngay sau nội dung tiếng Việt và giữ nguyên công thức, mã năng lực, đơn vị đo.
+            </p>
+          )}
         </div>
 
         <div className="flex flex-col sm:flex-row gap-4 mt-6 w-full max-w-md">
@@ -797,7 +820,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
           {showPreview ? (
             <>Thu gọn xem trước <ChevronUp size={16} className="ml-1" /></>
           ) : (
-            <>Xem trước nội dung ({sections.length} phần) <ChevronDown size={16} className="ml-1" /></>
+            <>Xem trước nội dung{bilingualMode === 'none' ? ` (${sections.length} phần)` : ' song ngữ'} <ChevronDown size={16} className="ml-1" /></>
           )}
         </button>
       </div>

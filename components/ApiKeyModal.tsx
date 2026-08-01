@@ -41,7 +41,7 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onSave, onClose, init
         const trimmedKey = key.trim();
 
         if (!isValidGoogleAiApiKey(trimmedKey)) {
-            setKeyError('API Key Google AI phai bat dau bang AIzaSy hoac AQ.');
+            setKeyError('API Key Google AI phải bắt đầu bằng AIzaSy hoặc AQ.');
             return;
         }
 
@@ -50,7 +50,7 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onSave, onClose, init
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-            <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden transform transition-all scale-100">
+            <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[calc(100vh-2rem)] overflow-y-auto transform transition-all scale-100">
                 <div className="bg-gradient-to-r from-blue-600 to-blue-700 p-6 flex items-center justify-between">
                     <div className="flex items-center space-x-3">
                         <div className="bg-white/20 p-2 rounded-lg backdrop-blur-sm">
@@ -60,6 +60,7 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onSave, onClose, init
                     </div>
                     <button
                         onClick={onClose}
+                        aria-label="Đóng cửa sổ cấu hình"
                         className="text-white/80 hover:text-white transition-colors"
                     >
                         <X size={24} />
@@ -98,7 +99,7 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onSave, onClose, init
                                                 </span>
                                                 {model.id === DEFAULT_GEMINI_MODEL && (
                                                     <span className="ml-2 text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">
-                                                        Default
+                                                        Mặc định
                                                     </span>
                                                 )}
                                             </div>
@@ -136,7 +137,7 @@ const ApiKeyModal: React.FC<ApiKeyModalProps> = ({ isOpen, onSave, onClose, init
                                 autoFocus
                             />
                             <p className="mt-1 text-xs text-slate-500">
-                                Ho tro ca key Google AI cu (AIzaSy...) va key moi (AQ...).
+                                Hỗ trợ cả key Google AI cũ (AIzaSy...) và key mới (AQ...).
                             </p>
                             {keyError && (
                                 <div className="mt-2 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
