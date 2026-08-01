@@ -3,17 +3,25 @@ import { BilingualMode, LessonInfo, ProcessingOptions, Subject, type DocxTextAnc
 import {
   runWithGeminiModelFallback,
 } from "./googleAiApi";
+import {
+  formatBilingualAnchorCatalog,
+  generateCompleteBilingualBlocks,
+  getTranslatableBilingualAnchors,
+  removeBilingualBlocks,
+} from './bilingualBatching';
 
 const createGeminiConfig = ({
   model,
   systemInstruction,
   maxOutputTokens,
   responseMimeType,
+  thinkingLevel,
 }: {
   model: string;
   systemInstruction: string;
   maxOutputTokens: number;
   responseMimeType?: string;
+  thinkingLevel?: ThinkingLevel;
 }): GenerateContentConfig => {
   const config: GenerateContentConfig = {
     systemInstruction,
@@ -22,7 +30,7 @@ const createGeminiConfig = ({
   };
 
   if (model.startsWith("gemini-3")) {
-    config.thinkingConfig = { thinkingLevel: ThinkingLevel.HIGH };
+    config.thinkingConfig = { thinkingLevel: thinkingLevel || ThinkingLevel.HIGH };
   } else {
     config.temperature = 0.1;
   }
@@ -37,13 +45,7 @@ const getBilingualContext = (
 ): string => {
   if (mode === 'none') return '';
 
-  const anchorCatalog = anchors.map((anchor) => {
-    const flags = [
-      anchor.inTable ? 'TRONG_BẢNG' : 'ĐOẠN_VĂN',
-      anchor.hasMathOrOle ? 'CÓ_CÔNG_THỨC_HOẶC_OLE' : '',
-    ].filter(Boolean).join(',');
-    return `[${anchor.id}][${flags}] ${anchor.text}`;
-  }).join('\n');
+  const anchorCatalog = formatBilingualAnchorCatalog(anchors);
 
   const sharedRules = `
     QUY TẮC DỊCH VIỆT - ANH THEO XML INJECTION (BẮT BUỘC):
@@ -84,6 +86,32 @@ const getBilingualContext = (
     ${sharedRules}
     =========================================================`;
 };
+
+const FULL_BILINGUAL_SYSTEM_INSTRUCTION = `
+Bạn là chuyên gia dịch giáo án Việt - Anh. Nhiệm vụ duy nhất là dịch ĐỦ mọi neo XML được cung cấp.
+- Chỉ trả về các khối ===BI_DOCX_P_XXXX=== ... ===END=== theo đúng thứ tự đầu vào.
+- Mỗi neo phải có đúng một khối. Không bỏ qua tiêu đề, câu hỏi, nhiệm vụ, nội dung trong bảng hay phần Tiến trình dạy học.
+- Chỉ ghi tiếng Anh trong khối; không lặp tiếng Việt, không giải thích, không dùng code fence.
+- Dịch tự nhiên, đúng thuật ngữ sư phạm: Objectives, Content, Products, Implementation/Procedures, Teacher's Activities, Students' Activities, Warm-up, New Knowledge Formation, Practice, Application.
+- Giữ nguyên công thức, kí hiệu khoa học, đơn vị đo, mã năng lực và mã PPCT. Với neo có MathType/OLE, chỉ dịch phần chữ tự nhiên, không mô phỏng lại công thức.
+- Không thêm, xóa, gộp hoặc đổi mã neo.`;
+
+const createFullBilingualBatchPrompt = (
+  info: LessonInfo,
+  anchors: DocxTextAnchor[]
+): string => `
+Dịch đầy đủ ${anchors.length} neo sau từ tiếng Việt sang tiếng Anh.
+Môn: ${info.subject}. Lớp: ${info.grade}.
+
+MẪU BẮT BUỘC CHO TỪNG NEO:
+===BI_DOCX_P_0001===
+English translation only
+===END===
+
+DANH SÁCH NEO CẦN DỊCH TRONG LƯỢT NÀY:
+${formatBilingualAnchorCatalog(anchors)}
+
+Tự kiểm tra số khối đầu ra phải đúng bằng ${anchors.length}.`;
 
 // Hàm xác định mức độ NLS phù hợp theo cấp lớp
 function getGradeLevelGuidance(grade: number): string {
@@ -301,13 +329,15 @@ export const generateNLSLessonPlan = async (
   const frameworkData = isEnglishSubject ? NLS_FRAMEWORK_DATA_ENGLISH : NLS_FRAMEWORK_DATA;
   const baseSystemInstruction = isEnglishSubject ? SYSTEM_INSTRUCTION_ENGLISH : SYSTEM_INSTRUCTION;
   const isBilingual = Boolean(options.bilingualMode && options.bilingualMode !== 'none');
+  const usesSeparateFullBilingualPass = options.bilingualMode === 'full';
   const systemInstruction = isBilingual
     ? `${baseSystemInstruction}
 
 QUY TẮC MỞ RỘNG CHO XML INJECTION:
 - Chỉ trả về các khối nội dung MỚI cần chèn. Tuyệt đối không viết lại hoặc sửa giáo án gốc.
-- Ngoài NLS/DC/AI, được phép trả khối bản dịch dạng ===BI_DOCX_P_XXXX=== ... ===END===.
-- Mỗi khối BI chỉ chứa bản dịch tiếng Anh và phải dùng đúng mã neo XML trong yêu cầu.
+${usesSeparateFullBilingualPass
+  ? '- KHÔNG tạo khối BI trong lượt này. Hệ thống sẽ dịch toàn bộ theo các lô neo XML riêng để tránh bị cắt mất phần III.'
+  : '- Ngoài NLS/DC/AI, được phép trả khối bản dịch dạng ===BI_DOCX_P_XXXX=== ... ===END===. Mỗi khối BI chỉ chứa bản dịch tiếng Anh và phải dùng đúng mã neo XML trong yêu cầu.'}
 - Không trả lời giải thích, không trả bản đồ nội dung, không đặt toàn bộ giáo án trong kết quả.`
     : baseSystemInstruction;
 
@@ -393,7 +423,7 @@ QUY TẮC MỞ RỘNG CHO XML INJECTION:
   }
 
   const bilingualContext = getBilingualContext(
-    options.bilingualMode,
+    usesSeparateFullBilingualPass ? 'none' : options.bilingualMode,
     options.bilingualSection,
     options.docxAnchors
   );
@@ -490,7 +520,7 @@ QUY TẮC MỞ RỘNG CHO XML INJECTION:
     
     FORMAT REQUIREMENTS (MANDATORY):
     1. ORIGINAL CONTENT: Do not repeat, edit, delete, summarize, or reorganize any original content.
-    2. XML INSERTION BLOCKS: Return only ===NLS/DC/AI/BI_...=== ... ===END=== blocks.
+    2. XML INSERTION BLOCKS: Return only blocks whose markers start with ${usesSeparateFullBilingualPass ? 'NLS_, DC_, or AI_' : 'NLS_, DC_, AI_, or BI_'} and end with ===END===.
     3. DC ADDITIONS: Use <red>...</red> tags to mark digital competence content in red.
     ${options.includeAICompetence ? "4. AI COMPETENCE: Use <blue>...</blue> tags to mark AI competence content in BLUE color." : ""}
     
@@ -525,7 +555,7 @@ QUY TẮC MỞ RỘNG CHO XML INJECTION:
     
     YÊU CẦU VỀ ĐỊNH DẠNG (BẮT BUỘC):
     1. NỘI DUNG GỐC: Không lặp lại, chỉnh sửa, xóa, tóm tắt hoặc sắp xếp lại bất kỳ nội dung gốc nào.
-    2. KHỐI XML INJECTION: Chỉ trả về các khối ===NLS/DC/AI/BI_...=== ... ===END===.
+    2. KHỐI XML INJECTION: Chỉ trả về các khối có marker bắt đầu bằng ${usesSeparateFullBilingualPass ? 'NLS_, DC_ hoặc AI_' : 'NLS_, DC_, AI_ hoặc BI_'} và kết thúc bằng ===END===.
     3. TOÁN HỌC BỔ SUNG: Công thức mới phải viết dạng LaTeX trong dấu $. Ví dụ: $x^2$. Không mô phỏng lại công thức MathType có sẵn.
     4. NLS BỔ SUNG: Dùng thẻ <u>...</u> để gạch chân nội dung bạn thêm vào.
     ${options.includeAICompetence ? "5. NĂNG LỰC AI: Dùng thẻ <blue>...</blue> để đánh dấu nội dung năng lực AI - HIỂN THỊ MÀU XANH LAM." : ""}
@@ -562,9 +592,53 @@ QUY TẮC MỞ RỘNG CHO XML INJECTION:
     },
   });
 
-  const generatedText = generationResult.data;
-  if (!/===(?:NLS|DC|AI|BI)_[^=]+===[\s\S]*?===END===/.test(generatedText)) {
+  let generatedText = usesSeparateFullBilingualPass
+    ? removeBilingualBlocks(generationResult.data)
+    : generationResult.data;
+
+  if (!/===(?:NLS|DC|AI)_[^=]+===[\s\S]*?===END===/.test(generatedText)) {
     throw new Error('AI trả về sai cấu trúc XML Injection. Không có nội dung nào được ghi vào file gốc; vui lòng thử lại.');
+  }
+
+  if (usesSeparateFullBilingualPass) {
+    const anchors = getTranslatableBilingualAnchors(options.docxAnchors || []);
+    options.onStageChange?.('translation');
+    options.onBilingualProgress?.(0, anchors.length);
+    let translationModel = generationResult.model;
+
+    const fullBilingualResult = await generateCompleteBilingualBlocks({
+      anchors,
+      onProgress: options.onBilingualProgress,
+      translateBatch: async (batch) => {
+        const batchResult = await runWithGeminiModelFallback({
+          selectedModel: translationModel,
+          onFallback: options.onModelFallback,
+          execute: async (model) => {
+            const response = await ai.models.generateContent({
+              model,
+              config: createGeminiConfig({
+                model,
+                systemInstruction: FULL_BILINGUAL_SYSTEM_INSTRUCTION,
+                maxOutputTokens: 16384,
+                thinkingLevel: ThinkingLevel.LOW,
+              }),
+              contents: createFullBilingualBatchPrompt(info, batch),
+            });
+
+            if (!response.text) {
+              throw new Error('API trả về lô bản dịch rỗng (Empty Bilingual Batch Response).');
+            }
+
+            return response.text;
+          },
+        });
+
+        translationModel = batchResult.model;
+        return batchResult.data;
+      },
+    });
+
+    generatedText = `${generatedText}\n\n${fullBilingualResult.text}`;
   }
 
   return generatedText;

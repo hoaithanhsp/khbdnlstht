@@ -53,7 +53,8 @@ export interface ProcessingOptions {
   docxAnchors?: DocxTextAnchor[];
   apiKey?: string;
   selectedModel?: string;
-  onStageChange?: (stage: 'planning' | 'generation') => void;
+  onStageChange?: (stage: 'planning' | 'generation' | 'translation') => void;
+  onBilingualProgress?: (completed: number, total: number) => void;
   onModelFallback?: (event: {
     fromModel: string;
     toModel: string;

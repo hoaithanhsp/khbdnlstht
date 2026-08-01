@@ -19,6 +19,7 @@ import {
 import FileSaver from 'file-saver';
 import { BilingualMode, OriginalDocxFile } from '../types';
 import { injectAdditionsIntoDocx } from '../services/docxXmlInjection';
+import { getTranslatableBilingualAnchors } from '../services/bilingualBatching';
 
 interface ResultDisplayProps {
   result: string | null;
@@ -564,6 +565,25 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
     setIsGeneratingDoc(true);
 
     try {
+      if (bilingualMode === 'full' && originalDocx) {
+        const expectedAnchors = getTranslatableBilingualAnchors(originalDocx.anchors);
+        const translatedAnchorIds = new Set(
+          parseAllNLSSections(result)
+            .filter((section) => section.prefix === 'BI' && section.anchorId)
+            .map((section) => section.anchorId as string)
+        );
+        const missingAnchors = expectedAnchors.filter(
+          (anchor) => !translatedAnchorIds.has(anchor.id)
+        );
+
+        if (missingAnchors.length > 0) {
+          throw new Error(
+            `Bản song ngữ chưa đủ ${missingAnchors.length} đoạn (ví dụ ${missingAnchors[0].id}). ` +
+            'Ứng dụng không xuất file thiếu; vui lòng tạo lại.'
+          );
+        }
+      }
+
       let blob: Blob;
       let fileName: string;
 
@@ -591,8 +611,13 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       FileSaver.saveAs(blob, fileName);
     } catch (error) {
       console.error("Lỗi tạo file docx:", error);
-      alert("Không thể tạo file .docx. Hệ thống sẽ tải về file văn bản thô.");
-      handleDownloadTxt();
+      const errorMessage = error instanceof Error ? error.message : '';
+      if (errorMessage.startsWith('Bản song ngữ chưa đủ')) {
+        alert(errorMessage);
+      } else {
+        alert("Không thể tạo file .docx. Hệ thống sẽ tải về file văn bản thô.");
+        handleDownloadTxt();
+      }
     } finally {
       setIsGeneratingDoc(false);
     }
@@ -669,6 +694,10 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
 
   // Đếm số section NLS
   const sections = parseAllNLSSections(result);
+  const bilingualSectionCount = sections.filter((section) => section.prefix === 'BI').length;
+  const fullBilingualExpectedCount = originalDocx
+    ? getTranslatableBilingualAnchors(originalDocx.anchors).length
+    : bilingualSectionCount;
 
   // Hiển thị nội dung preview - hỗ trợ tất cả các markers linh hoạt (Vietnamese + English)
   const getCleanResultForPreview = (content: string): string => {
@@ -736,8 +765,10 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
           <p className="text-slate-600 mt-2 max-w-lg mx-auto">
             {bilingualMode === 'none' ? (
               <>Đã tạo <strong>{sections.length} phần</strong> nội dung NLS để chèn vào giáo án.</>
+            ) : bilingualMode === 'full' ? (
+              <>Đã tạo bản dịch cho <strong>{bilingualSectionCount}/{fullBilingualExpectedCount} đoạn có nội dung</strong>, bao gồm toàn bộ phần Tiến trình dạy học.</>
             ) : (
-              <>Đã tạo các phần tiếng Anh để chèn vào {bilingualMode === 'full' ? 'toàn bộ giáo án gốc' : 'phần được chọn trong giáo án gốc'}.</>
+              <>Đã tạo <strong>{bilingualSectionCount} đoạn</strong> tiếng Anh để chèn vào phần được chọn trong giáo án gốc.</>
             )}
             {result.includes("(Nội dung trích xuất nguyên văn từ PPCT)") && (
               <span className="block text-green-700 font-medium mt-1 text-sm bg-green-100 p-2 rounded">

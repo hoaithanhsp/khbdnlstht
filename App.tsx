@@ -147,10 +147,18 @@ const App: React.FC = () => {
             if (stage === 'planning') {
               setProgress((current) => Math.max(current, 10));
               setProgressText('Đang lập bản đồ nội dung giáo án...');
-            } else {
+            } else if (stage === 'generation') {
               setProgress((current) => Math.max(current, 45));
               setProgressText('Đang viết và kiểm định giáo án...');
+            } else {
+              setProgress((current) => Math.max(current, 60));
+              setProgressText('Đang dịch toàn bộ giáo án theo từng phần...');
             }
+          },
+          onBilingualProgress: (completed, total) => {
+            const percent = total > 0 ? 60 + Math.round((completed / total) * 38) : 60;
+            setProgress((current) => Math.max(current, percent));
+            setProgressText(`Đang tạo song ngữ toàn bộ: ${completed}/${total} đoạn...`);
           },
           onModelFallback: ({ fromModel, toModel, message }) => {
             setFallbackNotice(`Model ${fromModel} gặp sự cố (${message}); app đang tự động chuyển sang ${toModel}.`);
