@@ -1,5 +1,5 @@
 import { GoogleGenAI, ThinkingLevel, type GenerateContentConfig } from "@google/genai";
-import { BilingualMode, LessonInfo, ProcessingOptions, Subject } from "../types";
+import { BilingualMode, LessonInfo, ProcessingOptions, Subject, type DocxTextAnchor } from "../types";
 import {
   runWithGeminiModelFallback,
 } from "./googleAiApi";
@@ -32,25 +32,42 @@ const createGeminiConfig = ({
 
 const getBilingualContext = (
   mode: BilingualMode = 'none',
-  requestedSection = ''
+  requestedSection = '',
+  anchors: DocxTextAnchor[] = []
 ): string => {
   if (mode === 'none') return '';
 
+  const anchorCatalog = anchors.map((anchor) => {
+    const flags = [
+      anchor.inTable ? 'TRONG_BẢNG' : 'ĐOẠN_VĂN',
+      anchor.hasMathOrOle ? 'CÓ_CÔNG_THỨC_HOẶC_OLE' : '',
+    ].filter(Boolean).join(',');
+    return `[${anchor.id}][${flags}] ${anchor.text}`;
+  }).join('\n');
+
   const sharedRules = `
-    QUY TẮC DỊCH VIỆT - ANH BẮT BUỘC:
+    QUY TẮC DỊCH VIỆT - ANH THEO XML INJECTION (BẮT BUỘC):
     - Dịch tự nhiên, đúng nghĩa sư phạm và đúng thuật ngữ chuyên môn; không dịch máy móc từng từ.
     - Dùng thuật ngữ Lesson Plan chuẩn: Mục tiêu = Objectives; Nội dung = Content; Sản phẩm = Products; Tổ chức thực hiện = Implementation/Procedures; Hoạt động của giáo viên = Teacher's Activities; Hoạt động của học sinh = Students' Activities; Khởi động = Warm-up; Hình thành kiến thức mới = New Knowledge Formation; Luyện tập = Practice; Vận dụng = Application.
-    - Giữ nguyên 100% công thức Toán/Hóa, kí hiệu khoa học, đơn vị đo, mã năng lực, mã PPCT, thẻ <red>/<blue>/<u> và các ký hiệu đặc biệt.
-    - Với từng đơn vị nội dung được chọn: trình bày tiếng Việt trước, ngay sau đó là bản tiếng Anh in nghiêng bằng Markdown *English translation*.
-    - Trong ô bảng Markdown, trình bày theo dạng: nội dung tiếng Việt — *English translation*; không làm thay đổi số cột hoặc cấu trúc bảng.
-    - Nếu nội dung gốc đã viết bằng tiếng Anh, hãy tạo bản tiếng Việt tương ứng và vẫn trình bày theo thứ tự Việt trước - Anh sau.
-    - Không thêm kiến thức mới chỉ để phục vụ bản dịch; hai ngôn ngữ phải tương đương về ý nghĩa, nhiệm vụ, sản phẩm và tiêu chí đánh giá.`;
+    - TUYỆT ĐỐI không chép lại, sửa, rút gọn hay sắp xếp lại nội dung tiếng Việt gốc.
+    - Không dịch công thức Toán/Hóa, kí hiệu khoa học, đơn vị đo, mã năng lực, mã PPCT. Với neo có cờ CÓ_CÔNG_THỨC_HOẶC_OLE, chỉ dịch phần chữ tự nhiên và không mô phỏng lại công thức.
+    - Mỗi bản dịch phải là một khối độc lập theo đúng mẫu:
+      ===BI_DOCX_P_0001===
+      English translation only
+      ===END===
+    - Mã sau BI_ phải giữ NGUYÊN mã neo đã cung cấp. Không tự tạo mã, không đổi mã, không gộp nhiều mã vào một khối.
+    - Chỉ ghi bản tiếng Anh trong khối BI; không lặp lại tiếng Việt. Hệ thống sẽ tự chèn bản dịch ngay sau đoạn/ô bảng gốc bằng XML.
+    - Không thêm kiến thức mới chỉ để phục vụ bản dịch; hai ngôn ngữ phải tương đương về ý nghĩa, nhiệm vụ, sản phẩm và tiêu chí đánh giá.
+
+    DANH SÁCH NEO XML CỦA GIÁO ÁN GỐC:
+    ${anchorCatalog}`;
 
   if (mode === 'full') {
     return `
     =========================================================
     🌐 YÊU CẦU TẠO SONG NGỮ VIỆT - ANH TOÀN BỘ GIÁO ÁN:
-    - Chuyển TOÀN BỘ giáo án thành bản song ngữ, gồm tiêu đề, mục tiêu, thiết bị, từng hoạt động, lời dẫn, câu hỏi, nhiệm vụ, sản phẩm, tiêu chí, bài tập và đáp án.
+    - Tạo khối BI cho TẤT CẢ neo có nội dung ngôn ngữ tự nhiên, gồm tiêu đề, mục tiêu, thiết bị, từng hoạt động, lời dẫn, câu hỏi, nhiệm vụ, sản phẩm, tiêu chí, bài tập và đáp án.
+    - Có thể bỏ qua neo chỉ gồm số thứ tự, ký hiệu hoặc công thức không có câu chữ cần dịch.
     ${sharedRules}
     =========================================================`;
   }
@@ -63,8 +80,7 @@ const getBilingualContext = (
     =========================================================
     🌐 YÊU CẦU TẠO SONG NGỮ VIỆT - ANH MỘT PHẦN GIÁO ÁN:
     ${sectionRule}
-    - Ghi rõ tiêu đề phần được chọn bằng nhãn "PHẦN SONG NGỮ VIỆT - ANH".
-    - Chỉ phần được chọn có hai ngôn ngữ; các phần còn lại giữ nguyên ngôn ngữ và cấu trúc giáo án.
+    - Chỉ trả các khối BI ứng với những neo thuộc phần được chọn; không tạo khối BI cho phần khác.
     ${sharedRules}
     =========================================================`;
 };
@@ -284,12 +300,15 @@ export const generateNLSLessonPlan = async (
   // Select appropriate framework and instructions based on subject
   const frameworkData = isEnglishSubject ? NLS_FRAMEWORK_DATA_ENGLISH : NLS_FRAMEWORK_DATA;
   const baseSystemInstruction = isEnglishSubject ? SYSTEM_INSTRUCTION_ENGLISH : SYSTEM_INSTRUCTION;
-  const systemInstruction = options.bilingualMode && options.bilingualMode !== 'none'
-    ? `Bạn là chuyên gia soạn giáo án và dịch thuật giáo dục Việt - Anh.
-NHIỆM VỤ BẮT BUỘC: trả về TOÀN BỘ giáo án đã hoàn thiện dưới dạng Markdown, giữ nguyên cấu trúc và nội dung gốc, đồng thời tích hợp năng lực số và các tùy chọn người dùng vào đúng vị trí.
-Không chỉ trả về các khối section NLS/DC/AI. Không rút gọn, không bỏ hoạt động, bảng, nhiệm vụ, sản phẩm, câu hỏi, bài tập hoặc đáp án.
-Nội dung năng lực số bổ sung dùng thẻ <red>...</red>; năng lực AI dùng thẻ <blue>...</blue>. Không tiết lộ quá trình suy luận hoặc bản đồ nội dung nội bộ.
-Tuân thủ chính xác các quy tắc song ngữ, PPCT và định dạng trong yêu cầu người dùng.`
+  const isBilingual = Boolean(options.bilingualMode && options.bilingualMode !== 'none');
+  const systemInstruction = isBilingual
+    ? `${baseSystemInstruction}
+
+QUY TẮC MỞ RỘNG CHO XML INJECTION:
+- Chỉ trả về các khối nội dung MỚI cần chèn. Tuyệt đối không viết lại hoặc sửa giáo án gốc.
+- Ngoài NLS/DC/AI, được phép trả khối bản dịch dạng ===BI_DOCX_P_XXXX=== ... ===END===.
+- Mỗi khối BI chỉ chứa bản dịch tiếng Anh và phải dùng đúng mã neo XML trong yêu cầu.
+- Không trả lời giải thích, không trả bản đồ nội dung, không đặt toàn bộ giáo án trong kết quả.`
     : baseSystemInstruction;
 
   // Lấy hướng dẫn mức độ NLS theo cấp lớp
@@ -375,22 +394,23 @@ Tuân thủ chính xác các quy tắc song ngữ, PPCT và định dạng trong
 
   const bilingualContext = getBilingualContext(
     options.bilingualMode,
-    options.bilingualSection
+    options.bilingualSection,
+    options.docxAnchors
   );
 
   const qualityControlContext = `
     =========================================================
     KIỂM ĐỊNH CHẤT LƯỢNG TRƯỚC KHI TRẢ KẾT QUẢ (THỰC HIỆN THẦM, KHÔNG IN BẢNG KIỂM):
-    - Bảo toàn đầy đủ cấu trúc và mức độ chi tiết hợp lý của giáo án gốc; không rút gọn thành dàn ý sơ sài.
+    - Không chép lại, sửa, xóa hoặc rút gọn bất kỳ nội dung nào của giáo án gốc; chỉ tạo nội dung mới cần chèn.
     - Mọi nội dung bổ sung phải bám đúng tên bài, môn ${info.subject}, lớp ${info.grade} và dữ liệu PPCT (nếu có).
-    - Mỗi hoạt động phải rõ mục tiêu, nội dung/nhiệm vụ, sản phẩm học tập, cách tổ chức và tiêu chí hoặc cách đánh giá phù hợp.
-    - Kiểm tra các nhiệm vụ có khả thi, sản phẩm quan sát/đánh giá được và năng lực được gắn đúng hoạt động.
+    - Nội dung bổ sung cho hoạt động phải rõ nhiệm vụ, sản phẩm và cách tổ chức; không làm thay đổi nhiệm vụ/sản phẩm gốc.
+    - Kiểm tra năng lực được gắn đúng hoạt động và đúng mã section để hệ thống XML chèn đúng vị trí.
     ${info.subject === Subject.TOAN ? `- Riêng môn Toán: công thức phải ở dạng LaTeX; có ví dụ giải mẫu phù hợp, bài tập luyện tập/vận dụng và đáp án hoặc hướng dẫn giải chính xác.` : ''}
     - Nếu bật song ngữ, kiểm tra hai bản Việt - Anh tương đương ý nghĩa và giữ nguyên công thức, mã năng lực, đơn vị đo.
     =========================================================`;
 
   const planningPrompt = `
-    Hãy lập bản đồ nội dung trước khi viết lại giáo án.
+    Hãy lập bản đồ vị trí cần chèn nội dung trước khi tạo các khối bổ sung cho giáo án.
 
     THÔNG TIN:
     - Môn: ${info.subject}
@@ -464,13 +484,13 @@ Tuân thủ chính xác các quy tắc song ngữ, PPCT và định dạng trong
     ${qualityControlContext}
 
     PROCESSING REQUIREMENTS:
-    ${options.analyzeOnly ? "- Analyze only, do not edit in detail." : "- Edit the lesson plan and INTEGRATE DIGITAL COMPETENCE into teaching activities."}
+    ${options.analyzeOnly ? "- Analyze only and return only the required insertion sections." : "- CREATE ONLY NEW DIGITAL-COMPETENCE INSERTIONS for suitable teaching activities; never rewrite the original lesson plan."}
     ${options.detailedReport ? "- Include a detailed explanation table of selected competence codes at the end." : ""}
     ${options.includeAICompetence ? "- INTEGRATE AI COMPETENCE into the lesson plan using <blue>...</blue> tags for AI competence content (display in blue color)." : ""}
     
     FORMAT REQUIREMENTS (MANDATORY):
-    1. PRESERVE ORIGINAL FORMATTING: You must keep bold (**text**), italic (*text*) formatting from the original text.
-    2. TABLES: Use standard Markdown Table.
+    1. ORIGINAL CONTENT: Do not repeat, edit, delete, summarize, or reorganize any original content.
+    2. XML INSERTION BLOCKS: Return only ===NLS/DC/AI/BI_...=== ... ===END=== blocks.
     3. DC ADDITIONS: Use <red>...</red> tags to mark digital competence content in red.
     ${options.includeAICompetence ? "4. AI COMPETENCE: Use <blue>...</blue> tags to mark AI competence content in BLUE color." : ""}
     
@@ -478,7 +498,7 @@ Tuân thủ chính xác các quy tắc song ngữ, PPCT và định dạng trong
     - Teaching activities (in the Procedure section) should only be designed around digital competencies extracted from PPCT. Do not design activities for competencies outside PPCT.
     
     OUTPUT FORMAT:
-    - Return the entire edited lesson plan content in Markdown format.
+    - Return ONLY insertion sections. Never return the entire lesson plan.
     
     ORIGINAL LESSON PLAN CONTENT:
     ${info.content}
@@ -499,14 +519,14 @@ Tuân thủ chính xác các quy tắc song ngữ, PPCT và định dạng trong
     ${qualityControlContext}
 
     YÊU CẦU XỬ LÝ NỘI DUNG:
-    ${options.analyzeOnly ? "- Chỉ phân tích, không chỉnh sửa chi tiết." : "- Chỉnh sửa giáo án và TÍCH HỢP NĂNG LỰC SỐ vào các hoạt động dạy học."}
+    ${options.analyzeOnly ? "- Chỉ phân tích và trả về các section cần chèn." : "- CHỈ TẠO NỘI DUNG NĂNG LỰC SỐ MỚI để chèn vào hoạt động phù hợp; tuyệt đối không viết lại giáo án gốc."}
     ${options.detailedReport ? "- Kèm theo bảng giải thích chi tiết mã năng lực đã chọn ở cuối bài." : ""}
     ${options.includeAICompetence ? "- TÍCH HỢP NĂNG LỰC TRÍ TUỆ NHÂN TẠO vào giáo án, dùng thẻ <blue>...</blue> để đánh dấu nội dung năng lực AI (hiển thị MÀU XANH LAM)." : ""}
     
     YÊU CẦU VỀ ĐỊNH DẠNG (BẮT BUỘC):
-    1. GIỮ NGUYÊN ĐỊNH DẠNG GỐC: Bạn phải giữ nguyên các đoạn in đậm (**text**), in nghiêng (*text*) của văn bản gốc. Không được làm mất định dạng này.
-    2. TOÁN HỌC: Tất cả công thức toán phải viết dạng LaTeX trong dấu $. Ví dụ: $x^2$. Không dùng unicode.
-    3. BẢNG: Sử dụng Markdown Table chuẩn.
+    1. NỘI DUNG GỐC: Không lặp lại, chỉnh sửa, xóa, tóm tắt hoặc sắp xếp lại bất kỳ nội dung gốc nào.
+    2. KHỐI XML INJECTION: Chỉ trả về các khối ===NLS/DC/AI/BI_...=== ... ===END===.
+    3. TOÁN HỌC BỔ SUNG: Công thức mới phải viết dạng LaTeX trong dấu $. Ví dụ: $x^2$. Không mô phỏng lại công thức MathType có sẵn.
     4. NLS BỔ SUNG: Dùng thẻ <u>...</u> để gạch chân nội dung bạn thêm vào.
     ${options.includeAICompetence ? "5. NĂNG LỰC AI: Dùng thẻ <blue>...</blue> để đánh dấu nội dung năng lực AI - HIỂN THỊ MÀU XANH LAM." : ""}
     
@@ -514,7 +534,7 @@ Tuân thủ chính xác các quy tắc song ngữ, PPCT và định dạng trong
     - Các hoạt động dạy học (trong phần Tiến trình) cũng chỉ được thiết kế xoay quanh các năng lực số đã trích xuất từ PPCT. Không thiết kế hoạt động cho các năng lực nằm ngoài PPCT.
     
     ĐỊNH DẠNG ĐẦU RA:
-    - Trả về toàn bộ nội dung giáo án đã chỉnh sửa dưới dạng Markdown.
+    - CHỈ trả về các section nội dung mới cần chèn. Không trả về toàn bộ giáo án.
     
     NỘI DUNG GIÁO ÁN GỐC:
     ${info.content}
@@ -542,5 +562,10 @@ Tuân thủ chính xác các quy tắc song ngữ, PPCT và định dạng trong
     },
   });
 
-  return generationResult.data;
+  const generatedText = generationResult.data;
+  if (!/===(?:NLS|DC|AI|BI)_[^=]+===[\s\S]*?===END===/.test(generatedText)) {
+    throw new Error('AI trả về sai cấu trúc XML Injection. Không có nội dung nào được ghi vào file gốc; vui lòng thử lại.');
+  }
+
+  return generatedText;
 };

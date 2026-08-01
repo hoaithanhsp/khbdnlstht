@@ -17,8 +17,8 @@ import {
   AlignmentType
 } from 'docx';
 import FileSaver from 'file-saver';
-import JSZip from 'jszip';
 import { BilingualMode, OriginalDocxFile } from '../types';
+import { injectAdditionsIntoDocx } from '../services/docxXmlInjection';
 
 interface ResultDisplayProps {
   result: string | null;
@@ -31,30 +31,42 @@ interface ResultDisplayProps {
 
 // Interface cho các section NLS đã parse
 interface NLSSection {
+  prefix: 'NLS' | 'DC' | 'AI' | 'BI';
   marker: string;  // Ví dụ: "HOẠT_ĐỘNG_1", "MỤC_TIÊU"
   content: string;
   searchPatterns: string[]; // Các pattern để tìm trong file gốc
+  anchorId?: string;
 }
 
 const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, originalDocx, progress = 0, progressText = '', bilingualMode = 'none' }) => {
   const [showPreview, setShowPreview] = useState(false);
   const [isGeneratingDoc, setIsGeneratingDoc] = useState(false);
 
-  // Parse tất cả các section NLS từ kết quả AI (supports both Vietnamese NLS_, English DC_, and AI_ markers)
+  // Parse các khối bổ sung. BI_ dùng mã neo XML của đúng đoạn văn gốc.
   const parseAllNLSSections = (content: string): NLSSection[] => {
     const sections: NLSSection[] = [];
 
-    // Regex để tìm tất cả các section: ===NLS_XXX=== hoặc ===DC_XXX=== hoặc ===AI_XXX=== ... ===END===
-    const sectionRegex = /===(NLS|DC|AI)_([^=]+)===([\s\S]*?)===END===/g;
+    const sectionRegex = /===(NLS|DC|AI|BI)_([^=]+)===([\s\S]*?)===END===/g;
     let match;
 
     while ((match = sectionRegex.exec(content)) !== null) {
-      const prefix = match[1]; // NLS, DC, or AI
+      const prefix = match[1] as NLSSection['prefix'];
       const marker = match[2].trim();
       const sectionContent = match[3].trim();
 
       // Xác định search patterns dựa trên marker
       let searchPatterns: string[] = [];
+
+      if (prefix === 'BI') {
+        sections.push({
+          prefix,
+          marker: `${prefix}_${marker}`,
+          content: sectionContent,
+          searchPatterns,
+          anchorId: marker,
+        });
+        continue;
+      }
 
       // ================== VIETNAMESE NLS MARKERS ==================
       if (prefix === 'NLS' || prefix === 'AI') {
@@ -331,6 +343,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       }
 
       sections.push({
+        prefix,
         marker: `${prefix}_${marker}`,
         content: sectionContent,
         searchPatterns
@@ -400,8 +413,8 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       .replace(/'/g, '&apos;');
   };
 
-  // Chuyển Markdown sang Word XML - HỖ TRỢ MÀU ĐỎ VÀ MÀU XANH LAM
-  const convertMarkdownToWordXml = (markdown: string): string => {
+  // Chỉ tạo các paragraph mới; tuyệt đối không tái dựng paragraph/bảng cũ.
+  const convertMarkdownToWordXml = (markdown: string, mode: 'addition' | 'bilingual' = 'addition'): string => {
     const lines = markdown.split('\n');
     let xml = '';
 
@@ -433,10 +446,14 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       let isBlueContent = trimmed.includes('<blue>') || trimmed.includes('</blue>');
       processedLine = processedLine.replace(/<\/?red>/g, '');
       processedLine = processedLine.replace(/<\/?blue>/g, '');
+      processedLine = processedLine.replace(/\*\*(.*?)\*\*/g, '$1');
+      processedLine = processedLine.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '$1');
 
       const content = escapeXml(processedLine);
 
-      if (isBlueContent) {
+      if (mode === 'bilingual') {
+        xml += `<w:p><w:pPr><w:spacing w:after="80"/></w:pPr><w:r><w:rPr><w:i/><w:color w:val="475569"/></w:rPr><w:t xml:space="preserve">${content}</w:t></w:r></w:p>`;
+      } else if (isBlueContent) {
         xml += `<w:p><w:r><w:rPr><w:color w:val="0066CC"/></w:rPr><w:t>${content}</w:t></w:r></w:p>`;
       } else if (isRedContent) {
         xml += `<w:p><w:r><w:rPr><w:color w:val="FF0000"/></w:rPr><w:t>${content}</w:t></w:r></w:p>`;
@@ -448,84 +465,30 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
     return xml;
   };
 
-  // Tìm và chèn nội dung SAU vị trí tìm thấy
-  const findAndInsertAfter = (xml: string, searchPatterns: string[], contentToInsert: string): { result: string; inserted: boolean } => {
-    for (const pattern of searchPatterns) {
-      const escapedPattern = pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-      // Tìm paragraph chứa pattern
-      const regex = new RegExp(`(<w:p[^>]*>(?:(?!<w:p[^>]*>)[\\s\\S])*?${escapedPattern}(?:(?!<w:p[^>]*>)[\\s\\S])*?</w:p>)`, 'i');
-
-      const match = xml.match(regex);
-      if (match) {
-        const newXml = xml.replace(match[0], match[0] + contentToInsert);
-        return { result: newXml, inserted: true };
-      }
-    }
-
-    return { result: xml, inserted: false };
-  };
-
-  // XML Injection với NHIỀU vị trí chèn
+  // XML Injection: giải nén DOCX gốc, chỉ sửa word/document.xml rồi đóng gói lại.
   const injectContentToDocx = async (
     originalArrayBuffer: ArrayBuffer,
     aiResult: string
   ): Promise<Blob> => {
-    const zip = await JSZip.loadAsync(originalArrayBuffer);
-
-    const documentXmlFile = zip.file('word/document.xml');
-    if (!documentXmlFile) {
-      throw new Error('File DOCX không hợp lệ');
-    }
-
-    let documentXml = await documentXmlFile.async('string');
-
-    // Parse tất cả các section từ kết quả AI
     const sections = parseAllNLSSections(aiResult);
+    const injectionResult = await injectAdditionsIntoDocx(
+      originalArrayBuffer,
+      sections.map((section) => ({
+        marker: section.marker,
+        anchorId: section.anchorId,
+        searchPatterns: section.searchPatterns,
+        contentXml: convertMarkdownToWordXml(
+          section.content,
+          section.prefix === 'BI' ? 'bilingual' : 'addition'
+        ),
+      }))
+    );
 
-    let insertedCount = 0;
-    let notInsertedSections: string[] = [];
-
-    // Chèn từng section vào vị trí tương ứng
-    for (const section of sections) {
-      const nlsXml = convertMarkdownToWordXml(section.content);
-      const { result, inserted } = findAndInsertAfter(documentXml, section.searchPatterns, nlsXml);
-
-      if (inserted) {
-        documentXml = result;
-        insertedCount++;
-        console.log(`✓ Đã chèn NLS cho: ${section.marker}`);
-      } else {
-        notInsertedSections.push(section.marker);
-        console.log(`✗ Không tìm thấy vị trí cho: ${section.marker}`);
-      }
-    }
-
-    // Nếu có section không tìm được vị trí, chèn vào cuối
-    if (notInsertedSections.length > 0) {
-      let fallbackXml = `
-        <w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="12" w:space="1" w:color="FF0000"/></w:pBdr></w:pPr></w:p>
-        <w:p><w:r><w:rPr><w:color w:val="FF0000"/></w:rPr><w:t>═══ NỘI DUNG NLS BỔ SUNG ═══</w:t></w:r></w:p>
-      `;
-
-      for (const section of sections) {
-        if (notInsertedSections.includes(section.marker)) {
-          fallbackXml += `<w:p><w:r><w:rPr><w:color w:val="FF0000"/></w:rPr><w:t>[${section.marker}]</w:t></w:r></w:p>`;
-          fallbackXml += convertMarkdownToWordXml(section.content);
-        }
-      }
-
-      documentXml = documentXml.replace('</w:body>', fallbackXml + '</w:body>');
-    }
-
-    console.log(`Tổng: ${insertedCount}/${sections.length} section được chèn vào đúng vị trí`);
-
-    zip.file('word/document.xml', documentXml);
-
-    return await zip.generateAsync({
-      type: 'blob',
-      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-    });
+    console.log(
+      `XML Injection: ${injectionResult.insertedCount}/${sections.length} khối đúng vị trí; ` +
+      `${injectionResult.fallbackMarkers.length} khối chuyển xuống cuối tài liệu.`
+    );
+    return injectionResult.blob;
   };
 
   // Fallback: Tạo file DOCX mới
@@ -604,10 +567,15 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       let blob: Blob;
       let fileName: string;
 
-      if (originalDocx?.arrayBuffer && bilingualMode === 'none') {
-        console.log('XML Injection: Chèn NLS vào nhiều vị trí...');
+      if (originalDocx?.arrayBuffer) {
+        console.log('XML Injection: giữ nguyên DOCX gốc và chỉ chèn nội dung mới...');
         blob = await injectContentToDocx(originalDocx.arrayBuffer, result);
-        fileName = originalDocx.fileName.replace(/\.docx$/i, '_NLS.docx');
+        const suffix = bilingualMode === 'full'
+          ? '_NLS_Song_ngu_toan_bo.docx'
+          : bilingualMode === 'partial'
+            ? '_NLS_Song_ngu_mot_phan.docx'
+            : '_NLS.docx';
+        fileName = originalDocx.fileName.replace(/\.docx$/i, suffix);
       } else {
         console.log('Tạo file DOCX mới...');
         blob = await createNewDocx(result);
@@ -749,6 +717,9 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       // Fallback cho AI_HOẠT_ĐỘNG_X đơn giản
       .replace(/===AI_HOẠT_ĐỘNG_(\d+)===/g, '\n**🤖 HOẠT ĐỘNG $1 - NĂNG LỰC AI:**\n')
 
+      // ================== BILINGUAL XML ANCHORS ==================
+      .replace(/===BI_(DOCX_P_\d+)===/g, '\n**🌐 BẢN DỊCH TIẾNG ANH ($1):**\n')
+
       .replace(/===END===/g, '\n---\n');
   };
 
@@ -766,7 +737,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
             {bilingualMode === 'none' ? (
               <>Đã tạo <strong>{sections.length} phần</strong> nội dung NLS để chèn vào giáo án.</>
             ) : (
-              <>Đã hoàn thiện bản Việt - Anh {bilingualMode === 'full' ? 'cho toàn bộ giáo án' : 'cho phần được chọn phù hợp'}.</>
+              <>Đã tạo các phần tiếng Anh để chèn vào {bilingualMode === 'full' ? 'toàn bộ giáo án gốc' : 'phần được chọn trong giáo án gốc'}.</>
             )}
             {result.includes("(Nội dung trích xuất nguyên văn từ PPCT)") && (
               <span className="block text-green-700 font-medium mt-1 text-sm bg-green-100 p-2 rounded">
@@ -774,9 +745,9 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
               </span>
             )}
           </p>
-          {originalDocx && bilingualMode === 'none' && (
+          {originalDocx && (
             <p className="text-green-600 font-medium mt-2 text-sm bg-green-50 p-2 rounded">
-              ✓ XML Injection: Chèn NLS vào <strong>nhiều vị trí</strong> trong file gốc
+              ✓ XML Injection: giữ nguyên <strong>bảng biểu, MathType/OLE, hình ảnh và cấu trúc</strong>; chỉ chèn nội dung mới
             </p>
           )}
           <p className="text-red-600 font-medium mt-2 text-sm bg-red-50 p-2 rounded">

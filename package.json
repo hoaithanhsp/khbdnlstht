@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:api": "node --experimental-strip-types tests/googleAiApi.test.ts"
+    "test:api": "node --experimental-strip-types tests/googleAiApi.test.ts",
+    "test:docx-xml": "node --experimental-strip-types tests/docxXmlInjection.test.ts"
   },
   "dependencies": {
     "@google/genai": "^1.32.0",

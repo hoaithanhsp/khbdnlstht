@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { UploadCloud, Loader2, CheckCircle, FileText, FileUp, AlertCircle } from 'lucide-react';
 import { OriginalDocxFile } from '../types';
+import { extractDocxTextAnchors } from '../services/docxXmlInjection';
 
 interface ContentInputProps {
   lessonContent: string;
@@ -38,6 +39,10 @@ const ContentInput: React.FC<ContentInputProps> = ({
 
     setProcessing(true);
     setFileName(file.name);
+    if (isLesson) {
+      // Tránh dùng nhầm DOCX cũ nếu giáo viên chuyển sang một file khác/PDF.
+      onOriginalDocxLoaded?.(null);
+    }
 
     try {
       const arrayBuffer = await file.arrayBuffer();
@@ -49,10 +54,16 @@ const ContentInput: React.FC<ContentInputProps> = ({
         file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
         file.name.endsWith(".docx")
       ) {
-        text = await extractTextFromDOCX(arrayBuffer);
-        // Lưu file DOCX gốc cho XML Injection (chỉ với file giáo án)
         if (isLesson) {
-          onOriginalDocxLoaded?.({ arrayBuffer, fileName: file.name });
+          const [extractedText, anchors] = await Promise.all([
+            extractTextFromDOCX(arrayBuffer),
+            extractDocxTextAnchors(arrayBuffer),
+          ]);
+          text = extractedText;
+          // Chỉ giáo án cần giữ DOCX gốc và danh mục neo XML.
+          onOriginalDocxLoaded?.({ arrayBuffer, fileName: file.name, anchors });
+        } else {
+          text = await extractTextFromDOCX(arrayBuffer);
         }
       } else {
         alert("Định dạng file không được hỗ trợ. Vui lòng chọn PDF hoặc DOCX.");

@@ -30,6 +30,15 @@ export interface LessonInfo {
 export interface OriginalDocxFile {
   arrayBuffer: ArrayBuffer;
   fileName: string;
+  anchors: DocxTextAnchor[];
+}
+
+export interface DocxTextAnchor {
+  id: string;
+  paragraphIndex: number;
+  text: string;
+  inTable: boolean;
+  hasMathOrOle: boolean;
 }
 
 export type BilingualMode = 'none' | 'partial' | 'full';
@@ -41,6 +50,7 @@ export interface ProcessingOptions {
   includeAICompetence?: boolean;  // Thêm năng lực trí tuệ nhân tạo vào giáo án
   bilingualMode?: BilingualMode;
   bilingualSection?: string;
+  docxAnchors?: DocxTextAnchor[];
   apiKey?: string;
   selectedModel?: string;
   onStageChange?: (stage: 'planning' | 'generation') => void;
