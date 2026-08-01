@@ -5,7 +5,7 @@ import ContentInput from './components/ContentInput';
 import ResultDisplay from './components/ResultDisplay';
 import { Subject, OriginalDocxFile, BilingualMode } from './types';
 import { generateNLSLessonPlan } from './services/geminiService';
-import { Sparkles, Settings2, Key, Languages } from 'lucide-react';
+import { Sparkles, Settings2, Key, Languages, ExternalLink } from 'lucide-react';
 import ApiKeyModal from './components/ApiKeyModal';
 import {
   DEFAULT_GEMINI_MODEL,
@@ -258,21 +258,22 @@ const App: React.FC = () => {
                   </div>
                 )}
 
-                <label className="flex items-start space-x-3 cursor-pointer p-3 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-colors border border-indigo-200">
-                  <input
-                    type="checkbox"
-                    checked={bilingualMode === 'full'}
-                    onChange={(e) => setBilingualMode(e.target.checked ? 'full' : 'none')}
-                    className="w-5 h-5 mt-0.5 text-indigo-600 rounded border-indigo-400 focus:ring-indigo-500"
-                  />
+                <a
+                  href="https://trolysongngupro.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-start space-x-3 cursor-pointer p-3 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-colors border border-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                  aria-label="Truy cập Trợ lý Song ngữ Pro để tạo song ngữ toàn bộ giáo án"
+                >
+                  <ExternalLink size={20} className="mt-0.5 shrink-0 text-indigo-700" />
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <Languages size={17} className="text-indigo-700" />
                       <span className="text-sm font-medium text-indigo-900">Tạo song ngữ Việt - Anh toàn bộ giáo án</span>
                     </div>
-                    <p className="text-xs text-indigo-700 mt-1">Mỗi nội dung tiếng Việt được trình bày kèm bản tiếng Anh đúng thuật ngữ sư phạm và chuyên môn.</p>
+                    <p className="text-xs text-indigo-700 mt-1">Nhấn để truy cập Trợ lý Song ngữ Pro.</p>
                   </div>
-                </label>
+                </a>
               </div>
             </div>
 
