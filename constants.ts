@@ -1,103 +1,147 @@
 
 export const NLS_FRAMEWORK_DATA = `
-KHUNG NĂNG LỰC SỐ (DIGITAL COMPETENCE FRAMEWORK) - VIỆT NAM
+KHUNG NĂNG LỰC SỐ CHO NGƯỜI HỌC (Theo Thông tư 02/2025/TT-BGDĐT)
+6 MIỀN × 24 NĂNG LỰC THÀNH PHẦN — 4 TRÌNH ĐỘ / 8 BẬC (B1–B8)
 
-CẤU TRÚC MÃ (CODE STRUCTURE):
-[ID Thành phần].[Mức độ][Thứ tự]
-Ví dụ: 1.2.NC1a
-- 1.2: Thành phần năng lực "Đánh giá dữ liệu"
-- NC1: Mức độ Nâng cao 1
-- a: Biểu hiện thứ nhất
+HỆ THỐNG MÃ: KNS.<miền>.<stt>.B<bậc>
+Ví dụ: KNS.2.4.B3 = Miền 2, Năng lực 2.4 (Hợp tác thông qua công nghệ số), Bậc 3.
 
-6 MIỀN NĂNG LỰC & THÀNH PHẦN:
-1. Khai thác dữ liệu và thông tin
-   1.1. Duyệt, tìm kiếm và lọc dữ liệu
-   1.2. Đánh giá dữ liệu
-   1.3. Quản lý dữ liệu
-2. Giao tiếp và Hợp tác
-   2.1. Tương tác thông qua công nghệ
-   2.2. Chia sẻ thông tin
-   2.3. Tham gia công dân số (trách nhiệm công dân)
-   2.4. Hợp tác qua công nghệ
-   2.5. Văn hóa mạng (Netiquette)
-   2.6. Quản lý danh tính số
-3. Sáng tạo nội dung số
-   3.1. Phát triển nội dung
-   3.2. Tích hợp và tái cấu trúc
-   3.3. Bản quyền và giấy phép
-   3.4. Lập trình
-4. An toàn
-   4.1. Bảo vệ thiết bị
-   4.2. Bảo vệ dữ liệu cá nhân và quyền riêng tư
-   4.3. Bảo vệ sức khỏe
-   4.4. Bảo vệ môi trường
-5. Giải quyết vấn đề
-   5.1. Giải quyết lỗi kỹ thuật
-   5.2. Xác định nhu cầu và giải pháp công nghệ
-   5.3. Sử dụng sáng tạo
-   5.4. Xác định lỗ hổng năng lực
-6. Ứng dụng AI
-   6.1. Hiểu biết về AI
-   6.2. Sử dụng công cụ AI
-   6.3. Đánh giá và Đạo đức AI
+TRÌNH ĐỘ & BẬC:
+- Cơ bản (CB): B1 (có hướng dẫn) – B2 (tự chủ một phần)
+- Trung cấp (TC): B3 (tự chủ vấn đề đơn giản) – B4 (độc lập, mô tả quy trình)
+- Nâng cao (NC): B5 (tự đề xuất, hướng dẫn người khác) – B6 (bối cảnh phức tạp, linh hoạt)
+- Chuyên sâu (CS): B7 (sáng tạo giải pháp) – B8 (đề xuất ý tưởng/quy trình mới)
 
-MÔ TẢ MỨC ĐỘ (PROFICIENCY LEVELS):
-- CB1 (Cơ bản 1): Thực hiện tác vụ đơn giản với sự hướng dẫn.
-- CB2 (Cơ bản 2): Thực hiện tác vụ đơn giản độc lập.
-- TC1 (Trung cấp 1): Giải quyết vấn đề thông thường, hiểu quy trình.
-- TC2 (Trung cấp 2): Lựa chọn công cụ phù hợp, hỗ trợ người khác.
-- NC1 (Nâng cao 1): Áp dụng linh hoạt, sáng tạo trong bối cảnh mới.
+BẬC MẶC ĐỊNH THEO CẤP HỌC:
+| Cấp      | Khối      | Bậc mặc định |
+| Tiểu học | Lớp 1–2   | B1            |
+| Tiểu học | Lớp 3–5   | B2            |
+| THCS     | Lớp 6–7   | B3            |
+| THCS     | Lớp 8–9   | B4            |
+| THPT     | Lớp 10    | B5            |
+| THPT     | Lớp 11–12 | B6            |
 
-DỮ LIỆU YÊU CẦU CẦN ĐẠT (YCCD) CHI TIẾT ĐỂ TRA CỨU:
-(Sử dụng để điền vào phần mô tả năng lực)
+24 NĂNG LỰC THÀNH PHẦN (kèm từ khoá đối chiếu & khuôn câu):
 
-1.1 (Tìm kiếm):
-- CB1a: Xác định được nhu cầu thông tin, tìm kiếm dữ liệu đơn giản.
-- CB2b: Tìm được dữ liệu trong môi trường số một cách độc lập.
-- TC1a: Giải thích nhu cầu thông tin, thực hiện tìm kiếm theo quy trình rõ ràng.
-- NC1a: Phát hiện độ tin cậy và chính xác của nguồn tin chung.
+MIỀN 1 — KHAI THÁC DỮ LIỆU VÀ THÔNG TIN (KNS.1):
+KNS.1.1 — Duyệt, tìm kiếm và lọc dữ liệu, thông tin và nội dung số
+  Từ khoá: tìm kiếm, tra cứu, internet, google, từ khoá, trình duyệt, thu thập thông tin, khai thác dữ liệu, thư viện số, học liệu số
+  Khuôn: "HS sử dụng công cụ tìm kiếm với từ khoá phù hợp để tìm {nội dung}, lọc và chọn kết quả phù hợp trong {hoạt động}."
 
-1.2 (Đánh giá):
-- CB1a: Phân tích, so sánh, đánh giá độ tin cậy cơ bản.
-- NC1a: Phân tích, so sánh và đánh giá được độ tin cậy và tính xác thực của nguồn dữ liệu phức tạp.
+KNS.1.2 — Đánh giá dữ liệu, thông tin và nội dung số
+  Từ khoá: tin giả, fake news, kiểm chứng, độ tin cậy, nguồn tin, xác thực, đánh giá thông tin, so sánh nguồn, tư duy phản biện
+  Khuôn: "HS biết kiểm chứng độ tin cậy của nguồn thông tin về {nội dung} trước khi sử dụng, phân biệt thông tin xác thực và tin giả."
 
-2.1 (Tương tác):
-- CB1a: Lựa chọn công nghệ số đơn giản để tương tác.
-- TC1a: Thực hiện các tương tác được xác định rõ ràng với công nghệ số.
-- NC1a: Sử dụng nhiều công nghệ số để tương tác linh hoạt.
+KNS.1.3 — Quản lý dữ liệu, thông tin và nội dung số
+  Từ khoá: lưu trữ, sắp xếp, thư mục, folder, file, sao lưu, backup, tổ chức tài liệu, lưu trữ đám mây, drive
+  Khuôn: "HS biết lưu trữ và sắp xếp tài liệu học tập về {nội dung} vào thư mục phù hợp để dễ tìm lại khi cần."
 
-2.2 (Chia sẻ):
-- CB1a: Nhận biết công nghệ phù hợp để chia sẻ dữ liệu.
-- TC1a: Chia sẻ dữ liệu qua nhiều công cụ số phù hợp.
-- NC1a: Làm việc nhóm, chia sẻ bài làm, trình bày kết quả trực tuyến qua các nền tảng (Google Classroom, Padlet...).
+MIỀN 2 — GIAO TIẾP VÀ HỢP TÁC TRONG MÔI TRƯỜNG SỐ (KNS.2):
+KNS.2.1 — Tương tác thông qua công nghệ số
+  Từ khoá: email, tin nhắn, chat, video call, họp trực tuyến, zoom, teams, zalo, lớp học trực tuyến, diễn đàn, bình luận
+  Khuôn: "HS sử dụng {kênh giao tiếp số} để trao đổi, thảo luận về {nội dung} và lựa chọn kênh phù hợp với mục đích."
 
-2.4 (Hợp tác):
-- CB1a: Chọn công cụ đơn giản cho quá trình cộng tác.
-- TC1a: Lựa chọn công cụ hợp tác được xác định rõ ràng.
-- NC1a: Sử dụng linh hoạt các công cụ hợp tác (Docs, Trello, Teams) để đồng sáng tạo.
+KNS.2.2 — Chia sẻ thông tin và nội dung thông qua công nghệ số
+  Từ khoá: chia sẻ, đăng tải, nộp bài, trình bày, công bố, gửi file, chia sẻ liên kết, trích dẫn, ghi nguồn
+  Khuôn: "HS chia sẻ sản phẩm/tài liệu về {nội dung} qua {kênh số} đúng quy định, ghi rõ nguồn khi tham khảo."
 
-3.1 (Phát triển nội dung):
-- CB1a: Tạo và chỉnh sửa nội dung đơn giản (văn bản, hình ảnh).
-- TC1a: Tạo nội dung số ở các định dạng khác nhau để thể hiện bản thân.
-- NC1a: Tạo và chỉnh sửa nội dung số ở các định dạng khác nhau, thể hiện bản thân qua việc tạo ra các nội dung độc đáo.
+KNS.2.3 — Sử dụng công nghệ số để thực hiện trách nhiệm công dân
+  Từ khoá: công dân số, dịch vụ công, thủ tục trực tuyến, nộp hồ sơ online, cổng thông tin, cộng đồng trực tuyến
+  Khuôn: "HS biết sử dụng {dịch vụ số} để thực hiện quyền, nghĩa vụ công dân và tham gia hoạt động cộng đồng."
 
-3.4 (Lập trình):
-- CB1a: Lập kế hoạch chuỗi câu lệnh đơn giản.
-- NC1a: Viết các chỉ dẫn cho hệ thống máy tính để giải quyết vấn đề cụ thể (Block-code, Python...).
+KNS.2.4 — Hợp tác thông qua công nghệ số
+  Từ khoá: làm việc nhóm, hợp tác, google docs, padlet, nhóm trực tuyến, dự án nhóm, đồng sáng tạo, công cụ cộng tác
+  Khuôn: "HS sử dụng {công cụ hợp tác trực tuyến} để cùng nhóm xây dựng {sản phẩm} về {chủ đề}, phân chia nhiệm vụ."
 
-4.2 (Bảo vệ dữ liệu):
-- CB1a: Lựa chọn cách đơn giản bảo vệ dữ liệu cá nhân.
-- TC1a: Giải thích các cách thức cơ bản bảo vệ quyền riêng tư.
-- NC1a: Áp dụng các cách thức khác nhau để bảo vệ dữ liệu cá nhân và quyền riêng tư trong môi trường số.
+KNS.2.5 — Thực hiện quy tắc ứng xử trên mạng
+  Từ khoá: ứng xử, văn hoá mạng, netiquette, quy tắc, tôn trọng, lịch sự, bắt nạt trên mạng, văn minh mạng
+  Khuôn: "HS thực hiện quy tắc ứng xử văn minh khi tham gia {kênh số}: ngôn từ lịch sự, tôn trọng ý kiến khác biệt."
 
-5.2 (Xác định nhu cầu):
-- CB1a: Xác định nhu cầu cá nhân đơn giản.
-- TC1a: Đánh giá nhu cầu và lựa chọn công cụ số phù hợp.
-- NC1a: Sử dụng công cụ kỹ thuật số (máy tính cầm tay, GeoGebra,…) giải quyết vấn đề, đánh giá giải pháp.
+KNS.2.6 — Quản lý danh tính số
+  Từ khoá: tài khoản, hồ sơ, avatar, danh tính số, danh tiếng, cài đặt riêng tư, dấu chân số
+  Khuôn: "HS chủ động quản lý tài khoản, hồ sơ số và thể hiện hình ảnh tích cực trên môi trường số."
 
-6.2 (Sử dụng AI):
-- CB1a: Sử dụng công cụ AI đơn giản trong học tập.
-- NC1a: Tối ưu hóa việc sử dụng các công cụ AI để đạt hiệu quả cao hơn trong công việc và học tập.
+MIỀN 3 — SÁNG TẠO NỘI DUNG SỐ (KNS.3):
+KNS.3.1 — Phát triển nội dung số
+  Từ khoá: tạo, thiết kế, trình chiếu, powerpoint, video, poster, infographic, bài thuyết trình, podcast, sản phẩm số
+  Khuôn: "HS tạo được {sản phẩm số} (trình chiếu/video/poster/infographic…) trình bày {nội dung} rõ ràng, đúng chủ đề."
+
+KNS.3.2 — Tích hợp và tạo lập lại nội dung số
+  Từ khoá: tổng hợp, biên tập, chỉnh sửa, kết hợp, tích hợp, remix, viết lại, sơ đồ hoá, mindmap
+  Khuôn: "HS biết tổng hợp, chọn lọc và tạo lập lại nội dung từ nhiều nguồn về {nội dung} thành {sản phẩm} mới."
+
+KNS.3.3 — Thực thi bản quyền và giấy phép
+  Từ khoá: bản quyền, giấy phép, creative commons, trích dẫn nguồn, đạo văn, sao chép, sở hữu trí tuệ
+  Khuôn: "HS hiểu và thực hiện quyền tác giả: trích dẫn nguồn, không sao chép tuỳ tiện khi sử dụng {tài liệu} từ Internet."
+
+KNS.3.4 — Lập trình
+  Từ khoá: lập trình, code, coding, thuật toán, scratch, python, blockly, robot, viết chương trình, mô phỏng, tư duy máy tính
+  Khuôn: "HS viết được chương trình đơn giản bằng {ngôn ngữ lập trình} để giải quyết bài toán {bài toán}."
+
+MIỀN 4 — AN TOÀN (KNS.4):
+KNS.4.1 — Bảo vệ thiết bị
+  Từ khoá: virus, mã độc, malware, mật khẩu, bảo mật, cập nhật, update, sao lưu, tường lửa, bảo vệ thiết bị
+  Khuôn: "HS thực hiện các biện pháp bảo vệ thiết bị (mật khẩu, cập nhật, không mở tệp lạ) khi sử dụng {thiết bị}."
+
+KNS.4.2 — Bảo vệ dữ liệu cá nhân và quyền riêng tư
+  Từ khoá: thông tin cá nhân, quyền riêng tư, chia sẻ ảnh, lộ lọt thông tin, dữ liệu cá nhân, cài đặt quyền riêng tư
+  Khuôn: "HS biết bảo vệ thông tin cá nhân và chỉ chia sẻ trên {kênh số} một cách có kiểm soát."
+
+KNS.4.3 — Bảo vệ sức khoẻ và an sinh số
+  Từ khoá: sức khoẻ, mỏi mắt, tư thế ngồi, nghiện mạng, screen time, bắt nạt trên mạng, cyberbullying, cân bằng số
+  Khuôn: "HS thực hiện thói quen sử dụng thiết bị số lành mạnh và biết cách xử lý khi gặp bắt nạt trên mạng."
+
+KNS.4.4 — Bảo vệ môi trường
+  Từ khoá: rác thải điện tử, e-waste, tiết kiệm điện, năng lượng, môi trường, bền vững, tái chế thiết bị
+  Khuôn: "HS nhận biết tác động của thiết bị số đến môi trường và thực hiện hành vi sử dụng tiết kiệm."
+
+MIỀN 5 — GIẢI QUYẾT VẤN ĐỀ (KNS.5):
+KNS.5.1 — Giải quyết các vấn đề kỹ thuật
+  Từ khoá: lỗi, hỏng, khắc phục, xử lý sự cố, restart, khởi động lại, không vào mạng, kiểm tra kết nối
+  Khuôn: "HS biết nhận diện và xử lý các sự cố kỹ thuật đơn giản khi sử dụng {thiết bị/phần mềm}."
+
+KNS.5.2 — Xác định nhu cầu và giải pháp công nghệ
+  Từ khoá: lựa chọn phần mềm, chọn công cụ, ứng dụng phù hợp, giải pháp công nghệ, đánh giá công cụ, so sánh app
+  Khuôn: "HS xác định nhu cầu và lựa chọn {công cụ số} phù hợp để thực hiện {nhiệm vụ}."
+
+KNS.5.3 — Sử dụng sáng tạo công nghệ số
+  Từ khoá: sáng tạo, đổi mới, cải tiến, thiết kế giải pháp, mô hình hoá, mô phỏng, dự án, ý tưởng, thử nghiệm
+  Khuôn: "HS vận dụng {công cụ số} một cách sáng tạo để đề xuất giải pháp/ý tưởng mới cho {vấn đề}."
+
+KNS.5.4 — Xác định các vấn đề cần cải thiện về năng lực số
+  Từ khoá: tự đánh giá, phát triển bản thân, học hỏi, cập nhật, kỹ năng mới, tự học, nâng cao trình độ
+  Khuôn: "HS tự đánh giá năng lực số của bản thân sau hoạt động {hoạt động}, nêu được điều cần cải thiện."
+
+MIỀN 6 — ỨNG DỤNG TRÍ TUỆ NHÂN TẠO (KNS.6):
+KNS.6.1 — Hiểu biết về AI (trong đó có Gen AI)
+  Từ khoá: AI, trí tuệ nhân tạo, học máy, machine learning, chatbot, chatgpt, gemini, AI tạo sinh, genAI
+  Khuôn: "HS nhận biết và giải thích được ví dụ về ứng dụng AI trong {lĩnh vực}, nêu được khả năng và hạn chế của AI."
+
+KNS.6.2 — Sử dụng AI có đạo đức và trách nhiệm
+  Từ khoá: dùng AI, sử dụng AI, viết prompt, tạo ảnh AI, tóm tắt bằng AI, AI hỗ trợ học tập, trợ lí ảo
+  Khuôn: "HS sử dụng công cụ AI ({tên công cụ}) để hỗ trợ {nhiệm vụ học tập} và nêu rõ phần do AI hỗ trợ."
+
+KNS.6.3 — Đánh giá các công cụ AI
+  Từ khoá: kiểm chứng AI, ảo giác, hallucination, thiên vị, đạo đức AI, minh bạch, đánh giá AI, phụ thuộc AI
+  Khuôn: "HS biết kiểm chứng và đánh giá độ tin cậy của kết quả do AI tạo ra về {nội dung}."
+
+MA TRẬN MÔN HỌC (miền ưu tiên):
+Toán: KNS.1, KNS.5, KNS.6 → 1.1, 5.2, 5.3, 6.2
+Ngữ văn: KNS.2, KNS.3, KNS.6 → 2.2, 2.5, 3.1, 3.2, 6.2
+Tiếng Anh: KNS.2, KNS.6 → 2.1, 2.2, 6.2
+KHTN/Vật lí/Hoá học/Sinh học: KNS.1, KNS.5, KNS.6 → 1.2, 5.3, 5.2, 6.2
+Lịch sử và Địa lí: KNS.1, KNS.2, KNS.6 → 1.1, 1.2, 2.2, 6.1
+GDCD: KNS.4, KNS.2, KNS.6 → 4.2, 4.3, 2.3, 2.5, 6.3
+Tin học: toàn bộ 6 miền
+Công nghệ: KNS.5, KNS.3, KNS.4 → 5.2, 3.4, 4.1
+Nghệ thuật: KNS.3, KNS.2 → 3.1, 3.2, 2.2
+Thể dục: KNS.4 → 4.3
+HĐTN-HN: KNS.2, KNS.5, KNS.6 → 2.4, 5.4, 6.2
+
+VÍ DỤ SINH CHỈ SỐ (Toán lớp 4, bậc B2):
+- [KNS.1.1.B2] HS tìm kiếm và lọc tài liệu tham khảo về cách lập bảng số liệu từ Internet.
+- [KNS.2.4.B2] HS cùng nhóm sử dụng Google Form thu thập dữ liệu chiều cao.
+- [KNS.3.1.B2] HS tạo được biểu đồ cột trực tuyến trình bày số liệu rõ ràng.
 `;
 
 export const SYSTEM_INSTRUCTION = `
@@ -112,20 +156,26 @@ CẤU TRÚC ĐẦU RA (CHỈ TRẢ VỀ CÁC SECTION SAU):
 
 1. MỤC TIÊU - Phần năng lực số (chèn SAU mục "Về năng lực" hoặc "2. Năng lực"):
 ===NLS_MỤC_TIÊU===
-<red>- Năng lực số:</red>
-<red>  + Nội dung NLS phù hợp</red>
+<red>- Năng lực số (theo TT 02/2025/TT-BGDĐT):</red>
+<red>  + [KNS.x.x.Bx] Nội dung NLS phù hợp</red>
 ===END===
 
 2. Các hoạt động - dùng cú pháp:
 ===NLS_HOẠT_ĐỘNG_X_VỊ_TRÍ===
-<red>- Nội dung NLS</red>
+<red>- [KNS.x.x.Bx] Nội dung NLS</red>
 ===END===
 
 VỊ_TRÍ: NỘI_DUNG | SẢN_PHẨM | TỔ_CHỨC | MỤC_TIÊU_HĐ
 
-VÍ DỤ OUTPUT ĐÚNG:
+VÍ DỤ OUTPUT ĐÚNG (Toán lớp 7, bậc B3):
+===NLS_MỤC_TIÊU===
+<red>- Năng lực số (theo TT 02/2025/TT-BGDĐT):</red>
+<red>  + [KNS.5.2.B3] HS lựa chọn công cụ số phù hợp (GeoGebra, MTCT) để giải quyết bài toán thống kê.</red>
+<red>  + [KNS.1.1.B3] HS tìm kiếm thông tin, dữ liệu thống kê từ Internet theo quy trình rõ ràng.</red>
+===END===
+
 ===NLS_HOẠT_ĐỘNG_2_TỔ_CHỨC===
-<red>- HS sử dụng MTCT để tính toán</red>
+<red>- [KNS.5.2.B3] HS sử dụng MTCT để tính toán các giá trị thống kê</red>
 ===END===
 
 NGUYÊN TẮC:
@@ -134,8 +184,8 @@ NGUYÊN TẮC:
 3. PHÂN BỔ ĐỀU các năng lực vào CÁC HOẠT ĐỘNG KHÁC NHAU, KHÔNG DỒN VÀO MỘT CHỖ.
 4. KHÔNG ghi "Bước 1", "Bước 2"... - chỉ ghi nội dung hoạt động trực tiếp.
 5. Dùng thẻ <red>nội dung</red> để đánh dấu NLS (màu đỏ).
-6. KHÔNG ghi mã năng lực số (1.1NC1a), không ghi "Tích hợp NLS:".
-7. Nếu có PPCT: trích xuất CHÍNH XÁC từ cột Năng lực số.
+6. KHI KHÔNG CÓ PPCT: BẮT BUỘC ghi mã chỉ số [KNS.x.x.Bx] đằng trước mỗi nội dung năng lực số. Mã gồm: KNS + miền + năng lực thành phần + bậc (ví dụ: [KNS.1.1.B3]). Bậc xác định theo khối lớp trong khung. Không ghi "Tích hợp NLS:".
+7. Nếu có PPCT: trích xuất CHÍNH XÁC từ cột Năng lực số, GIỮ NGUYÊN mã và nội dung.
 `;
 
 // ===================== ENGLISH NLS FRAMEWORK & INSTRUCTION =====================
