@@ -5,7 +5,7 @@ import ContentInput from './components/ContentInput';
 import ResultDisplay from './components/ResultDisplay';
 import { Subject, OriginalDocxFile, BilingualMode } from './types';
 import { generateNLSLessonPlan } from './services/geminiService';
-import { Sparkles, Settings2, Key, Languages, ExternalLink } from 'lucide-react';
+import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake } from 'lucide-react';
 import ApiKeyModal from './components/ApiKeyModal';
 import {
   DEFAULT_GEMINI_MODEL,
@@ -26,6 +26,7 @@ const App: React.FC = () => {
 
   // State for Options
   const [includeAICompetence, setIncludeAICompetence] = useState(false);
+  const [includeInclusionCompetence, setIncludeInclusionCompetence] = useState(false);
   const [bilingualMode, setBilingualMode] = useState<BilingualMode>('none');
   const [bilingualSection, setBilingualSection] = useState('');
 
@@ -148,6 +149,7 @@ const App: React.FC = () => {
           detailedReport: false,
           comparisonExport: false,
           includeAICompetence,
+          includeInclusionCompetence,
           bilingualMode,
           bilingualSection: bilingualSection.trim(),
           docxAnchors: originalDocx?.anchors,
@@ -232,6 +234,22 @@ const App: React.FC = () => {
                   <div>
                     <span className="text-sm font-medium text-sky-800">Thêm năng lực trí tuệ nhân tạo vào giáo án</span>
                     <p className="text-xs text-sky-600 mt-0.5">AI sẽ phân tích và gắn năng lực AI phù hợp vào các hoạt động dạy học (hiển thị màu xanh lam)</p>
+                  </div>
+                </label>
+
+                <label className="flex items-start space-x-3 cursor-pointer p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors border border-purple-200">
+                  <input
+                    type="checkbox"
+                    checked={includeInclusionCompetence}
+                    onChange={(e) => setIncludeInclusionCompetence(e.target.checked)}
+                    className="w-5 h-5 mt-0.5 text-purple-600 rounded border-purple-400 focus:ring-purple-500"
+                  />
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <HeartHandshake size={17} className="text-purple-700" />
+                      <span className="text-sm font-medium text-purple-900">Thêm năng lực cho giáo án giáo dục hòa nhập</span>
+                    </div>
+                    <p className="text-xs text-purple-700 mt-1">Sử dụng dữ liệu giáo dục hòa nhập &amp; giải pháp hỗ trợ học sinh khuyết tật (hiển thị màu tím)</p>
                   </div>
                 </label>
 
