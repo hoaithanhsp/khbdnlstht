@@ -48,6 +48,7 @@ export interface ProcessingOptions {
   detailedReport: boolean;
   comparisonExport: boolean;
   includeAICompetence?: boolean;  // Thêm năng lực trí tuệ nhân tạo vào giáo án
+  includeInclusionCompetence?: boolean; // Thêm năng lực cho giáo án giáo dục hòa nhập (HSKT)
   bilingualMode?: BilingualMode;
   bilingualSection?: string;
   docxAnchors?: DocxTextAnchor[];

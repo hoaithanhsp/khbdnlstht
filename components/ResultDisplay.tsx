@@ -32,7 +32,7 @@ interface ResultDisplayProps {
 
 // Interface cho các section NLS đã parse
 interface NLSSection {
-  prefix: 'NLS' | 'DC' | 'AI' | 'BI';
+  prefix: 'NLS' | 'DC' | 'AI' | 'BI' | 'GDHN';
   marker: string;  // Ví dụ: "HOẠT_ĐỘNG_1", "MỤC_TIÊU"
   content: string;
   searchPatterns: string[]; // Các pattern để tìm trong file gốc
@@ -47,7 +47,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
   const parseAllNLSSections = (content: string): NLSSection[] => {
     const sections: NLSSection[] = [];
 
-    const sectionRegex = /===(NLS|DC|AI|BI)_([^=]+)===([\s\S]*?)===END===/g;
+    const sectionRegex = /===(NLS|DC|AI|BI|GDHN)_([^=]+)===([\s\S]*?)===END===/g;
     let match;
 
     while ((match = sectionRegex.exec(content)) !== null) {
@@ -70,7 +70,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       }
 
       // ================== VIETNAMESE NLS MARKERS ==================
-      if (prefix === 'NLS' || prefix === 'AI') {
+      if (prefix === 'NLS' || prefix === 'AI' || prefix === 'GDHN') {
         if (marker === 'MỤC_TIÊU') {
           // Chèn SAU "2. Về năng lực" và TRƯỚC "3. Về phẩm chất"
           // Cấu trúc: I.MỤC TIÊU > 1. Về kiến thức > 2. Về năng lực > (CHÈN Ở ĐÂY) > 3. Về phẩm chất
@@ -84,6 +84,13 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
             '2. Năng lực', 'b) Năng lực', 'b. Năng lực',
             // Fallback
             'I. MỤC TIÊU', 'MỤC TIÊU'
+          ];
+        }
+        else if (marker === 'THIẾT_BỊ_HỌC_LIỆU') {
+          searchPatterns = [
+            'II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU', 'THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU',
+            'Thiết bị dạy học và học liệu', '2. Thiết bị dạy học',
+            'II. Thiết bị dạy học và học liệu', 'THIẾT BỊ DẠY HỌC'
           ];
         }
         // Parse format: HOẠT_ĐỘNG_X hoặc HOẠT_ĐỘNG_X_VỊ_TRÍ
@@ -381,9 +388,9 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
     }
   };
 
-  // Helper: Parse text - HỖ TRỢ MÀU ĐỎ VÀ MÀU XANH LAM
+  // Helper: Parse text - HỖ TRỢ MÀU ĐỎ, MÀU XANH LAM VÀ MÀU TÍM
   const parseTextWithFormatting = (text: string): TextRun[] => {
-    const parts = text.split(/(\*\*.*?\*\*|\*.*?\*|<u>.*?<\/u>|<red>.*?<\/red>|<blue>.*?<\/blue>)/g);
+    const parts = text.split(/(\*\*.*?\*\*|\*.*?\*|<u>.*?<\/u>|<red>.*?<\/red>|<blue>.*?<\/blue>|<purple>.*?<\/purple>)/g);
     return parts.map(part => {
       if (part.startsWith('**') && part.endsWith('**')) {
         return new TextRun({ text: part.slice(2, -2), bold: true });
@@ -399,6 +406,9 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       }
       if (part.startsWith('<blue>') && part.endsWith('</blue>')) {
         return new TextRun({ text: part.replace(/<\/?blue>/g, ''), color: "0066CC" });
+      }
+      if (part.startsWith('<purple>') && part.endsWith('</purple>')) {
+        return new TextRun({ text: part.replace(/<\/?purple>/g, ''), color: "7C3AED" });
       }
       return new TextRun({ text: part });
     });
@@ -445,8 +455,10 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
 
       let isRedContent = trimmed.includes('<red>') || trimmed.includes('</red>');
       let isBlueContent = trimmed.includes('<blue>') || trimmed.includes('</blue>');
+      let isPurpleContent = trimmed.includes('<purple>') || trimmed.includes('</purple>');
       processedLine = processedLine.replace(/<\/?red>/g, '');
       processedLine = processedLine.replace(/<\/?blue>/g, '');
+      processedLine = processedLine.replace(/<\/?purple>/g, '');
       processedLine = processedLine.replace(/\*\*(.*?)\*\*/g, '$1');
       processedLine = processedLine.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '$1');
 
@@ -454,6 +466,8 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
 
       if (mode === 'bilingual') {
         xml += `<w:p><w:pPr><w:spacing w:after="80"/></w:pPr><w:r><w:rPr><w:i/><w:color w:val="475569"/></w:rPr><w:t xml:space="preserve">${content}</w:t></w:r></w:p>`;
+      } else if (isPurpleContent) {
+        xml += `<w:p><w:r><w:rPr><w:color w:val="7C3AED"/></w:rPr><w:t>${content}</w:t></w:r></w:p>`;
       } else if (isBlueContent) {
         xml += `<w:p><w:r><w:rPr><w:color w:val="0066CC"/></w:rPr><w:t>${content}</w:t></w:r></w:p>`;
       } else if (isRedContent) {
@@ -690,6 +704,9 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
     blue: ({ children }: { children: React.ReactNode }) => (
       <span style={{ color: '#0066CC' }}>{children}</span>
     ),
+    purple: ({ children }: { children: React.ReactNode }) => (
+      <span style={{ color: '#7C3AED' }}>{children}</span>
+    ),
   };
 
   // Đếm số section NLS
@@ -745,6 +762,15 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       .replace(/===AI_HOẠT_ĐỘNG_(\d+)_MỤC_TIÊU_HĐ===/g, '\n**🤖 HOẠT ĐỘNG $1 - NĂNG LỰC AI (MỤC TIÊU):**\n')
       // Fallback cho AI_HOẠT_ĐỘNG_X đơn giản
       .replace(/===AI_HOẠT_ĐỘNG_(\d+)===/g, '\n**🤖 HOẠT ĐỘNG $1 - NĂNG LỰC AI:**\n')
+
+      // ================== GDHN (GIÁO DỤC HÒA NHẬP) MARKERS ==================
+      .replace(/===GDHN_MỤC_TIÊU===/g, '\n**♿️ GIÁO DỤC HÒA NHẬP - MỤC TIÊU:**\n')
+      .replace(/===GDHN_THIẾT_BỊ_HỌC_LIỆU===/g, '\n**♿️ GIÁO DỤC HÒA NHẬP - THIẾT BỊ DẠY HỌC & HỌC LIỆU:**\n')
+      .replace(/===GDHN_HOẠT_ĐỘNG_(\d+)_NỘI_DUNG===/g, '\n**♿️ HOẠT ĐỘNG $1 - GIÁO DỤC HÒA NHẬP (NỘI DUNG):**\n')
+      .replace(/===GDHN_HOẠT_ĐỘNG_(\d+)_SẢN_PHẨM===/g, '\n**♿️ HOẠT ĐỘNG $1 - GIÁO DỤC HÒA NHẬP (SẢN PHẨM):**\n')
+      .replace(/===GDHN_HOẠT_ĐỘNG_(\d+)_TỔ_CHỨC===/g, '\n**♿️ HOẠT ĐỘNG $1 - GIÁO DỤC HÒA NHẬP (TỔ CHỨC THỰC HIỆN):**\n')
+      .replace(/===GDHN_HOẠT_ĐỘNG_(\d+)_MỤC_TIÊU_HĐ===/g, '\n**♿️ HOẠT ĐỘNG $1 - GIÁO DỤC HÒA NHẬP (MỤC TIÊU):**\n')
+      .replace(/===GDHN_HOẠT_ĐỘNG_(\d+)===/g, '\n**♿️ HOẠT ĐỘNG $1 - GIÁO DỤC HÒA NHẬP:**\n')
 
       // ================== BILINGUAL XML ANCHORS ==================
       .replace(/===BI_(DOCX_P_\d+)===/g, '\n**🌐 BẢN DỊCH TIẾNG ANH ($1):**\n')

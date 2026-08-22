@@ -597,8 +597,63 @@ export function formatAIContentForPrompt(grade: number, subjectName: string): st
     result += `- **${c.thanhPhan}**: ${c.bieuHien}\n`;
   }
 
+  // Quy tắc chuẩn hóa chỉ số AI
+  result += `\n### QUY TẮC CHUẨN HÓA MÃ CHỈ SỐ NĂNG LỰC AI TRONG GIÁO ÁN:
+- TẤT CẢ các chỉ số Năng lực AI xuất ra trong giáo án BẮT BUỘC tuân thủ cú pháp: \`[${grade}.<MÃ_CHỦ_ĐỀ>.<STT>]\`
+  Ví dụ cho Lớp ${grade}:
+  + [${grade}.C3.1] - HS sử dụng công cụ AI phân loại / nhận diện đồ vật hoặc hỗ trợ học tập...
+  + [${grade}.A1.1] - HS nhận biết vai trò chủ động và kiểm soát của con người khi tương tác với AI...
+  + [${grade}.B2.1] - HS thực hiện các quy tắc bảo vệ thông tin cá nhân và an toàn dữ liệu...
+- TẤT CẢ nội dung tích hợp Năng lực AI BẮT BUỘC nằm trong thẻ màu xanh lam: <blue>...</blue> (ví dụ: <blue>+ [${grade}.C3.1] HS sử dụng công cụ AI...</blue>).
+`;
+
   return result;
 }
+
+// ===================== DATABASE GIÁO DỤC HÒA NHẬP (GDHN) CHO HỌC SINH KHUYẾT TẬT =====================
+
+export interface GDHNInfo {
+  tenNhom: string;
+  dacDiem: string;
+  bienPhapHoTro: string;
+}
+
+export const GDHN_FRAMEWORK_DATA = {
+  title: "KHUNG GIÁO DỤC HÒA NHẬP DÀNH CHO HỌC SINH KHUYẾT TẬT TRONG KẾ HOẠCH BÀI DẠY",
+  nhomKhuyetTat: [
+    { tenNhom: "Khuyết tật nhìn (Thị giác)", dacDiem: "HS khiếm thị / nhìn kém", bienPhapHoTro: "Chữ nổi Braille, file âm thanh, hình ảnh phóng to, mô hình nổi, mô tả bằng lời nói." },
+    { tenNhom: "Khuyết tật nghe (Thính giác)", dacDiem: "HS khiếm thính / nghe kém", bienPhapHoTro: "Ký hiệu trực quan, tranh ảnh, video có phụ đề, giao tiếp bằng hành động/chữ viết, ngồi bàn đầu." },
+    { tenNhom: "Khuyết tật ngôn ngữ / nói", dacDiem: "Khó khăn trong phát âm, diễn đạt lời nói", bienPhapHoTro: "Phiếu trả lời bằng chữ/hình vẽ, dùng ứng dụng giọng nói/bảng từ ngữ, kiên nhẫn lắng nghe." },
+    { tenNhom: "Khuyết tật vận động", dacDiem: "Khó khăn trong di chuyển, thao tác tay", bienPhapHoTro: "Bố trí chỗ ngồi thuận tiện, hỗ trợ dụng cụ cầm viết, phân công bạn đồng hành giúp đỡ." },
+    { tenNhom: "Khuyết tật trí tuệ", dacDiem: "Phát triển trí tuệ chậm, khả năng tiếp thu & ghi nhớ hạn chế", bienPhapHoTro: "Giảm tải độ phức tạp nhiệm vụ, hướng dẫn từng bước nhỏ, dùng học liệu trực quan sinh động." },
+    { tenNhom: "Rối loạn phổ tự kỷ (ASD)", dacDiem: "Khó khăn tương tác xã hội, nhạy cảm tiếng ồn/ánh sáng", bienPhapHoTro: "Môi trường học tập yên tĩnh, quy trình rõ ràng, giao việc cụ thể, hỗ trợ quản lý cảm xúc." },
+    { tenNhom: "Tăng động giảm chú ý (ADHD)", dacDiem: "Dễ xao nhãng, khó ngồi yên thời gian dài", bienPhapHoTro: "Nhiệm vụ ngắn gọn, đan xem vận động nhẹ, nhắc nhở định kỳ, khen thưởng kịp thời." },
+    { tenNhom: "Khuyết tật học tập đặc thù", dacDiem: "Khó khăn trong đọc/viết/tính toán", bienPhapHoTro: "Tăng thời gian làm bài, hỗ trợ công cụ tính toán/đọc văn bản, dùng sơ đồ tư duy." }
+  ],
+  quyTacChenGDHN: `
+QUY TẮC BẮT BUỘC KHI TÍCH HỢP NĂNG LỰC GIÁO DỤC HÒA NHẬP (GDHN):
+1. TẤT CẢ các nội dung liên quan đến Giáo dục hòa nhập / Học sinh khuyết tật BẮT BUỘC phải đặt trong thẻ màu tím: <purple>...</purple>.
+2. Các vị trí tích hợp trong Giáo án:
+   - MỤC I. MỤC TIÊU: Chèn thêm phần điều chỉnh mục tiêu cho HSKT:
+     <purple>- Điều chỉnh mục tiêu Giáo dục hòa nhập (Cho HSKT):</purple>
+     <purple>  + [GDHN.KT] HS khuyết tật tiếp thu các kiến thức/kỹ năng trọng tâm cốt lõi của bài học phù hợp với khả năng cá nhân.</purple>
+     <purple>  + [GDHN.KN] Rèn luyện kỹ năng tự lập, hợp tác nhóm và hòa nhập cùng các bạn trong lớp.</purple>
+   - MỤC II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU: Bổ sung thiết bị/học liệu phân hóa:
+     <purple>- Học liệu & Thiết bị hỗ trợ Giáo dục hòa nhập: Phiếu học tập phân hóa, tranh ảnh trực quan, đồ dùng hỗ trợ đặc thù cho HSKT.</purple>
+   - MỤC III. TIẾN TRÌNH DẠY HỌC (Trong d) Tổ chức thực hiện của các Hoạt động):
+     Chèn ít nhất 2 - 3 vị trí hỗ trợ HSKT trong các hoạt động (Khởi động, Hình thành kiến thức, Luyện tập, Vận dụng):
+     <purple>- [GDHN] Biện pháp hỗ trợ HSKT: GV giao nhiệm vụ vừa sức, phân công bạn đồng hành hỗ trợ HSKT thực hiện nhiệm vụ, sử dụng học liệu trực quan và dành thêm thời gian quan sát, động viên.</purple>
+3. Mã chỉ số GDHN (nếu có) sử dụng định dạng: [GDHN.KT] (Khuyết tật kiến thức cốt lõi), [GDHN.KN] (Kỹ năng hòa nhập).
+`
+};
+
+export function formatGDHNContentForPrompt(grade: number, subjectName: string): string {
+  let result = `\n## KHUNG HƯỚNG DẪN GIÁO DỤC HÒA NHẬP CHO HỌC SINH KHUYẾT TẬT (LỚP ${grade} - MÔN ${subjectName.toUpperCase()})\n`;
+  result += `(Theo Hướng dẫn Giáo dục Hòa nhập của Bộ GD&ĐT)\n\n`;
+  result += GDHN_FRAMEWORK_DATA.quyTacChenGDHN;
+  return result;
+}
+
 
 export const PLACEHOLDER_LESSON = `TÊN BÀI HỌC: THỐNG KÊ MÔ TẢ
 Môn: Toán - Lớp: 7

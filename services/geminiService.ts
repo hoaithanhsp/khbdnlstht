@@ -272,7 +272,7 @@ function getSubjectGuidance(subject: Subject): string {
 - Chú ý bảo vệ an toàn thông tin và văn hóa mạng`;
   }
 }
-import { SYSTEM_INSTRUCTION, NLS_FRAMEWORK_DATA, SYSTEM_INSTRUCTION_ENGLISH, NLS_FRAMEWORK_DATA_ENGLISH, formatAIContentForPrompt } from "../constants";
+import { SYSTEM_INSTRUCTION, NLS_FRAMEWORK_DATA, SYSTEM_INSTRUCTION_ENGLISH, NLS_FRAMEWORK_DATA_ENGLISH, formatAIContentForPrompt, formatGDHNContentForPrompt } from "../constants";
 
 export const generateNLSLessonPlan = async (
   info: LessonInfo,
@@ -355,69 +355,54 @@ ${usesSeparateFullBilingualPass
   if (options.includeAICompetence) {
     aiCompetenceContext = `
     =========================================================
-    🤖 YÊU CẦU TÍCH HỢP NĂNG LỰC TRÍ TUỆ NHÂN TẠO (AI):
+    🤖 YÊU CẦU TÍCH HỢP NĂNG LỰC TRÍ TUỆ NHÂN TẠO (AI) (QĐ 2422/QĐ-BGDĐT & QĐ 3439/QĐ-BGDĐT):
 
     ${aiFrameworkData}
     
-    📋 CÁCH TÍCH HỢP NĂNG LỰC AI VÀO GIÁO ÁN (2 VỊ TRÍ):
+    📋 QUY TẮC BẮT BUỘC VỀ ĐỊNH DẠNG MÃ CHỈ SỐ AI:
+    - Mã chỉ số Năng lực AI BẮT BUỘC tuân thủ cú pháp: [${info.grade}.<MÃ_CHỦ_ĐỀ>.<STT>]
+      Ví dụ cho Lớp ${info.grade}:
+      + [${info.grade}.C3.1] HS sử dụng công cụ AI phân loại đồ vật / gợi ý học tập...
+      + [${info.grade}.A1.1] HS nhận biết vai trò con người kiểm soát AI...
+      + [${info.grade}.B2.1] HS bảo vệ thông tin cá nhân khi dùng AI...
+    - TẤT CẢ nội dung tích hợp Năng lực AI BẮT BUỘC nằm trong thẻ màu xanh lam: <blue>...</blue> (hiển thị MÀU XANH LAM).
 
-    ═══════════════════════════════════════════════════════════
     📍 VỊ TRÍ 1: PHẦN I. MỤC TIÊU (NGHIÊM NGẶT - NL AI NGAY SAU NLS)
-    ═══════════════════════════════════════════════════════════
-    - Trong phần I. MỤC TIÊU, SAU mục "2. Về năng lực" hoặc "Năng lực chung"
-    - ⚠️ NGHIÊM NGẶT: Năng lực AI phải xếp NGAY SAU Năng lực số, không tách rời
-    - Cấu trúc bắt buộc trong phần MỤC TIÊU:
-      <red>- Năng lực số (theo TT 02/2025/TT-BGDĐT):</red>
-      <red>  + [KNS.x.x.Bx] Nội dung NLS</red>
-      <blue>- Năng lực trí tuệ nhân tạo (AI) (Theo QĐ 3439/QĐ-BGDĐT):</blue>  ← NGAY SAU NLS
-      <blue>  + [Mã chủ đề]: Nội dung năng lực AI cụ thể cho lớp ${info.grade}</blue>
+      <blue>- Năng lực trí tuệ nhân tạo (AI) (Theo QĐ 2422/QĐ-BGDĐT & QĐ 3439/QĐ-BGDĐT):</blue>
+      <blue>  + [${info.grade}.C3.1] HS ứng dụng AI phù hợp để hỗ trợ học tập môn ${info.subject}...</blue>
 
-    - VÍ DỤ ĐÚNG (NL AI ngay sau NLS) - sử dụng mã chủ đề từ QĐ3439 (A1, A2, A3, B1, B2, B3, C1-C5, D1, D2):
-      <blue>- Năng lực trí tuệ nhân tạo (AI) (Theo QĐ 3439/QĐ-BGDĐT):</blue>
-      <blue>  + [A1] Tính chủ động của con người: (nội dung cụ thể phù hợp bài học)</blue>
-      <blue>  + [C2] Ứng dụng AI trong học tập: (nội dung cụ thể phù hợp bài học)</blue>
+    📍 VỊ TRÍ 2: CÁC HOẠT ĐỘNG DẠY HỌC (PHÂN BỔ ĐỘC LẬP VÀO CÁC HOẠT ĐỘNG KHÁC NHAU)
+    - NLS và NL AI phân bổ vào các hoạt động khác nhau để tránh trùng lặp trong cùng 1 hoạt động.
+    =========================================================
+    `;
+  }
 
-    ═══════════════════════════════════════════════════════════
-    📍 VỊ TRÍ 2: CÁC HOẠT ĐỘNG DẠY HỌC (PHÂN BỔ ĐỘC LẬP)
-    ═══════════════════════════════════════════════════════════
+  // Thêm context về Giáo dục hòa nhập (GDHN) nếu được bật
+  let gdhnCompetenceContext = "";
+  if (options.includeInclusionCompetence) {
+    const gdhnFrameworkData = formatGDHNContentForPrompt(info.grade, info.subject);
+    gdhnCompetenceContext = `
+    =========================================================
+    ♿️ YÊU CẦU TÍCH HỢP GIÁO DỤC HÒA NHẬP (GDHN) CHO HỌC SINH KHUYẾT TẬT:
 
-    ⚠️ QUAN TRỌNG - NGUYÊN TẮC PHÂN BỔ:
-    - NLS và NL AI nên được phân bổ vào CÁC HOẠT ĐỘNG KHÁC NHAU
-    - KHÔNG đặt NL AI ngay sau NLS trong cùng một hoạt động
-    - Ví dụ: Nếu NLS ở Hoạt động 2, thì NL AI nên ở Hoạt động 3 hoặc 4
+    ${gdhnFrameworkData}
 
-    📌 CÁCH PHÂN BỔ HỢP LÝ:
-    - Hoạt động Khởi động: có thể có NLS HOẶC NL AI (không cả hai)
-    - Hoạt động Hình thành kiến thức: có thể có NLS HOẶC NL AI (không cả hai)
-    - Hoạt động Luyện tập: có thể có NLS HOẶC NL AI (không cả hai)
-    - Hoạt động Vận dụng: có thể có NLS HOẶC NL AI (không cả hai)
+    📋 CÁCH TÍCH HỢP NỘI DUNG GDHN VÀO GIÁO ÁN (3 VỊ TRÍ):
 
-    📌 VÍ DỤ PHÂN BỔ ĐÚNG:
-    - Hoạt động 1 (Khởi động): có NLS
-    - Hoạt động 2 (Hình thành KT): có NL AI ← KHÁC hoạt động với NLS
-    - Hoạt động 3 (Luyện tập): có NLS
-    - Hoạt động 4 (Vận dụng): có NL AI ← KHÁC hoạt động với NLS
+    📍 VỊ TRÍ 1: MỤC I. MỤC TIÊU
+    <purple>- Điều chỉnh mục tiêu Giáo dục hòa nhập (Cho HSKT):</purple>
+    <purple>  + [GDHN.KT] HS khuyết tật tiếp thu các kiến thức/kỹ năng trọng tâm cốt lõi bài học phù hợp với khả năng cá nhân.</purple>
+    <purple>  + [GDHN.KN] Rèn luyện kỹ năng tự lập, giao tiếp và hòa nhập cùng các bạn trong lớp.</purple>
 
-    📌 VÍ DỤ PHÂN BỔ SAI (TRÁNH):
-    - Hoạt động 2: có NLS rồi ngay sau đó có NL AI ← SAI!
+    📍 VỊ TRÍ 2: MỤC II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU
+    <purple>- Học liệu & Thiết bị hỗ trợ Giáo dục hòa nhập: Phiếu học tập phân hóa, tranh ảnh/video trực quan sinh động, đồ dùng hỗ trợ đặc thù cho HSKT.</purple>
 
-    📌 VỊ TRÍ NHỎ TRONG MỖI HOẠT ĐỘNG:
-       • Nội dung | Sản phẩm | Tổ chức hoạt động
+    📍 VỊ TRÍ 3: MỤC III. TIẾN TRÌNH DẠY HỌC (Trong d) Tổ chức thực hiện của các Hoạt động)
+    Chèn 2-3 vị trí hỗ trợ HSKT trong các hoạt động dạy học:
+    <purple>- [GDHN] Biện pháp hỗ trợ HSKT: GV giao nhiệm vụ vừa sức, phân công bạn đồng hành hỗ trợ HSKT thực hiện nhiệm vụ, sử dụng học liệu trực quan và dành thêm thời gian quan sát, động viên.</purple>
 
-    ═══════════════════════════════════════════════════════════
     📝 QUY TẮC ĐỊNH DẠNG (BẮT BUỘC):
-    ═══════════════════════════════════════════════════════════
-    - Dùng thẻ <blue>...</blue> cho TẤT CẢ nội dung liên quan đến năng lực AI
-    - Năng lực AI hiển thị MÀU XANH LAM để phân biệt với Năng lực số (màu đỏ)
-    - Mã năng lực AI sử dụng MÃ CHỦ ĐỀ từ QĐ3439: A1, A2, A3, B1, B2, B3, C1, C2, C3, C4, C5, D1, D2
-    - CHỈ ĐƯỢC SỬ DỤNG các nội dung AI đã liệt kê ở trên cho lớp ${info.grade}, KHÔNG tự bịa thêm
-    - KHÔNG ghi "Bước 1", "Bước 2"... khi tích hợp năng lực AI
-
-    ⚠️ LƯU Ý QUAN TRỌNG:
-    - Chỉ tích hợp 2-3 nội dung AI phù hợp nhất với nội dung bài học từ danh sách trên
-    - PHÂN BỔ ĐỀU năng lực AI vào các hoạt động KHÁC với hoạt động có NLS
-    - Hoạt động AI phải thực tế, khả thi trong điều kiện trường học Việt Nam
-    - Năng lực AI phải đúng theo nội dung QĐ3439 cho lớp ${info.grade}
+    - Dùng thẻ <purple>...</purple> cho TẤT CẢ nội dung Giáo dục hòa nhập (hiển thị MÀU TÍM).
     =========================================================
     `;
   }
@@ -447,6 +432,7 @@ ${usesSeparateFullBilingualPass
     - Lớp: ${info.grade}
     - Có PPCT: ${info.distributionContent?.trim() ? 'Có' : 'Không'}
     - Tích hợp năng lực AI: ${options.includeAICompetence ? 'Có' : 'Không'}
+    - Tích hợp Giáo dục hòa nhập (GDHN): ${options.includeInclusionCompetence ? 'Có' : 'Không'}
     - Chế độ song ngữ: ${options.bilingualMode || 'none'}
     - Phần song ngữ giáo viên chỉ định: ${options.bilingualSection?.trim() || 'Không chỉ định; AI tự chọn nếu dùng chế độ một phần'}
 
@@ -454,6 +440,7 @@ ${usesSeparateFullBilingualPass
     - lessonStructure: danh sách các phần/hoạt động hiện có.
     - digitalCompetencePlacements: vị trí tích hợp năng lực số phù hợp.
     - aiCompetencePlacements: vị trí tích hợp năng lực AI nếu được bật.
+    - inclusionCompetencePlacements: vị trí tích hợp GDHN nếu được bật.
     - bilingualPlan: phạm vi và cách trình bày song ngữ nếu được bật.
     - qualityChecks: các điểm cần bảo toàn/kiểm tra theo môn học.
 
@@ -509,6 +496,7 @@ ${usesSeparateFullBilingualPass
     
     ${distributionContext}
     ${aiCompetenceContext}
+    ${gdhnCompetenceContext}
     ${bilingualContext}
     ${contentMapContext}
     ${qualityControlContext}
@@ -517,12 +505,14 @@ ${usesSeparateFullBilingualPass
     ${options.analyzeOnly ? "- Analyze only and return only the required insertion sections." : "- CREATE ONLY NEW DIGITAL-COMPETENCE INSERTIONS for suitable teaching activities; never rewrite the original lesson plan."}
     ${options.detailedReport ? "- Include a detailed explanation table of selected competence codes at the end." : ""}
     ${options.includeAICompetence ? "- INTEGRATE AI COMPETENCE into the lesson plan using <blue>...</blue> tags for AI competence content (display in blue color)." : ""}
+    ${options.includeInclusionCompetence ? "- INTEGRATE INCLUSIVE EDUCATION (GDHN) content into the lesson plan using <purple>...</purple> tags (display in purple color)." : ""}
     
     FORMAT REQUIREMENTS (MANDATORY):
     1. ORIGINAL CONTENT: Do not repeat, edit, delete, summarize, or reorganize any original content.
-    2. XML INSERTION BLOCKS: Return only blocks whose markers start with ${usesSeparateFullBilingualPass ? 'NLS_, DC_, or AI_' : 'NLS_, DC_, AI_, or BI_'} and end with ===END===.
+    2. XML INSERTION BLOCKS: Return only blocks whose markers start with ${usesSeparateFullBilingualPass ? 'NLS_, DC_, AI_, or GDHN_' : 'NLS_, DC_, AI_, GDHN_, or BI_'} and end with ===END===.
     3. DC ADDITIONS: Use <red>...</red> tags to mark digital competence content in red.
     ${options.includeAICompetence ? "4. AI COMPETENCE: Use <blue>...</blue> tags to mark AI competence content in BLUE color." : ""}
+    ${options.includeInclusionCompetence ? "5. INCLUSIVE EDUCATION (GDHN): Use <purple>...</purple> tags to mark inclusive education content in PURPLE color." : ""}
     
     NOTE ON ACTIVITY INTEGRATION (WHEN PPCT IS PROVIDED):
     - Teaching activities (in the Procedure section) should only be designed around digital competencies extracted from PPCT. Do not design activities for competencies outside PPCT.
@@ -544,6 +534,7 @@ ${usesSeparateFullBilingualPass
     
     ${distributionContext}
     ${aiCompetenceContext}
+    ${gdhnCompetenceContext}
     ${bilingualContext}
     ${contentMapContext}
     ${qualityControlContext}
@@ -551,7 +542,8 @@ ${usesSeparateFullBilingualPass
     YÊU CẦU XỬ LÝ NỘI DUNG:
     ${options.analyzeOnly ? "- Chỉ phân tích và trả về các section cần chèn." : "- CHỈ TẠO NỘI DUNG NĂNG LỰC SỐ MỚI để chèn vào hoạt động phù hợp; tuyệt đối không viết lại giáo án gốc."}
     ${options.detailedReport ? "- Kèm theo bảng giải thích chi tiết mã năng lực đã chọn ở cuối bài." : ""}
-    ${options.includeAICompetence ? "- TÍCH HỢP NĂNG LỰC TRÍ TUỆ NHÂN TẠO vào giáo án, dùng thẻ <blue>...</blue> để đánh dấu nội dung năng lực AI (hiển thị MÀU XANH LAM)." : ""}
+    ${options.includeAICompetence ? "- TÍCH HỢP NĂNG LỰC TRÍ TUỆ NHÂN TẠO vào giáo án, dùng thẻ <blue>...</blue> để đánh dấu nội dung năng lực AI dạng [${info.grade}.C3.1] (hiển thị MÀU XANH LAM)." : ""}
+    ${options.includeInclusionCompetence ? "- TÍCH HỢP GIÁO DỤC HÒA NHẬP (GDHN) cho học sinh khuyết tật, dùng thẻ <purple>...</purple> để đánh dấu nội dung GDHN (hiển thị MÀU TÍM)." : ""}
     ${!(info.distributionContent?.trim()) ? `
     ⚠️ QUAN TRỌNG — KHÔNG CÓ PPCT:
     - BẮT BUỘC ghi mã chỉ số [KNS.x.x.Bx] đằng trước MỖI nội dung năng lực số.
@@ -562,10 +554,11 @@ ${usesSeparateFullBilingualPass
     
     YÊU CẦU VỀ ĐỊNH DẠNG (BẮT BUỘC):
     1. NỘI DUNG GỐC: Không lặp lại, chỉnh sửa, xóa, tóm tắt hoặc sắp xếp lại bất kỳ nội dung gốc nào.
-    2. KHỐI XML INJECTION: Chỉ trả về các khối có marker bắt đầu bằng ${usesSeparateFullBilingualPass ? 'NLS_, DC_ hoặc AI_' : 'NLS_, DC_, AI_ hoặc BI_'} và kết thúc bằng ===END===.
+    2. KHỐI XML INJECTION: Chỉ trả về các khối có marker bắt đầu bằng ${usesSeparateFullBilingualPass ? 'NLS_, DC_, AI_ hoặc GDHN_' : 'NLS_, DC_, AI_, GDHN_ hoặc BI_'} và kết thúc bằng ===END===.
     3. TOÁN HỌC BỔ SUNG: Công thức mới phải viết dạng LaTeX trong dấu $. Ví dụ: $x^2$. Không mô phỏng lại công thức MathType có sẵn.
     4. NLS BỔ SUNG: Dùng thẻ <u>...</u> để gạch chân nội dung bạn thêm vào.
-    ${options.includeAICompetence ? "5. NĂNG LỰC AI: Dùng thẻ <blue>...</blue> để đánh dấu nội dung năng lực AI - HIỂN THỊ MÀU XANH LAM." : ""}
+    ${options.includeAICompetence ? "5. NĂNG LỰC AI: Dùng thẻ <blue>...</blue> để đánh dấu nội dung năng lực AI dạng [" + info.grade + ".C3.1] - HIỂN THỊ MÀU XANH LAM." : ""}
+    ${options.includeInclusionCompetence ? "6. GIÁO DỤC HÒA NHẬP (GDHN): Dùng thẻ <purple>...</purple> để đánh dấu nội dung Giáo dục hòa nhập cho HSKT - HIỂN THỊ MÀU TÍM." : ""}
     
     LƯU Ý VỀ TÍCH HỢP HOẠT ĐỘNG (KHI CÓ PPCT):
     - Các hoạt động dạy học (trong phần Tiến trình) cũng chỉ được thiết kế xoay quanh các năng lực số đã trích xuất từ PPCT. Không thiết kế hoạt động cho các năng lực nằm ngoài PPCT.
@@ -603,7 +596,7 @@ ${usesSeparateFullBilingualPass
     ? removeBilingualBlocks(generationResult.data)
     : generationResult.data;
 
-  if (!/===(?:NLS|DC|AI)_[^=]+===[\s\S]*?===END===/.test(generatedText)) {
+  if (!/===(?:NLS|DC|AI|GDHN)_[^=]+===[\s\S]*?===END===/.test(generatedText)) {
     throw new Error('AI trả về sai cấu trúc XML Injection. Không có nội dung nào được ghi vào file gốc; vui lòng thử lại.');
   }
 
