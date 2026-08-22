@@ -3,9 +3,9 @@ import Header from './components/Header';
 import LessonForm from './components/LessonForm';
 import ContentInput from './components/ContentInput';
 import ResultDisplay from './components/ResultDisplay';
-import { Subject, OriginalDocxFile, BilingualMode } from './types';
+import { Subject, OriginalDocxFile, BilingualMode, CEFRLevel, DisabilityType } from './types';
 import { generateNLSLessonPlan } from './services/geminiService';
-import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake } from 'lucide-react';
+import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake, Globe } from 'lucide-react';
 import ApiKeyModal from './components/ApiKeyModal';
 import {
   DEFAULT_GEMINI_MODEL,
@@ -27,6 +27,10 @@ const App: React.FC = () => {
   // State for Options
   const [includeAICompetence, setIncludeAICompetence] = useState(false);
   const [includeInclusionCompetence, setIncludeInclusionCompetence] = useState(false);
+  const [inclusionDisabilityTypes, setInclusionDisabilityTypes] = useState<DisabilityType[]>([]);
+  const [inclusionOtherDescription, setInclusionOtherDescription] = useState('');
+  const [includeForeignLanguage, setIncludeForeignLanguage] = useState(false);
+  const [foreignLanguageLevel, setForeignLanguageLevel] = useState<CEFRLevel>('A1');
   const [bilingualMode, setBilingualMode] = useState<BilingualMode>('none');
   const [bilingualSection, setBilingualSection] = useState('');
 
@@ -150,6 +154,10 @@ const App: React.FC = () => {
           comparisonExport: false,
           includeAICompetence,
           includeInclusionCompetence,
+          inclusionDisabilityTypes: includeInclusionCompetence ? inclusionDisabilityTypes : undefined,
+          inclusionOtherDescription: includeInclusionCompetence && inclusionDisabilityTypes.includes('other') ? inclusionOtherDescription : undefined,
+          includeForeignLanguage,
+          foreignLanguageLevel: includeForeignLanguage ? foreignLanguageLevel : undefined,
           bilingualMode,
           bilingualSection: bilingualSection.trim(),
           docxAnchors: originalDocx?.anchors,
@@ -241,7 +249,7 @@ const App: React.FC = () => {
                   <input
                     type="checkbox"
                     checked={includeInclusionCompetence}
-                    onChange={(e) => setIncludeInclusionCompetence(e.target.checked)}
+                    onChange={(e) => { setIncludeInclusionCompetence(e.target.checked); if (!e.target.checked) { setInclusionDisabilityTypes([]); setInclusionOtherDescription(''); } }}
                     className="w-5 h-5 mt-0.5 text-purple-600 rounded border-purple-400 focus:ring-purple-500"
                   />
                   <div className="flex-1">
@@ -252,6 +260,92 @@ const App: React.FC = () => {
                     <p className="text-xs text-purple-700 mt-1">Sử dụng dữ liệu giáo dục hòa nhập &amp; giải pháp hỗ trợ học sinh khuyết tật (hiển thị màu tím)</p>
                   </div>
                 </label>
+
+                {includeInclusionCompetence && (
+                  <div className="ml-8 rounded-lg border border-purple-200 bg-white p-3 space-y-2">
+                    <p className="text-sm font-medium text-purple-900 mb-2">Chọn loại khuyết tật của HSKT:</p>
+                    {([
+                      { value: 'visual' as DisabilityType, label: 'Khuyết tật nhìn (Thị giác)' },
+                      { value: 'hearing' as DisabilityType, label: 'Khuyết tật nghe (Thính giác)' },
+                      { value: 'mobility' as DisabilityType, label: 'Khuyết tật vận động' },
+                      { value: 'intellectual' as DisabilityType, label: 'Khuyết tật trí tuệ / Phát triển' },
+                      { value: 'speech' as DisabilityType, label: 'Khuyết tật ngôn ngữ / Giao tiếp' },
+                      { value: 'other' as DisabilityType, label: 'Khuyết tật khác' },
+                    ]).map(item => (
+                      <label key={item.value} className="flex items-center space-x-2 cursor-pointer text-sm text-purple-800 hover:bg-purple-50 rounded px-2 py-1">
+                        <input
+                          type="checkbox"
+                          checked={inclusionDisabilityTypes.includes(item.value)}
+                          onChange={(e) => {
+                            if (e.target.checked) {
+                              setInclusionDisabilityTypes(prev => [...prev, item.value]);
+                            } else {
+                              setInclusionDisabilityTypes(prev => prev.filter(d => d !== item.value));
+                              if (item.value === 'other') setInclusionOtherDescription('');
+                            }
+                          }}
+                          className="w-4 h-4 text-purple-600 rounded border-purple-300 focus:ring-purple-400"
+                        />
+                        <span>{item.label}</span>
+                      </label>
+                    ))}
+                    {inclusionDisabilityTypes.includes('other') && (
+                      <textarea
+                        value={inclusionOtherDescription}
+                        onChange={(e) => setInclusionOtherDescription(e.target.value)}
+                        rows={2}
+                        placeholder="Mô tả loại khuyết tật khác của HSKT..."
+                        className="w-full mt-1 rounded-lg border border-purple-300 px-3 py-2 text-sm text-slate-700 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-200"
+                      />
+                    )}
+                  </div>
+                )}
+
+                <label className="flex items-start space-x-3 cursor-pointer p-3 bg-green-50 rounded-lg hover:bg-green-100 transition-colors border border-green-200">
+                  <input
+                    type="checkbox"
+                    checked={includeForeignLanguage}
+                    onChange={(e) => setIncludeForeignLanguage(e.target.checked)}
+                    className="w-5 h-5 mt-0.5 text-green-600 rounded border-green-400 focus:ring-green-500"
+                  />
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <Globe size={17} className="text-green-700" />
+                      <span className="text-sm font-medium text-green-900">Tích hợp năng lực ngoại ngữ</span>
+                    </div>
+                    <p className="text-xs text-green-700 mt-1">Tích hợp thuật ngữ tiếng Anh chuyên ngành theo phương pháp CLIL (hiển thị màu xanh lục)</p>
+                  </div>
+                </label>
+
+                {includeForeignLanguage && (
+                  <div className="ml-8 rounded-lg border border-green-200 bg-white p-3">
+                    <p className="text-sm font-medium text-green-900 mb-2">Trình độ năng lực ngoại ngữ:</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {([
+                        { value: 'A1' as CEFRLevel, label: 'A1 — Nhận biết & Thuật ngữ' },
+                        { value: 'A2' as CEFRLevel, label: 'A2 — Đọc hiểu & Thao tác' },
+                        { value: 'B1' as CEFRLevel, label: 'B1 — Vận dụng & Giao tiếp' },
+                        { value: 'B2' as CEFRLevel, label: 'B2 — Tự chủ & Sản xuất' },
+                      ]).map(item => (
+                        <label key={item.value} className={`flex items-center space-x-2 cursor-pointer text-sm rounded-lg px-3 py-2 border transition-colors ${
+                          foreignLanguageLevel === item.value
+                            ? 'bg-green-100 border-green-400 text-green-900 font-medium'
+                            : 'bg-white border-green-200 text-green-700 hover:bg-green-50'
+                        }`}>
+                          <input
+                            type="radio"
+                            name="cefrLevel"
+                            value={item.value}
+                            checked={foreignLanguageLevel === item.value}
+                            onChange={() => setForeignLanguageLevel(item.value)}
+                            className="w-4 h-4 text-green-600 border-green-300 focus:ring-green-400"
+                          />
+                          <span>{item.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <label className="flex items-start space-x-3 cursor-pointer p-3 bg-emerald-50 rounded-lg hover:bg-emerald-100 transition-colors border border-emerald-200">
                   <input

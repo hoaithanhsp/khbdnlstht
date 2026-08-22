@@ -390,7 +390,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
 
   // Helper: Parse text - HỖ TRỢ MÀU ĐỎ, MÀU XANH LAM VÀ MÀU TÍM
   const parseTextWithFormatting = (text: string): TextRun[] => {
-    const parts = text.split(/(\*\*.*?\*\*|\*.*?\*|<u>.*?<\/u>|<red>.*?<\/red>|<blue>.*?<\/blue>|<purple>.*?<\/purple>)/g);
+    const parts = text.split(/(\*\*.*?\*\*|\*.*?\*|<u>.*?<\/u>|<red>.*?<\/red>|<blue>.*?<\/blue>|<purple>.*?<\/purple>|<green>.*?<\/green>)/g);
     return parts.map(part => {
       if (part.startsWith('**') && part.endsWith('**')) {
         return new TextRun({ text: part.slice(2, -2), bold: true });
@@ -409,6 +409,9 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       }
       if (part.startsWith('<purple>') && part.endsWith('</purple>')) {
         return new TextRun({ text: part.replace(/<\/?purple>/g, ''), color: "7C3AED" });
+      }
+      if (part.startsWith('<green>') && part.endsWith('</green>')) {
+        return new TextRun({ text: part.replace(/<\/?green>/g, ''), color: "16A34A" });
       }
       return new TextRun({ text: part });
     });
@@ -456,9 +459,11 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       let isRedContent = trimmed.includes('<red>') || trimmed.includes('</red>');
       let isBlueContent = trimmed.includes('<blue>') || trimmed.includes('</blue>');
       let isPurpleContent = trimmed.includes('<purple>') || trimmed.includes('</purple>');
+      let isGreenContent = trimmed.includes('<green>') || trimmed.includes('</green>');
       processedLine = processedLine.replace(/<\/?red>/g, '');
       processedLine = processedLine.replace(/<\/?blue>/g, '');
       processedLine = processedLine.replace(/<\/?purple>/g, '');
+      processedLine = processedLine.replace(/<\/?green>/g, '');
       processedLine = processedLine.replace(/\*\*(.*?)\*\*/g, '$1');
       processedLine = processedLine.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '$1');
 
@@ -468,6 +473,8 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
         xml += `<w:p><w:pPr><w:spacing w:after="80"/></w:pPr><w:r><w:rPr><w:i/><w:color w:val="475569"/></w:rPr><w:t xml:space="preserve">${content}</w:t></w:r></w:p>`;
       } else if (isPurpleContent) {
         xml += `<w:p><w:r><w:rPr><w:color w:val="7C3AED"/></w:rPr><w:t>${content}</w:t></w:r></w:p>`;
+      } else if (isGreenContent) {
+        xml += `<w:p><w:r><w:rPr><w:color w:val="16A34A"/></w:rPr><w:t>${content}</w:t></w:r></w:p>`;
       } else if (isBlueContent) {
         xml += `<w:p><w:r><w:rPr><w:color w:val="0066CC"/></w:rPr><w:t>${content}</w:t></w:r></w:p>`;
       } else if (isRedContent) {
@@ -706,6 +713,9 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
     ),
     purple: ({ children }: { children: React.ReactNode }) => (
       <span style={{ color: '#7C3AED' }}>{children}</span>
+    ),
+    green: ({ children }: { children: React.ReactNode }) => (
+      <span style={{ color: '#16A34A' }}>{children}</span>
     ),
   };
 

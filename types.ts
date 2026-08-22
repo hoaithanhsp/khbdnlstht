@@ -44,12 +44,28 @@ export interface DocxTextAnchor {
 
 export type BilingualMode = 'none' | 'partial' | 'full';
 
+// Trình độ Khung NLNN (CEFR mapped for Vietnam)
+export type CEFRLevel = 'A1' | 'A2' | 'B1' | 'B2';
+
+// Loại khuyết tật cho Giáo dục Hòa nhập
+export type DisabilityType =
+  | 'visual'       // Khuyết tật nhìn (Thị giác)
+  | 'hearing'      // Khuyết tật nghe (Thính giác)
+  | 'mobility'     // Khuyết tật vận động
+  | 'intellectual' // Khuyết tật trí tuệ / Phát triển
+  | 'speech'       // Khuyết tật ngôn ngữ / Giao tiếp
+  | 'other';       // Khuyết tật khác
+
 export interface ProcessingOptions {
   analyzeOnly: boolean;
   detailedReport: boolean;
   comparisonExport: boolean;
   includeAICompetence?: boolean;  // Thêm năng lực trí tuệ nhân tạo vào giáo án
   includeInclusionCompetence?: boolean; // Thêm năng lực cho giáo án giáo dục hòa nhập (HSKT)
+  inclusionDisabilityTypes?: DisabilityType[]; // Các loại khuyết tật được chọn
+  inclusionOtherDescription?: string; // Mô tả khuyết tật khác (khi chọn 'other')
+  includeForeignLanguage?: boolean; // Tích hợp năng lực ngoại ngữ
+  foreignLanguageLevel?: CEFRLevel; // Trình độ ngoại ngữ CEFR
   bilingualMode?: BilingualMode;
   bilingualSection?: string;
   docxAnchors?: DocxTextAnchor[];

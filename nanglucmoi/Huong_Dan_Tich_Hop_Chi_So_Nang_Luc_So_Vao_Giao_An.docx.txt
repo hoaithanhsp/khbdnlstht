@@ -1,0 +1,212 @@
+HƯỚNG DẪN CHI TIẾT TÍCH HỢP CHỈ SỐ NĂNG LỰC SỐ VÀO GIÁO ÁN (KẾ HOẠCH BÀI DẠY)
+
+PHẦN I. CƠ SỞ PHÁP LÝ VÀ NGUYÊN TẮC THỰC HIỆN
+
+1. Căn cứ pháp lý
+
+Thông tư số 02/2025/TT-BGDĐT ngày 24/01/2025 của Bộ Giáo dục và Đào tạo: Quy định Khung năng lực số cho người học (bao gồm 6 miền năng lực và 24 năng lực thành phần).
+
+Công văn số 3456/BGDĐT-GDPT ngày 27/06/2025 của Bộ Giáo dục và Đào tạo: Hướng dẫn triển khai thực hiện Khung năng lực số cho học sinh phổ thông và học viên giáo dục thường xuyên.
+
+Công văn số 5512/BGDĐT-GDTrH và Công văn số 2345/BGDĐT-GDTH của Bộ Giáo dục và Đào tạo về xây dựng kế hoạch giáo dục và kế hoạch bài dạy.
+
+2. Nguyên tắc tích hợp
+
+Tích hợp tự nhiên, hữu cơ: Không gượng ép, nội dung năng lực số phải phục vụ trực tiếp và làm sâu sắc thêm việc chiếm lĩnh kiến thức cốt lõi của bài học.
+
+Phù hợp với đặc thù môn học và lứa tuổi: Lựa chọn mức độ chỉ báo phù hợp với từng cấp học và điều kiện cơ sở vật chất, thiết bị số của nhà trường.
+
+Không làm quá tải chương trình: Việc phát triển năng lực số được lồng ghép thông qua đổi mới phương pháp tổ chức hoạt động học tập, không phát sinh thêm nội dung lý thuyết nặng nề.
+
+Đánh giá thực chất qua sản phẩm học tập: Đánh giá năng lực số của học sinh thông qua thao tác thực hành, sản phẩm số (bản trình chiếu, video, sơ đồ tư duy số, bảng số liệu, mô phỏng số,...).
+
+PHẦN II. CẤU TRÚC KHUNG NĂNG LỰC SỐ VÀ QUY TẮC MÃ HÓA CHỈ BÁO
+
+1. Sáu (06) Miền năng lực số cốt lõi
+
+Miền 1: Khai thác thông tin và dữ liệu (Truy cập, tìm kiếm, đánh giá, quản lý dữ liệu và nội dung số).
+
+Miền 2: Giao tiếp và hợp tác trong môi trường số (Tương tác, chia sẻ, cộng tác, quy tắc ứng xử trên mạng, quản lý danh tính số).
+
+Miền 3: Sáng tạo nội dung số (Phát triển, chỉnh sửa, tích hợp tài nguyên số, hiểu biết về bản quyền số).
+
+Miền 4: An toàn trong không gian mạng (Bảo vệ thiết bị, dữ liệu cá nhân, quyền riêng tư, sức khỏe thể chất và tâm lý).
+
+Miền 5: Giải quyết vấn đề (Xử lý sự cố kỹ thuật thông thường, ứng dụng công nghệ để giải quyết vấn đề học tập và thực tiễn).
+
+Miền 6: Ứng dụng công nghệ mới/AI và định hướng nghề nghiệp số (Sử dụng công cụ trí tuệ nhân tạo có trách nhiệm, định hướng nghề nghiệp thời đại số).
+
+2. Sáu (06) Bậc thành thạo tương ứng các cấp học
+
+Bậc Cơ bản 1 (CB1): Dành cho học sinh Lớp 1, 2, 3.
+
+Bậc Cơ bản 2 (CB2): Dành cho học sinh Lớp 4, 5.
+
+Bậc Trung cấp 1 (TC1): Dành cho học sinh Lớp 6, 7.
+
+Bậc Trung cấp 2 (TC2): Dành cho học sinh Lớp 8, 9.
+
+Bậc Nâng cao 1 (NC1): Dành cho học sinh Lớp 10, 11.
+
+Bậc Nâng cao 2 (NC2): Dành cho học sinh Lớp 12.
+
+3. Quy chuẩn đặt mã chỉ số / chỉ báo năng lực số (NLS)
+
+Mã chỉ báo được viết gọn theo cấu trúc: [Mã Bậc].[Miền Năng Lực].[Số Thứ Tự Chỉ Báo]
+
+Ví dụ:
+
+TC1.1.2: Bậc Trung cấp 1 (Lớp 6–7), Miền 1 (Khai thác thông tin và dữ liệu), Chỉ báo 2: Thực hiện tìm kiếm thông tin theo quy trình trong môi trường số.
+
+NC1.3.1: Bậc Nâng cao 1 (Lớp 10–11), Miền 3 (Sáng tạo nội dung số), Chỉ báo 1: Tạo và chỉnh sửa nội dung đa phương tiện, trình bày sản phẩm số.
+
+NC1.5.2: Bậc Nâng cao 1 (Lớp 10–11), Miền 5 (Giải quyết vấn đề), Chỉ báo 2: Ứng dụng phần mềm chuyên dụng (GeoGebra, phần mềm mô phỏng, bảng tính) để giải quyết bài toán.
+
+PHẦN III. QUY TRÌNH 4 BƯỚC TÍCH HỢP CHỈ SỐ NLS VÀO GIÁO ÁN (KẾ HOẠCH BÀI DẠY)
+
+Bước 1: Rà soát Yêu cầu cần đạt (YCCĐ) của bài học và xác định cơ hội phát triển NLS
+
+Giáo viên nghiên cứu nội dung bài dạy để tìm hoạt động có thể ứng dụng công nghệ (ví dụ: tìm kiếm tài liệu thực tế, mô phỏng hình học 3D, thu thập bảng số liệu thống kê, làm việc nhóm trực tuyến qua Padlet/Canva, làm bài trắc nghiệm tương tác qua Quizizz/Google Forms).
+
+Bước 2: Lựa chọn thiết bị dạy học, công cụ số và học liệu số
+
+Xác định rõ: Thiết bị phần cứng (Máy tính, điện thoại, tivi/máy chiếu, bảng tương tác) và Nền tảng/phần mềm (GeoGebra, Desmos, Google Sheets, Canva, Padlet, LMS, Kahoot,...).
+
+Bước 3: Đưa chỉ số NLS vào Mục I (Mục tiêu) và Mục II (Thiết bị dạy học)
+
+Trong Mục I. MỤC TIÊU: Tại phần 2. Năng lực, bổ sung tiểu mục Năng lực số, ghi rõ tên năng lực, hành vi cần đạt và mã chỉ báo tương ứng.
+
+Trong Mục II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU: Ghi rõ học liệu số, đường link tài nguyên, phần mềm sử dụng.
+
+Bước 4: Thiết kế chi tiết Tiến trình dạy học (Mục III) gắn với mã chỉ số NLS
+
+Đưa mã chỉ số NLS vào từng hoạt động cụ thể (Khởi động, Hình thành kiến thức, Luyện tập, Vận dụng):
+
+Nội dung/Nhiệm vụ: Yêu cầu học sinh thao tác với công cụ số.
+
+Tổ chức thực hiện: Nêu rõ cách GV chuyển giao nhiệm vụ số và HS tương tác trên nền tảng số.
+
+Sản phẩm học tập: Mô tả rõ sản phẩm số mà HS hoàn thành (bài nộp trên LMS, slide Canva, file GeoGebra,...).
+
+PHẦN IV. KẾ HOẠCH BÀI DẠY MINH HỌA (CHUẨN CÔNG VĂN 5512 CÓ TÍCH HỢP CHỈ SỐ NLS)
+
+TÊN BÀI DẠY: KHÁI NIỆM HÀM SỐ BẬC HAI VÀ ĐỒ THỊ (MÔN TOÁN 10 - 2 TIẾT)
+
+I. MỤC TIÊU
+
+1. Về kiến thức
+
+Nhận biết được hàm số bậc hai, đỉnh, trục đối xứng và hướng bề lõm của parabol.
+
+Vẽ và khảo sát được sự biến thiên của hàm số bậc hai.
+
+2. Về năng lực
+
+Năng lực toán học: Năng lực tư duy và lập luận toán học, năng lực giải quyết vấn đề toán học.
+
+Năng lực chung: Năng lực tự chủ và tự học, năng lực giao tiếp và hợp tác nhóm.
+
+Năng lực số (NLS):
+
+Khai thác thông tin và dữ liệu (NC1.1.2): Thu thập hình ảnh, tư liệu thực tế về dạng đường cong Parabol trong kiến trúc và đời sống từ Internet.
+
+Sáng tạo nội dung số (NC1.3.1): Sử dụng phần mềm vẽ đồ thị hoặc bảng trình chiếu để thiết kế báo cáo tìm hiểu ứng dụng Parabol.
+
+Giải quyết vấn đề nhờ công nghệ số (NC1.5.2): Sử dụng phần mềm GeoGebra/Desmos để khảo sát sự thay đổi hình dạng đồ thị khi thay đổi hệ số a, b, c.
+
+3. Về phẩm chất
+
+Chăm chỉ, trách nhiệm, tôn trọng bản quyền và nguồn trích dẫn khi khai thác tài liệu số.
+
+II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU
+
+Giáo viên: Máy tính kết nối Internet, máy chiếu/Tivi, phiếu học tập số trên Google Forms, file mô phỏng động trên GeoGebra.
+
+Học sinh: Máy tính bảng/điện thoại thông minh (nếu có) hoặc máy tính phòng học bộ môn, tài khoản học tập trên Padlet lớp.
+
+III. TIẾN TRÌNH DẠY HỌC
+
+Hoạt động 1: Khởi động (Mở đầu) - 10 phút
+
+Mục tiêu: Tạo hứng thú và nhận diện đường cong Parabol trong thực tiễn [NLS: NC1.1.2].
+
+Nội dung: Quan sát các hình ảnh Cầu Cổng Vàng, Cổng parabol trường ĐH Bách Khoa, vòi phun nước qua màn hình trình chiếu. Học sinh quét mã QR tham gia trò chơi khởi động trên Quizizz.
+
+Sản phẩm: Kết quả trả lời câu hỏi khởi động trên bảng xếp hạng Quizizz [NLS: NC1.2.1].
+
+Tổ chức thực hiện:
+
+GV chiếu mã QR, yêu cầu HS truy cập liên kết số.
+
+HS thao tác trên thiết bị cá nhân hoặc theo bàn.
+
+GV chiếu tổng kết đáp án trực tiếp từ hệ thống.
+
+GV dẫn dắt vào bài học mới.
+
+Hoạt động 2: Hình thành kiến thức mới (Khảo sát đồ thị hàm số bậc hai) - 35 phút
+
+Mục tiêu: Nhận biết hình dạng, đỉnh, trục đối xứng và sự thay đổi của đồ thị thông qua phần mềm hình học động [NLS: NC1.5.2].
+
+Nội dung: Học sinh sử dụng phần mềm GeoGebra thay đổi các thanh trượt (slider) đại diện cho hệ số a, b, c và quan sát quỹ vết của parabol.
+
+Sản phẩm: Bảng ghi nhận quy luật biến thiên tương ứng với các trường hợp của hệ số a trên phiếu học tập [NLS: NC1.5.2].
+
+Tổ chức thực hiện:
+
+GV gửi file liên kết GeoGebra vào nhóm lớp, giao nhiệm vụ điều chỉnh thanh trượt hệ số a (dương, âm) và nhận xét đỉnh, bề lõm.
+
+HS thao tác kéo thả trên giao diện GeoGebra, thảo luận nhóm đôi.
+
+Đại diện 1 nhóm lên bảng tương tác thực hiện lại thao tác và nêu kết luận.
+
+GV chuẩn hóa kiến thức về tọa độ đỉnh $I(-b/2a; -\Delta/4a)$, trục đối xứng $x = -b/2a$.
+
+Hoạt động 3: Luyện tập - 25 phút
+
+Mục tiêu: Củng cố kỹ năng nhận dạng bảng biến thiên và vẽ phác đồ thị hàm số bậc hai.
+
+Nội dung: Làm bài tập trắc nghiệm và tự luận ngắn trên phiếu học tập kết hợp nộp bài qua Padlet.
+
+Sản phẩm: Bài làm được chụp ảnh và tải lên không gian Padlet của tổ [NLS: NC1.2.2 - Chia sẻ dữ liệu học tập số].
+
+Tổ chức thực hiện:
+
+GV phân công mỗi nhóm 1 bài tập khảo sát hàm số cụ thể.
+
+Các nhóm hoàn thành và chụp ảnh bài làm đưa lên Padlet.
+
+GV trình chiếu màn hình Padlet, các nhóm chấm chéo và nhận xét bài của nhau.
+
+GV chấm điểm, nhận xét và lưu ý các lỗi sai thường gặp.
+
+Hoạt động 4: Vận dụng - 20 phút (Thực hiện ngoài giờ lên lớp)
+
+Mục tiêu: Vận dụng kiến thức hàm số bậc hai để giải bài toán thực tế và sáng tạo sản phẩm số [NLS: NC1.3.1, NC1.5.3].
+
+Nội dung: Dự án nhỏ "Tìm kiếm và mô hình hóa đường cong Parabol quanh em": Chụp ảnh 1 công trình có dạng parabol, dùng Geogebra để khớp phương trình parabol với ảnh chụp, viết báo cáo ngắn 1 trang trên Canva/Word.
+
+Sản phẩm: File ảnh/bản trình chiếu mô hình hóa Parabol kèm phương trình hoàn chỉnh được nộp qua Google Classroom/LMS [NLS: NC1.3.1].
+
+Tổ chức thực hiện:
+
+GV hướng dẫn tiêu chí đánh giá (Rubric) dự án và hạn nộp trên hệ thống quản lý học tập.
+
+HS thực hiện làm việc theo nhóm 4 HS trong 1 tuần.
+
+GV nhận xét, công bố sản phẩm xuất sắc trên bản tin số của lớp.
+
+PHẦN V. BẢNG TRA CỨU NHANH CÁC MÃ CHỈ BÁO NĂNG LỰC SỐ THƯỜNG GẶP
+
+Cấp học	Mã chỉ báo	Tên năng lực thành phần	Hành vi biểu hiện cụ thể trong hoạt động dạy học
+Tiểu học (Lớp 1-5)	CB1.1.1	Tìm kiếm dữ liệu	Tìm kiếm hình ảnh, video theo từ khóa đơn giản dưới sự hướng dẫn của GV.
+	CB1.3.1	Tạo nội dung số đơn giản	Sử dụng phần mềm Paint/Tập gõ phím để tạo văn bản hoặc hình vẽ đơn giản.
+	CB2.2.1	Tương tác số	Tham gia trò chơi học tập tương tác, trả lời câu hỏi trên ứng dụng số.
+THCS (Lớp 6-9)	TC1.1.2	Tìm kiếm thông tin có quy trình	Tra cứu thông tin, bài học, tư liệu trên công cụ tìm kiếm theo tiêu chí rõ ràng.
+	TC1.2.2	Chia sẻ và cộng tác	Trao đổi, thảo luận nhóm và nộp bài tập qua nhóm học tập trực tuyến (Padlet, Zalo, Google Drive).
+	TC2.3.1	Biên tập nội dung số	Thiết kế slide thuyết trình (PowerPoint, Canva), sơ đồ tư duy số cho bài học.
+	TC2.4.2	An toàn dữ liệu số	Biết bảo vệ thông tin cá nhân, không chia sẻ mật khẩu tài khoản học tập.
+THPT (Lớp 10-12)	NC1.1.2	Đánh giá & chọn lọc dữ liệu	Thu thập dữ liệu, phân tích độ tin cậy của nguồn thông tin trên Internet.
+	NC1.3.1	Sáng tạo sản phẩm số đa phương tiện	Tạo video thuyết trình, infographic, ấn phẩm học tập số có trích dẫn bản quyền.
+	NC1.5.2	Giải quyết vấn đề bằng công cụ số	Sử dụng phần mềm chuyên ngành (GeoGebra, ChemSketch, bảng tính Excel, mô phỏng số) để giải bài toán.
+	NC2.6.1	Ứng dụng AI có trách nhiệm	Khai thác công cụ AI tạo sinh để hỗ trợ tìm ý tưởng, tóm tắt bài đọc và kiểm tra chéo độ chính xác.

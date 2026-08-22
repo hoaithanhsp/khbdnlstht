@@ -261,7 +261,7 @@ function getSubjectGuidance(subject: Subject | string): string {
 - Ưu tiên các năng lực: Tìm kiếm thông tin, Sáng tạo nội dung, Hợp tác trực tuyến, Ứng dụng AI`;
   }
 }
-import { SYSTEM_INSTRUCTION, NLS_FRAMEWORK_DATA, SYSTEM_INSTRUCTION_ENGLISH, NLS_FRAMEWORK_DATA_ENGLISH, formatAIContentForPrompt, formatGDHNContentForPrompt } from "../constants";
+import { SYSTEM_INSTRUCTION, NLS_FRAMEWORK_DATA, SYSTEM_INSTRUCTION_ENGLISH, NLS_FRAMEWORK_DATA_ENGLISH, formatAIContentForPrompt, formatGDHNContentForPrompt, formatNLNNContentForPrompt } from "../constants";
 
 export const generateNLSLessonPlan = async (
   info: LessonInfo,
@@ -369,7 +369,12 @@ ${usesSeparateFullBilingualPass
   // Thêm context về Giáo dục hòa nhập (GDHN) nếu được bật
   let gdhnCompetenceContext = "";
   if (options.includeInclusionCompetence) {
-    const gdhnFrameworkData = formatGDHNContentForPrompt(info.grade, info.subject);
+    const gdhnFrameworkData = formatGDHNContentForPrompt(
+      info.grade,
+      info.subject,
+      options.inclusionDisabilityTypes,
+      options.inclusionOtherDescription
+    );
     gdhnCompetenceContext = `
     =========================================================
     ♿️ YÊU CẦU TÍCH HỢP GIÁO DỤC HÒA NHẬP (GDHN) CHO HỌC SINH KHUYẾT TẬT:
@@ -392,6 +397,40 @@ ${usesSeparateFullBilingualPass
 
     📝 QUY TẮC ĐỊNH DẠNG (BẮT BUỘC):
     - Dùng thẻ <purple>...</purple> cho TẤT CẢ nội dung Giáo dục hòa nhập (hiển thị MÀU TÍM).
+    =========================================================
+    `;
+  }
+
+  // Thêm context về Năng lực Ngoại ngữ (NLNN) nếu được bật
+  let nlnnCompetenceContext = "";
+  if (options.includeForeignLanguage && options.foreignLanguageLevel) {
+    const nlnnFrameworkData = formatNLNNContentForPrompt(info.grade, info.subject, options.foreignLanguageLevel);
+    nlnnCompetenceContext = `
+    =========================================================
+    🌐 YÊU CẦU TÍCH HỢP NĂNG LỰC NGOẠI NGỮ (NLNN) — Trình độ ${options.foreignLanguageLevel}:
+    (Theo QĐ 2371/QĐ-TTg & Phương pháp CLIL)
+
+    ${nlnnFrameworkData}
+
+    📋 CÁCH TÍCH HỢP NỘI DUNG NLNN VÀO GIÁO ÁN (4 VỊ TRÍ):
+
+    📍 VỊ TRÍ 1: MỤC I. MỤC TIÊU
+    <green>- Năng lực ngoại ngữ (Tiếng Anh chuyên ngành — Trình độ ${options.foreignLanguageLevel}):</green>
+    <green>  + [NLNN.${options.foreignLanguageLevel}] Nhận biết, phát âm chuẩn và hiểu nghĩa các thuật ngữ ${info.subject} cốt lõi bằng tiếng Anh.</green>
+
+    📍 VỊ TRÍ 2: MỤC II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU
+    <green>- Học liệu Năng lực Ngoại ngữ: Bảng từ khóa song ngữ (Word Bank), phiếu học tập song ngữ Anh-Việt.</green>
+
+    📍 VỊ TRÍ 3: HOẠT ĐỘNG KHỞI ĐỘNG
+    <green>- [NLNN.${options.foreignLanguageLevel}] GV giới thiệu Hộp từ vựng (Word Bank) gồm 4-6 thuật ngữ tiếng Anh cốt lõi; phát âm mẫu và cho HS đọc đồng thanh.</green>
+
+    📍 VỊ TRÍ 4: CÁC HOẠT ĐỘNG KHÁC (Hình thành kiến thức, Luyện tập, Vận dụng)
+    <green>- [NLNN.${options.foreignLanguageLevel}] Chú thích thuật ngữ tiếng Anh bên cạnh khái niệm mới; bài tập song ngữ Anh-Việt.</green>
+
+    📝 QUY TẮC ĐỊNH DẠNG (BẮT BUỘC):
+    - Dùng thẻ <green>...</green> cho TẤT CẢ nội dung Năng lực Ngoại ngữ (hiển thị MÀU XANH LỤC).
+    - Mã chỉ số: [NLNN.${options.foreignLanguageLevel}] trước mỗi nội dung NLNN.
+    - NGUYÊN TẮC: Kiến thức bộ môn là trung tâm, tiếng Anh chỉ là công cụ hỗ trợ.
     =========================================================
     `;
   }
@@ -422,6 +461,7 @@ ${usesSeparateFullBilingualPass
     - Có PPCT: ${info.distributionContent?.trim() ? 'Có' : 'Không'}
     - Tích hợp năng lực AI: ${options.includeAICompetence ? 'Có' : 'Không'}
     - Tích hợp Giáo dục hòa nhập (GDHN): ${options.includeInclusionCompetence ? 'Có' : 'Không'}
+    - Tích hợp Năng lực Ngoại ngữ (NLNN): ${options.includeForeignLanguage ? `Có — Trình độ ${options.foreignLanguageLevel}` : 'Không'}
     - Chế độ song ngữ: ${options.bilingualMode || 'none'}
     - Phần song ngữ giáo viên chỉ định: ${options.bilingualSection?.trim() || 'Không chỉ định; AI tự chọn nếu dùng chế độ một phần'}
 
@@ -430,6 +470,7 @@ ${usesSeparateFullBilingualPass
     - digitalCompetencePlacements: vị trí tích hợp năng lực số phù hợp.
     - aiCompetencePlacements: vị trí tích hợp năng lực AI nếu được bật.
     - inclusionCompetencePlacements: vị trí tích hợp GDHN nếu được bật.
+    - foreignLanguagePlacements: vị trí tích hợp NLNN nếu được bật.
     - bilingualPlan: phạm vi và cách trình bày song ngữ nếu được bật.
     - qualityChecks: các điểm cần bảo toàn/kiểm tra theo môn học.
 
@@ -486,6 +527,7 @@ ${usesSeparateFullBilingualPass
     ${distributionContext}
     ${aiCompetenceContext}
     ${gdhnCompetenceContext}
+    ${nlnnCompetenceContext}
     ${bilingualContext}
     ${contentMapContext}
     ${qualityControlContext}
@@ -495,13 +537,15 @@ ${usesSeparateFullBilingualPass
     ${options.detailedReport ? "- Include a detailed explanation table of selected competence codes at the end." : ""}
     ${options.includeAICompetence ? "- INTEGRATE AI COMPETENCE into the lesson plan using <blue>...</blue> tags for AI competence content (display in blue color)." : ""}
     ${options.includeInclusionCompetence ? "- INTEGRATE INCLUSIVE EDUCATION (GDHN) content into the lesson plan using <purple>...</purple> tags (display in purple color)." : ""}
+    ${options.includeForeignLanguage ? "- INTEGRATE FOREIGN LANGUAGE COMPETENCE (NLNN) content using <green>...</green> tags (display in green color)." : ""}
     
     FORMAT REQUIREMENTS (MANDATORY):
     1. ORIGINAL CONTENT: Do not repeat, edit, delete, summarize, or reorganize any original content.
-    2. XML INSERTION BLOCKS: Return only blocks whose markers start with ${usesSeparateFullBilingualPass ? 'NLS_, DC_, AI_, or GDHN_' : 'NLS_, DC_, AI_, GDHN_, or BI_'} and end with ===END===.
+    2. XML INSERTION BLOCKS: Return only blocks whose markers start with ${usesSeparateFullBilingualPass ? 'NLS_, DC_, AI_, GDHN_, NLNN_ or' : 'NLS_, DC_, AI_, GDHN_, NLNN_, or BI_'} and end with ===END===.
     3. DC ADDITIONS: Use <red>...</red> tags to mark digital competence content in red.
     ${options.includeAICompetence ? "4. AI COMPETENCE: Use <blue>...</blue> tags to mark AI competence content in BLUE color." : ""}
     ${options.includeInclusionCompetence ? "5. INCLUSIVE EDUCATION (GDHN): Use <purple>...</purple> tags to mark inclusive education content in PURPLE color." : ""}
+    ${options.includeForeignLanguage ? "6. FOREIGN LANGUAGE (NLNN): Use <green>...</green> tags to mark foreign language competence content in GREEN color." : ""}
     
     NOTE ON ACTIVITY INTEGRATION (WHEN PPCT IS PROVIDED):
     - Teaching activities (in the Procedure section) should only be designed around digital competencies extracted from PPCT. Do not design activities for competencies outside PPCT.
@@ -524,6 +568,7 @@ ${usesSeparateFullBilingualPass
     ${distributionContext}
     ${aiCompetenceContext}
     ${gdhnCompetenceContext}
+    ${nlnnCompetenceContext}
     ${bilingualContext}
     ${contentMapContext}
     ${qualityControlContext}
@@ -533,6 +578,7 @@ ${usesSeparateFullBilingualPass
     ${options.detailedReport ? "- Kèm theo bảng giải thích chi tiết mã năng lực đã chọn ở cuối bài." : ""}
     ${options.includeAICompetence ? "- TÍCH HỢP NĂNG LỰC TRÍ TUỆ NHÂN TẠO vào giáo án, dùng thẻ <blue>...</blue> để đánh dấu nội dung năng lực AI dạng [${info.grade}.C3.1] (hiển thị MÀU XANH LAM)." : ""}
     ${options.includeInclusionCompetence ? "- TÍCH HỢP GIÁO DỤC HÒA NHẬP (GDHN) cho học sinh khuyết tật, dùng thẻ <purple>...</purple> để đánh dấu nội dung GDHN (hiển thị MÀU TÍM)." : ""}
+    ${options.includeForeignLanguage ? "- TÍCH HỢP NĂNG LỰC NGOẠI NGỮ (NLNN) vào giáo án, dùng thẻ <green>...</green> để đánh dấu nội dung NLNN dạng [NLNN." + (options.foreignLanguageLevel || 'A1') + "] (hiển thị MÀU XANH LỤC)." : ""}
     ${!(info.distributionContent?.trim()) ? `
     ⚠️ QUAN TRỌNG — KHÔNG CÓ PPCT:
     - BẮT BUỘC ghi mã chỉ số [KNS.x.x.Bx] đằng trước MỖI nội dung năng lực số.
@@ -543,11 +589,12 @@ ${usesSeparateFullBilingualPass
     
     YÊU CẦU VỀ ĐỊNH DẠNG (BẮT BUỘC):
     1. NỘI DUNG GỐC: Không lặp lại, chỉnh sửa, xóa, tóm tắt hoặc sắp xếp lại bất kỳ nội dung gốc nào.
-    2. KHỐI XML INJECTION: Chỉ trả về các khối có marker bắt đầu bằng ${usesSeparateFullBilingualPass ? 'NLS_, DC_, AI_ hoặc GDHN_' : 'NLS_, DC_, AI_, GDHN_ hoặc BI_'} và kết thúc bằng ===END===.
+    2. KHỐI XML INJECTION: Chỉ trả về các khối có marker bắt đầu bằng ${usesSeparateFullBilingualPass ? 'NLS_, DC_, AI_, GDHN_, NLNN_' : 'NLS_, DC_, AI_, GDHN_, NLNN_ hoặc BI_'} và kết thúc bằng ===END===.
     3. TOÁN HỌC BỔ SUNG: Công thức mới phải viết dạng LaTeX trong dấu $. Ví dụ: $x^2$. Không mô phỏng lại công thức MathType có sẵn.
     4. NLS BỔ SUNG: Dùng thẻ <u>...</u> để gạch chân nội dung bạn thêm vào.
     ${options.includeAICompetence ? "5. NĂNG LỰC AI: Dùng thẻ <blue>...</blue> để đánh dấu nội dung năng lực AI dạng [" + info.grade + ".C3.1] - HIỂN THỊ MÀU XANH LAM." : ""}
     ${options.includeInclusionCompetence ? "6. GIÁO DỤC HÒA NHẬP (GDHN): Dùng thẻ <purple>...</purple> để đánh dấu nội dung Giáo dục hòa nhập cho HSKT - HIỂN THỊ MÀU TÍM." : ""}
+    ${options.includeForeignLanguage ? "7. NĂNG LỰC NGOẠI NGỮ (NLNN): Dùng thẻ <green>...</green> để đánh dấu nội dung Năng lực Ngoại ngữ dạng [NLNN." + (options.foreignLanguageLevel || 'A1') + "] - HIỂN THỊ MÀU XANH LỤC." : ""}
     
     LƯU Ý VỀ TÍCH HỢP HOẠT ĐỘNG (KHI CÓ PPCT):
     - Các hoạt động dạy học (trong phần Tiến trình) cũng chỉ được thiết kế xoay quanh các năng lực số đã trích xuất từ PPCT. Không thiết kế hoạt động cho các năng lực nằm ngoài PPCT.

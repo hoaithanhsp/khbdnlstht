@@ -599,10 +599,213 @@ QUY TẮC BẮT BUỘC KHI TÍCH HỢP NĂNG LỰC GIÁO DỤC HÒA NHẬP (GDHN
 `
 };
 
-export function formatGDHNContentForPrompt(grade: number, subjectName: string): string {
+export function formatGDHNContentForPrompt(
+  grade: number | string,
+  subjectName: string,
+  disabilityTypes?: import('./types').DisabilityType[],
+  otherDescription?: string
+): string {
   let result = `\n## KHUNG HƯỚNG DẪN GIÁO DỤC HÒA NHẬP CHO HỌC SINH KHUYẾT TẬT (LỚP ${grade} - MÔN ${subjectName.toUpperCase()})\n`;
   result += `(Theo Hướng dẫn Giáo dục Hòa nhập của Bộ GD&ĐT)\n\n`;
+
+  // Nếu có chọn loại khuyết tật cụ thể, chỉ hiển thị biện pháp hỗ trợ cho các loại đó
+  if (disabilityTypes && disabilityTypes.length > 0) {
+    const disabilityMap: Record<string, string> = {
+      'visual': 'Khuyết tật nhìn (Thị giác)',
+      'hearing': 'Khuyết tật nghe (Thính giác)',
+      'mobility': 'Khuyết tật vận động',
+      'intellectual': 'Khuyết tật trí tuệ / Phát triển',
+      'speech': 'Khuyết tật ngôn ngữ / Giao tiếp',
+      'other': 'Khuyết tật khác'
+    };
+
+    result += `### LOẠI KHUYẾT TẬT ĐƯỢC CHỌN (GV đã xác định đối tượng HSKT cụ thể):\n`;
+    const selectedGroups = GDHN_FRAMEWORK_DATA.nhomKhuyetTat.filter(nhom => {
+      return disabilityTypes.some(dt => {
+        if (dt === 'visual') return nhom.tenNhom.includes('nhìn') || nhom.tenNhom.includes('Thị giác');
+        if (dt === 'hearing') return nhom.tenNhom.includes('nghe') || nhom.tenNhom.includes('Thính giác');
+        if (dt === 'mobility') return nhom.tenNhom.includes('vận động');
+        if (dt === 'intellectual') return nhom.tenNhom.includes('trí tuệ');
+        if (dt === 'speech') return nhom.tenNhom.includes('ngôn ngữ') || nhom.tenNhom.includes('nói');
+        return false;
+      });
+    });
+
+    for (const nhom of selectedGroups) {
+      result += `- **${nhom.tenNhom}** (${nhom.dacDiem}):\n  Biện pháp hỗ trợ: ${nhom.bienPhapHoTro}\n`;
+    }
+
+    if (disabilityTypes.includes('other') && otherDescription) {
+      result += `- **Khuyết tật khác: ${otherDescription}**:\n  Biện pháp hỗ trợ: GV thiết kế biện pháp hỗ trợ phù hợp với đặc điểm cụ thể của HSKT (${otherDescription}), ưu tiên phân hóa nhiệm vụ, cung cấp học liệu đa dạng và phân công bạn đồng hành.\n`;
+    }
+
+    result += `\n⚠️ QUAN TRỌNG: Nội dung GDHN phải TẬP TRUNG vào các loại khuyết tật trên. Biện pháp hỗ trợ phải CỤ THỂ, THỰC TẾ và PHÙ HỢP với đặc điểm HSKT.\n\n`;
+  }
+
   result += GDHN_FRAMEWORK_DATA.quyTacChenGDHN;
+  return result;
+}
+
+
+// ===================== DATABASE NĂNG LỰC NGOẠI NGỮ (NLNN) THEO QĐ 2371/QĐ-TTg =====================
+
+export interface NLNNTermEntry {
+  monHoc: string;
+  thuatNguEN: string;
+  phienAmIPA: string;
+  nghiaTV: string;
+}
+
+// Bảng thuật ngữ tiếng Anh cốt lõi theo môn học (trích từ tài liệu hướng dẫn)
+export const NLNN_TERMINOLOGY: NLNNTermEntry[] = [
+  // Toán học
+  { monHoc: "Toán", thuatNguEN: "Equation", phienAmIPA: "/ɪˈkweɪ.ʒən/", nghiaTV: "Phương trình" },
+  { monHoc: "Toán", thuatNguEN: "Inequality", phienAmIPA: "/ˌɪn.ɪˈkwɒl.ə.ti/", nghiaTV: "Bất phương trình" },
+  { monHoc: "Toán", thuatNguEN: "Derivative", phienAmIPA: "/dɪˈrɪv.ə.tɪv/", nghiaTV: "Đạo hàm" },
+  { monHoc: "Toán", thuatNguEN: "Integral", phienAmIPA: "/ˈɪn.tɪ.ɡrəl/", nghiaTV: "Tích phân / Nguyên hàm" },
+  { monHoc: "Toán", thuatNguEN: "Function / Domain", phienAmIPA: "/ˈfʌŋk.ʃən/ - /dəʊˈmeɪn/", nghiaTV: "Hàm số / Tập xác định" },
+  { monHoc: "Toán", thuatNguEN: "Triangle / Rectangle", phienAmIPA: "/ˈtraɪ.æŋ.ɡəl/ - /ˈrek.tæŋ.ɡəl/", nghiaTV: "Tam giác / Hình chữ nhật" },
+  { monHoc: "Toán", thuatNguEN: "Vector / Coordinate", phienAmIPA: "/ˈvek.tər/ - /kəʊˈɔː.dɪ.nət/", nghiaTV: "Véc-tơ / Tọa độ" },
+  // Vật lí
+  { monHoc: "Vật Lí", thuatNguEN: "Velocity / Speed", phienAmIPA: "/vəˈlɒs.ə.ti/ - /spiːd/", nghiaTV: "Vận tốc / Tốc độ" },
+  { monHoc: "Vật Lí", thuatNguEN: "Acceleration", phienAmIPA: "/əkˌsel.əˈreɪ.ʃən/", nghiaTV: "Gia tốc" },
+  { monHoc: "Vật Lí", thuatNguEN: "Force / Friction", phienAmIPA: "/fɔːs/ - /ˈfrɪk.ʃən/", nghiaTV: "Lực / Lực ma sát" },
+  { monHoc: "Vật Lí", thuatNguEN: "Gravity / Weight", phienAmIPA: "/ˈɡræv.ə.ti/ - /weɪt/", nghiaTV: "Trọng lực / Trọng lượng" },
+  { monHoc: "Vật Lí", thuatNguEN: "Energy / Work", phienAmIPA: "/ˈen.ə.dʒi/ - /wɜːk/", nghiaTV: "Năng lượng / Công cơ học" },
+  { monHoc: "Vật Lí", thuatNguEN: "Electric current / Voltage", phienAmIPA: "/ɪˈlek.trɪk ˈkʌr.ənt/ - /ˈvəʊl.tɪdʒ/", nghiaTV: "Dòng điện / Điện áp" },
+  // Hóa học
+  { monHoc: "Hóa Học", thuatNguEN: "Element / Compound", phienAmIPA: "/ˈel.ɪ.mənt/ - /ˈkɒm.paʊnd/", nghiaTV: "Nguyên tố / Hợp chất" },
+  { monHoc: "Hóa Học", thuatNguEN: "Atom / Molecule", phienAmIPA: "/ˈæt.əm/ - /ˈmɒl.ɪ.kjuːl/", nghiaTV: "Nguyên tử / Phân tử" },
+  { monHoc: "Hóa Học", thuatNguEN: "Chemical reaction", phienAmIPA: "/ˈkem.ɪ.kəl riˈæk.ʃən/", nghiaTV: "Phản ứng hóa học" },
+  { monHoc: "Hóa Học", thuatNguEN: "Solution / Solvent", phienAmIPA: "/səˈluː.ʃən/ - /ˈsɒl.vənt/", nghiaTV: "Dung dịch / Dung môi" },
+  { monHoc: "Hóa Học", thuatNguEN: "Acid / Base / Salt", phienAmIPA: "/ˈæs.ɪd/ - /beɪs/ - /sɒlt/", nghiaTV: "Axit / Bazơ / Muối" },
+  { monHoc: "Hóa Học", thuatNguEN: "Periodic table", phienAmIPA: "/ˌpɪə.riˈɒd.ɪk ˈteɪ.bəl/", nghiaTV: "Bảng tuần hoàn các nguyên tố" },
+  // Sinh học
+  { monHoc: "Sinh Học", thuatNguEN: "Cell / Nucleus", phienAmIPA: "/sel/ - /ˈnjuː.kli.əs/", nghiaTV: "Tế bào / Nhân tế bào" },
+  { monHoc: "Sinh Học", thuatNguEN: "Photosynthesis", phienAmIPA: "/ˌfəʊ.təʊˈsɪn.θə.sɪs/", nghiaTV: "Quá trình quang hợp" },
+  { monHoc: "Sinh Học", thuatNguEN: "Genetics / Gene", phienAmIPA: "/dʒəˈnet.ɪks/ - /dʒiːn/", nghiaTV: "Di truyền học / Gen" },
+  { monHoc: "Sinh Học", thuatNguEN: "Ecosystem", phienAmIPA: "/ˈiː.kəʊˌsɪs.təm/", nghiaTV: "Hệ sinh thái" },
+  { monHoc: "Sinh Học", thuatNguEN: "Evolution", phienAmIPA: "/ˌiː.vəˈluː.ʃən/", nghiaTV: "Sự tiến hóa" },
+  // Tin học
+  { monHoc: "Tin Học", thuatNguEN: "Algorithm", phienAmIPA: "/ˈæl.ɡə.rɪ.ðəm/", nghiaTV: "Thuật toán" },
+  { monHoc: "Tin Học", thuatNguEN: "Variable / Constant", phienAmIPA: "/ˈveə.ri.ə.bəl/ - /ˈkɒn.stənt/", nghiaTV: "Biến số / Hằng số" },
+  { monHoc: "Tin Học", thuatNguEN: "Database", phienAmIPA: "/ˈdeɪ.tə.beɪs/", nghiaTV: "Cơ sở dữ liệu" },
+  { monHoc: "Tin Học", thuatNguEN: "Cybersecurity", phienAmIPA: "/ˌsaɪ.bə.sɪˈkjʊə.rə.ti/", nghiaTV: "An toàn / An ninh mạng" },
+  { monHoc: "Tin Học", thuatNguEN: "Artificial Intelligence", phienAmIPA: "/ˌɑː.tɪˈfɪʃ.əl ɪnˈtel.ɪ.dʒəns/", nghiaTV: "Trí tuệ nhân tạo (AI)" },
+];
+
+export interface NLNNCEFRLevel {
+  ma: string;         // A1, A2, B1, B2
+  tenCapDo: string;
+  moTaChung: string;
+  hinhThucApDung: string;
+}
+
+export const NLNN_CEFR_LEVELS: NLNNCEFRLevel[] = [
+  {
+    ma: "A1",
+    tenCapDo: "Nhận biết & Thuật ngữ (Làm quen — Mức 1)",
+    moTaChung: "Nhận biết mặt chữ và phát âm đúng các thuật ngữ cốt lõi (Key terms). Hiểu nghĩa của từ khóa chuyên ngành trong ngữ cảnh bài học.",
+    hinhThucApDung: "Bảng hộp từ vựng (Word Bank) đầu bài. Chú thích tiếng Anh cạnh định nghĩa/khái niệm mới. Trò chơi nhận diện từ vựng (Quizlet/Flashcards)."
+  },
+  {
+    ma: "A2",
+    tenCapDo: "Đọc hiểu & Thao tác (Tích hợp một phần — Mức 2)",
+    moTaChung: "Đọc hiểu câu lệnh, ký hiệu, đề bài toán/câu hỏi trắc nghiệm song ngữ đơn giản. Sử dụng được các nút lệnh, giao diện tiếng Anh trên phần mềm chuyên dụng (GeoGebra, PhET, Excel, Scratch).",
+    hinhThucApDung: "1 đến 2 bài tập hoặc câu trắc nghiệm dạng song ngữ Anh - Việt. Hướng dẫn thao tác lệnh phần mềm bằng tiếng Anh."
+  },
+  {
+    ma: "B1",
+    tenCapDo: "Vận dụng & Giao tiếp (Song ngữ nâng cao — Mức 3)",
+    moTaChung: "Tra cứu và chọn lọc thông tin khoa học từ tài liệu, trang web quốc tế. Trình bày tóm tắt sản phẩm học tập hoặc thuyết trình ngắn bằng tiếng Anh.",
+    hinhThucApDung: "Nhiệm vụ dự án học tập tìm hiểu tài liệu tiếng Anh. Báo cáo slide có tiêu đề và tóm tắt song ngữ."
+  },
+  {
+    ma: "B2",
+    tenCapDo: "Tự chủ & Sản xuất (Nâng cao — Mức 4)",
+    moTaChung: "Đọc hiểu trọn vẹn tài liệu khoa học tiếng Anh. Viết tóm tắt, báo cáo khoa học ngắn bằng tiếng Anh. Thảo luận chuyên môn bằng tiếng Anh trong nhóm.",
+    hinhThucApDung: "Bài tập nghiên cứu mini bằng tiếng Anh. Thuyết trình dự án hoàn toàn bằng tiếng Anh. Viết báo cáo khoa học song ngữ."
+  }
+];
+
+// Hàm tra cứu thuật ngữ tiếng Anh theo môn học
+export function getNLNNTermsBySubject(subjectName: string): NLNNTermEntry[] {
+  // Mapping tên môn sang key tra cứu
+  const subjectMap: Record<string, string> = {
+    "Toán": "Toán", "Ngữ Văn": "Ngữ Văn", "Vật Lí": "Vật Lí", "Hóa Học": "Hóa Học",
+    "Sinh Học": "Sinh Học", "Tin Học": "Tin Học", "Tiếng Anh": "Tiếng Anh",
+    "Lịch Sử": "Lịch Sử", "Địa Lí": "Địa Lí", "GDCD": "GDCD",
+    "Công Nghệ": "Công Nghệ", "Thể Dục": "Thể Dục", "Nghệ thuật": "Nghệ thuật",
+  };
+  const key = subjectMap[subjectName] || subjectName;
+  const terms = NLNN_TERMINOLOGY.filter(t => t.monHoc === key);
+  return terms;
+}
+
+// Hàm format nội dung NLNN thành text để inject vào prompt
+export function formatNLNNContentForPrompt(
+  grade: number | string,
+  subjectName: string,
+  cefrLevel: import('./types').CEFRLevel
+): string {
+  const levelInfo = NLNN_CEFR_LEVELS.find(l => l.ma === cefrLevel);
+  const terms = getNLNNTermsBySubject(subjectName);
+
+  let result = `\n## KHUNG TÍCH HỢP NĂNG LỰC NGOẠI NGỮ (TIẾNG ANH) VÀO GIÁO ÁN\n`;
+  result += `(Theo QĐ 2371/QĐ-TTg & Phương pháp CLIL — Lớp ${grade}, Môn ${subjectName})\n\n`;
+
+  // Thông tin trình độ CEFR
+  if (levelInfo) {
+    result += `### TRÌNH ĐỘ NĂNG LỰC NGOẠI NGỮ: ${cefrLevel} — ${levelInfo.tenCapDo}\n`;
+    result += `- Mô tả: ${levelInfo.moTaChung}\n`;
+    result += `- Hình thức áp dụng: ${levelInfo.hinhThucApDung}\n\n`;
+  }
+
+  // Thuật ngữ tiếng Anh cho môn học
+  if (terms.length > 0) {
+    result += `### BẢNG THUẬT NGỮ TIẾNG ANH CỐT LÕI CHO MÔN ${subjectName.toUpperCase()}:\n`;
+    result += `| Thuật ngữ Tiếng Anh | Phiên âm (IPA) | Nghĩa Tiếng Việt |\n`;
+    result += `|---|---|---|\n`;
+    for (const t of terms) {
+      result += `| ${t.thuatNguEN} | ${t.phienAmIPA} | ${t.nghiaTV} |\n`;
+    }
+    result += `\n`;
+  }
+
+  // Quy tắc tích hợp
+  result += `### QUY TẮC BẮT BUỘC KHI TÍCH HỢP NĂNG LỰC NGOẠI NGỮ (NLNN):\n`;
+  result += `1. TẤT CẢ các nội dung liên quan đến Năng lực Ngoại ngữ BẮT BUỘC phải đặt trong thẻ màu xanh lục: <green>...</green>.\n`;
+  result += `2. Các vị trí tích hợp trong Giáo án:\n`;
+  result += `   - MỤC I. MỤC TIÊU: Bổ sung năng lực ngoại ngữ:\n`;
+  result += `     <green>- Năng lực ngoại ngữ (Tiếng Anh chuyên ngành — Trình độ ${cefrLevel}):</green>\n`;
+
+  if (cefrLevel === 'A1') {
+    result += `     <green>  + [NLNN.A1] Nhận biết, phát âm chuẩn và hiểu nghĩa các thuật ngữ ${subjectName} cốt lõi bằng tiếng Anh.</green>\n`;
+  } else if (cefrLevel === 'A2') {
+    result += `     <green>  + [NLNN.A2] Nhận biết thuật ngữ và đọc hiểu câu lệnh/bài tập trắc nghiệm song ngữ Anh-Việt đơn giản.</green>\n`;
+    result += `     <green>  + [NLNN.A2] Thao tác được giao diện tiếng Anh trên phần mềm chuyên dụng.</green>\n`;
+  } else if (cefrLevel === 'B1') {
+    result += `     <green>  + [NLNN.B1] Tra cứu và chọn lọc thông tin khoa học từ tài liệu, trang web quốc tế.</green>\n`;
+    result += `     <green>  + [NLNN.B1] Trình bày tóm tắt sản phẩm học tập hoặc thuyết trình ngắn bằng tiếng Anh.</green>\n`;
+  } else {
+    result += `     <green>  + [NLNN.B2] Đọc hiểu trọn vẹn tài liệu khoa học tiếng Anh và viết báo cáo khoa học ngắn.</green>\n`;
+    result += `     <green>  + [NLNN.B2] Thảo luận chuyên môn bằng tiếng Anh trong nhóm.</green>\n`;
+  }
+
+  result += `   - MỤC II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU:\n`;
+  result += `     <green>- Học liệu Năng lực Ngoại ngữ: Bảng từ khóa song ngữ (Word Bank), phiếu học tập song ngữ Anh-Việt${cefrLevel !== 'A1' ? ', file phát âm mẫu' : ''}.</green>\n`;
+  result += `   - MỤC III. TIẾN TRÌNH DẠY HỌC:\n`;
+  result += `     + Khởi động: Giới thiệu hộp từ vựng (Word Bank), phát âm mẫu.\n`;
+  result += `     + Hình thành kiến thức: Chú thích thuật ngữ tiếng Anh bên cạnh khái niệm mới.\n`;
+  if (cefrLevel !== 'A1') {
+    result += `     + Luyện tập: Bố trí ít nhất 1 câu hỏi/bài tập song ngữ Anh-Việt.\n`;
+  }
+  if (cefrLevel === 'B1' || cefrLevel === 'B2') {
+    result += `     + Vận dụng: Giao nhiệm vụ tìm hiểu tài liệu tiếng Anh hoặc làm sản phẩm có tiêu đề tiếng Anh.\n`;
+  }
+  result += `3. Mã chỉ số NLNN sử dụng định dạng: [NLNN.${cefrLevel}] trước mỗi nội dung năng lực ngoại ngữ.\n`;
+  result += `4. NGUYÊN TẮC: Kiến thức bộ môn là trung tâm, tiếng Anh là công cụ hỗ trợ. Không biến tiết học thành tiết học ngữ pháp.\n`;
+
   return result;
 }
 
