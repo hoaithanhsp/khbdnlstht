@@ -17,8 +17,8 @@ import {
 
 const App: React.FC = () => {
   // State for Form
-  const [subject, setSubject] = useState<Subject>(Subject.TOAN);
-  const [grade, setGrade] = useState<number>(7);
+  const [subject, setSubject] = useState<Subject | string>(Subject.TOAN);
+  const [grade, setGrade] = useState<number | string>(7);
 
   // Content States
   const [lessonContent, setLessonContent] = useState<string>('');
@@ -81,6 +81,16 @@ const App: React.FC = () => {
   const [progressText, setProgressText] = useState<string>('');
 
   const handleProcess = async () => {
+    if (!subject || (typeof subject === 'string' && subject.trim() === 'Môn học khác')) {
+      setError("Vui lòng nhập tên môn học cụ thể trong mục Môn học khác.");
+      return;
+    }
+
+    if (!grade || (typeof grade === 'string' && grade.trim() === 'Mầm non')) {
+      setError("Vui lòng nhập lớp hoặc độ tuổi cụ thể cho khối Mầm non.");
+      return;
+    }
+
     if (!lessonContent || lessonContent.trim().length === 0) {
       setError("Vui lòng tải lên file giáo án (Giáo án trống hoặc chưa được tải).");
       return;

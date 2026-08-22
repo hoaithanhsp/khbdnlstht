@@ -16,12 +16,13 @@ export enum Subject {
   NQTN = "Nghệ thuật",
   HDKH = "Hoạt động trải nghiệm",
   GDQPAN = "Giáo dục Quốc phòng - An ninh",
-  GDDP = "Giáo dục Địa phương"
+  GDDP = "Giáo dục Địa phương",
+  OTHER = "Môn học khác"
 }
 
 export interface LessonInfo {
-  subject: Subject;
-  grade: number;
+  subject: Subject | string;
+  grade: number | string;
   content: string;
   distributionContent?: string; // Nội dung phân phối chương trình
 }

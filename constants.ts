@@ -510,12 +510,13 @@ export const AI_QD3439_TOPICS: AITopicStructure[] = [
 ];
 
 // Hàm tra cứu nội dung AI theo lớp
-export function getAIContentByGrade(grade: number): AIContentEntry[] {
-  return AI_QD3439_CONTENT.filter(e => e.lop === grade);
+export function getAIContentByGrade(grade: number | string): AIContentEntry[] {
+  const numGrade = typeof grade === 'number' ? grade : (parseInt(String(grade).replace(/\D/g, '')) || 1);
+  return AI_QD3439_CONTENT.filter(e => e.lop === numGrade);
 }
 
 // Hàm tra cứu nội dung AI theo lớp + môn học (lọc theo cột monTichHop)
-export function getAIContentByGradeAndSubject(grade: number, subjectName: string): AIContentEntry[] {
+export function getAIContentByGradeAndSubject(grade: number | string, subjectName: string): AIContentEntry[] {
   const allForGrade = getAIContentByGrade(grade);
 
   // Mapping tên môn sang từ khóa tìm trong cột monTichHop
@@ -550,25 +551,28 @@ export function getAIContentByGradeAndSubject(grade: number, subjectName: string
 }
 
 // Hàm lấy năng lực đặc thù theo cấp học
-export function getAICompetenceByCapHoc(grade: number): AICompetenceByLevel[] {
+export function getAICompetenceByCapHoc(grade: number | string): AICompetenceByLevel[] {
+  const numGrade = typeof grade === 'number' ? grade : (parseInt(String(grade).replace(/\D/g, '')) || 1);
   let capHoc: string;
-  if (grade >= 1 && grade <= 5) capHoc = "Tiểu học";
-  else if (grade >= 6 && grade <= 9) capHoc = "THCS";
+  if (numGrade >= 1 && numGrade <= 5) capHoc = "Tiểu học";
+  else if (numGrade >= 6 && numGrade <= 9) capHoc = "THCS";
   else capHoc = "THPT";
   return AI_QD3439_COMPETENCE.filter(e => e.capHoc === capHoc);
 }
 
 // Hàm format nội dung AI thành text để inject vào prompt
-export function formatAIContentForPrompt(grade: number, subjectName: string): string {
+export function formatAIContentForPrompt(grade: number | string, subjectName: string): string {
   const entries = getAIContentByGradeAndSubject(grade, subjectName);
   const competences = getAICompetenceByCapHoc(grade);
 
+  const numGrade = typeof grade === 'number' ? grade : (parseInt(String(grade).replace(/\D/g, '')) || 1);
   let capHoc: string;
-  if (grade >= 1 && grade <= 5) capHoc = "Tiểu học";
-  else if (grade >= 6 && grade <= 9) capHoc = "THCS";
+  if (String(grade).toLowerCase().includes('mầm non')) capHoc = "Mầm non";
+  else if (numGrade >= 1 && numGrade <= 5) capHoc = "Tiểu học";
+  else if (numGrade >= 6 && numGrade <= 9) capHoc = "THCS";
   else capHoc = "THPT";
 
-  let result = `\n## KHUNG NỘI DUNG GIÁO DỤC TRÍ TUỆ NHÂN TẠO - LỚP ${grade} (${capHoc})`;
+  let result = `\n## KHUNG NỘI DUNG GIÁO DỤC TRÍ TUỆ NHÂN TẠO - ${typeof grade === 'number' ? `LỚP ${grade}` : grade} (${capHoc})`;
   result += `\n(Theo QĐ 3439/QĐ-BGDĐT ngày 15/12/2025 của Bộ GDĐT)\n`;
 
   // Phần 1: Nội dung AI cụ thể cho lớp + môn

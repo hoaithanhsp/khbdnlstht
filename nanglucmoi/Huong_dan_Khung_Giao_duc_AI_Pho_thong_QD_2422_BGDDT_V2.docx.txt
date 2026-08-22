@@ -1,0 +1,138 @@
+BỘ GIÁO DỤC VÀ ĐÀO TẠO — VỤ GIÁO DỤC PHỔ THÔNG
+TÀI LIỆU HƯỚNG DẪN CHUYÊN MÔN DÀNH CHO CÁN BỘ QUẢN LÝ VÀ GIÁO VIÊN PHỔ THÔNG
+HƯỚNG DẪN TRIỂN KHAI KHUNG NỘI DUNG GIÁO DỤC TRÍ TUỆ NHÂN TẠO (AI) CHO HỌC SINH PHỔ THÔNG
+Hệ Thống Quy Tắc Mã Hóa Chỉ Báo, Tích Hợp Vào Phân Phối Chương Trình, Kế Hoạch Bài Dạy (Giáo Án) Theo Quyết Định 2422/QĐ-BGDĐT Và Công Văn 5588/BGDĐT-GDPT
+PHẦN I. BỐI CẢNH, CĂN CỨ PHÁP LÝ VÀ Ý NGHĨA QUYẾT ĐỊNH 2422/QĐ-BGDĐT
+Trong kỷ nguyên số, Trí tuệ nhân tạo (AI) đã trở thành công nghệ nền tảng mang tính cách mạng, tác động sâu sắc đến mọi lĩnh vực kinh tế, văn hóa, xã hội và phương thức tư duy của con người. Giáo dục AI trong trường phổ thông giúp học sinh làm chủ công nghệ, hình thành tư duy phản biện, đạo đức công nghệ và năng lực giải quyết vấn đề thực tiễn.
+1. Căn cứ pháp lý
+• Luật Giáo dục số 43/2019/QH14 và Luật số 123/2025/QH15 sửa đổi, bổ sung một số điều của Luật Giáo dục.
+• Nghị quyết số 57-NQ/TW ngày 22/12/2024 của Bộ Chính trị về đột phá phát triển KHCN, đổi mới sáng tạo và chuyển đổi số quốc gia.
+• Nghị quyết số 71-NQ/TW ngày 22/8/2025 của Bộ Chính trị về đột phá phát triển giáo dục và đào tạo.
+• Nghị quyết số 281/NQ-CP ngày 15/9/2025 của Chính phủ ban hành Chương trình hành động thực hiện Nghị quyết 71-NQ/TW.
+• Chỉ thị số 17/CT-TTg ngày 06/6/2025 của Thủ tướng Chính phủ về tổ chức dạy học 2 buổi/ngày.
+• Thông tư số 02/2025/TT-BGDĐT ngày 24/01/2025 của Bộ GD&ĐT quy định Khung năng lực số cho người học.
+• Luật Trí tuệ nhân tạo, Luật Dữ liệu, Luật Bảo vệ dữ liệu cá nhân, Luật An ninh mạng và Chương trình GDPT 2018.
+2. Chuyển giao từ thí điểm sang đại trà
+Kế thừa thành công từ giai đoạn thí điểm năm học 2025 - 2026 (theo Quyết định số 3439/QĐ-BGDĐT), Bộ GD&ĐT chính thức ban hành Quyết định số 2422/QĐ-BGDĐT ngày 18/08/2026 để triển khai đại trà nội dung giáo dục AI từ năm học 2026 - 2027 trên cả nước.
+PHẦN II. QUAN ĐIỂM XÂY DỰNG VÀ MỤC TIÊU CỦA KHUNG GIÁO DỤC AI
+1. Sáu (06) quan điểm chỉ đạo
+1. Phát triển phẩm chất và năng lực: Góp phần hình thành và phát triển 5 phẩm chất chủ yếu (Yêu nước, Nhân ái, Chăm chỉ, Trung thực, Trách nhiệm) và 3 năng lực chung của GDPT 2018.
+2. Nhất quán với môn Tin học: Kế thừa nền tảng khoa học máy tính từ môn Tin học, tránh trùng lặp nội dung.
+3. Khai thác chuẩn quốc tế & UNESCO: Chắt lọc kinh nghiệm các nước tiên tiến và Khung năng lực AI cho học sinh của UNESCO.
+4. Tính khoa học, hiện đại, sư phạm: Đề cao nguyên tắc 'vừa dạy chữ, vừa dạy người'; bảo đảm tính vừa sức, đi từ trực quan đến trừu tượng.
+5. Tính mở, linh hoạt, cập nhật định kỳ: Gồm 12 tiết cốt lõi bắt buộc và nội dung mở rộng linh hoạt; không phụ thuộc phần cứng/phần mềm cụ thể.
+6. Lấy con người làm trung tâm, đề cao đạo đức: Công nghệ sinh ra để phục vụ con người; coi trọng bảo vệ dữ liệu, quyền riêng tư và công bằng thuật toán.
+2. Mục tiêu theo từng cấp học
+• Cấp Tiểu học (Lớp 1 - 5): Làm quen, trải nghiệm trực quan công cụ AI; nhận biết AI do con người tạo ra, không có cảm xúc thật; bảo vệ thông tin cá nhân và tôn trọng bản quyền.
+• Cấp THCS (Lớp 6 - 9): Hiểu nguyên lý hoạt động (Dữ liệu - Thuật toán - Mô hình); dùng AI tạo sản phẩm số; nhận diện rủi ro, thiên lệch, tin giả Deepfake; bước đầu lập kế hoạch dự án AI đơn giản.
+• Cấp THPT (Lớp 10 - 12): Làm chủ kỹ thuật Prompt nâng cao; phân biệt AI tạo sinh vs AI phân loại; tìm hiểu mạng nơ-ron và học máy; thiết kế, thử nghiệm và cải tiến hệ thống AI giải quyết bài toán cộng đồng; định hướng nghề nghiệp số.
+PHẦN III. QUY TẮC MÃ HÓA HỆ THỐNG CHỈ BÁO NĂNG LỰC & YÊU CẦU CẦN ĐẠT (YCCĐ)
+Để thuận tiện trong việc xây dựng Kế hoạch giáo dục của nhà trường, Phân phối chương trình (PPCT) của tổ chuyên môn và Kế hoạch bài dạy (Giáo án) của giáo viên, Khung Quyết định 2422/QĐ-BGDĐT đã thiết lập hệ thống mã định danh chuẩn hóa cho từng Yêu cầu cần đạt.
+1. Cú pháp cấu trúc mã định danh YCCĐ
+2. Chi tiết các thành phần trong mã định danh
+a) Thành phần 1: Khối lớp
+Gồm các số nguyên từ 1 đến 12 tương ứng với 12 khối lớp học phổ thông:
+• Khối lớp 1, 2, 3, 4, 5 (Tiểu học).
+• Khối lớp 6, 7, 8, 9 (Trung học cơ sở).
+• Khối lớp 10, 11, 12 (Trung học phổ thông).
+b) Thành phần 2: Mạch năng lực và Nhóm chủ đề phân cấp (A, B, C, D)
+Gồm chữ cái in hoa đại diện cho 4 miền năng lực, kèm theo số phân cấp nhóm chủ đề thành phần:
+c) Thành phần 3: Phân định Nội dung Cốt lõi và Mở rộng
+• Yêu cầu cần đạt CỐT LÕI (Bắt buộc): Mã kết thúc bằng số nguyên đơn thuần (.1, .2, .3...). Đây là các yêu cầu bắt buộc áp dụng cho 100% học sinh, thực hiện trong khung 12 tiết/năm hoặc tích hợp vào môn học chính khóa.
+• Yêu cầu cần đạt MỞ RỘNG (Tự chọn/Nâng cao): Mã chứa ký hiệu '.MR' kèm số nguyên (.MR1, .MR2...). Ký hiệu 'MR' viết tắt của 'Mở Rộng'. Đây là các yêu cầu nâng cao dành cho học sinh có năng khiếu, câu lạc bộ AI, ngày hội STEM hoặc dự án nghiên cứu khoa học trên tinh thần tự nguyện.
+3. Hướng dẫn trích dẫn mã chỉ số trong Kế hoạch bài dạy (Giáo án) và PPCT
+Khi soạn giáo án theo Công văn 5512/BGDĐT-GDTrH hoặc xây dựng Phân phối chương trình, giáo viên áp dụng quy tắc sau:
+1. Trong Kế hoạch bài dạy (Giáo án): Trong Mục I.2. Năng lực đặc thù (hoặc Năng lực AI lồng ghép): Ghi rõ [Mã chỉ báo] kèm hành động cụ thể của học sinh. Ví dụ: 'Học sinh hiểu và giải thích được AI không thể thay thế cảm xúc của con người [8.A1.1]; biết bảo vệ dữ liệu cá nhân không chia sẻ cho chatbot [8.B2.1]'.
+2. Trong Phân phối chương trình (PPCT): Trong bảng phân phối chương trình của tổ chuyên môn: Bổ sung thêm cột 'Yêu cầu cần đạt AI tích hợp' và điền trực tiếp mã YCCĐ (ví dụ: Tích hợp [10.C3.1], [10.C3.2] vào Bài thực hành Hàm số bậc hai môn Toán).
+3. Trong hoạt động kiểm tra đánh giá: Giáo viên chỉ cần dùng mã rút gọn trong tiến trình hoạt động (ví dụ: 'Đánh giá: Đạt chỉ báo 8.A3.MR1') để tiết kiệm dung lượng văn bản và đảm bảo tính liên thông chuẩn quốc gia.
+PHẦN IV. BẢNG TRA CỨU MÃ CHỈ BÁO VÀ YÊU CẦU CẦN ĐẠT MẪU (LỚP 1 - 12)
+Dưới đây là bảng trích xuất các chỉ báo chuẩn mực từ Phụ lục Quyết định 2422/QĐ-BGDĐT phân bổ qua các cấp học:
+PHẦN V. MA TRẬN TỔNG THỂ NỘI DUNG GIÁO DỤC AI TỪ LỚP 1 ĐẾN LỚP 12
+1. Ma trận chủ đề cấp Tiểu học (Lớp 1 - 5)
+2. Ma trận chủ đề cấp THCS (Lớp 6 - 9)
+3. Ma trận chủ đề cấp THPT (Lớp 10 - 12)
+PHẦN VI. BẢNG THUẬT NGỮ CHUYÊN NGÀNH AI CHUẨN HÓA THEO QUYẾT ĐỊNH 2422
+PHẦN VII. HƯỚNG DẪN XÂY DỰNG PHÂN PHỐI CHƯƠNG TRÌNH (PPCT) 12 TIẾT/NĂM
+Theo Quyết định 2422/QĐ-BGDĐT và Công văn 5588/BGDĐT-GDPT, các trường phổ thông tổ chức 12 tiết chuyên đề cốt lõi bắt buộc kết hợp lồng ghép liên môn:
+PHẦN VIII. HƯỚNG DẪN TÍCH HỢP, LỒNG GHÉP AI VÀO CÁC MÔN HỌC KHÁC
+PHẦN IX. MẪU KẾ HOẠCH BÀI DẠY (GIÁO ÁN) CHUẨN CÔNG VĂN 5512 CÓ TÍCH HỢP MÃ CHỈ BÁO AI
+Dưới đây là Kế hoạch bài dạy mẫu môn Toán cấp THPT có lồng ghép chuẩn các mã chỉ báo năng lực AI theo Quyết định 2422/QĐ-BGDĐT:
+BÀI TOÁN PHÂN LOẠI DỮ LIỆU VÀ ỨNG DỤNG TRÍ TUỆ NHÂN TẠO TRONG DỰ BÁO
+Thời lượng: 02 tiết | Môn: Toán học (Phần Thống kê & Hình học tọa độ) | Đối tượng: Lớp 10/11
+I. MỤC TIÊU BÀI HỌC
+1. Năng lực Toán học: Vận dụng phương trình đường thẳng và thống kê mô tả để phân chia tập điểm dữ liệu thành 2 miền nhị phân.
+2. Năng lực Trí tuệ nhân tạo (AI): Phát triển các thành phần năng lực AI theo Quyết định 2422/QĐ-BGDĐT:
+- Về Tư duy lấy con người làm trung tâm: Học sinh khẳng định vai trò quyết định của con người trong việc thẩm định kết quả phân loại của AI [8.A1.1], [10.A1.1].
+- Về Đạo đức AI: Nhận biết hiện tượng thiên lệch (bias) nếu tập dữ liệu mẫu bị lệch [10.B3.1]; tôn trọng bản quyền dữ liệu [8.B2.1].
+- Về Kĩ thuật & Ứng dụng AI: Hiểu nguyên lý cơ bản của mô hình phân loại học máy (Machine Learning) và thực hành thao tác trên công cụ trực quan [10.C3.1], [10.C4.1].
+- Về Thiết kế hệ thống AI: Lập kế hoạch thu thập dữ liệu ảnh/số liệu, thử nghiệm huấn luyện và đánh giá tỷ lệ dự báo chính xác [7.D2.1], [10.D2.1].
+3. Phẩm chất: Rèn luyện tính trung thực khoa học, tinh thần hợp tác nhóm và ý thức trách nhiệm số.
+II. TIẾN TRÌNH DẠY HỌC (4 HOẠT ĐỘNG CHUẨN CÔNG VĂN 5512)
+PHẦN X. NGUYÊN TẮC KIỂM TRA ĐÁNH GIÁ VÀ ĐIỀU KIỆN ĐẢM BẢO TRIỂN KHAI
+Điều kiện cơ sở vật chất & An toàn dữ liệu học đường
+• Cơ sở vật chất: Khai thác tối đa phòng máy tính và thiết bị hiện có; vùng khó khăn có thể áp dụng 'AI không cắm điện' (Unplugged AI) bằng thẻ bài và trò chơi mô phỏng.
+• Bảo mật dữ liệu: Không yêu cầu học sinh tạo tài khoản cá nhân có phí hoặc sử dụng công cụ chưa qua rà duyệt; tuân thủ Luật Bảo vệ dữ liệu cá nhân (tuyệt đối không đăng tải thông tin cá nhân/nhạy cảm lên AI công cộng).
+• Lộ trình thực hiện: Tập huấn 100% cán bộ quản lý và giáo viên đầu năm học; Sở GD&ĐT báo cáo kế hoạch trước 30/8 và báo cáo tổng kết trước 15/6 hàng năm.
+TÀI LIỆU HƯỚNG DẪN CHUYÊN MÔN NĂM HỌC 2026 - 2027 — BỘ GD&ĐT
+📌 CÁC ĐIỂM CỐT LÕI CẦN NẮM VỮNG • Văn bản pháp lý: Quyết định số 2422/QĐ-BGDĐT ban hành ngày 18/08/2026 bởi Bộ Giáo dục và Đào tạo (Người ký: Thứ trưởng Thường trực Phạm Ngọc Thưởng) và Công văn hướng dẫn số 5588/BGDĐT-GDPT ngày 19/08/2026. • Áp dụng chính thức: Triển khai đại trà tại tất cả các trường phổ thông (Tiểu học, THCS, THPT) từ năm học 2026 - 2027. • Thời lượng cốt lõi: 12 tiết/lớp/năm học (bắt buộc trong kế hoạch 2 buổi/ngày hoặc môn Tin học/hoạt động giáo dục). • Cấu trúc mã hóa YCCĐ: Chuẩn hóa theo cú pháp [Khối_Lớp].[Mạch_Năng_Lực_Chủ_Đề_Con].[Thứ_Tự_YCCĐ], phân định rõ Cốt lõi và Mở rộng (MR). • Nguyên tắc đánh giá: Lấy đánh giá quá trình làm chủ đạo, KHÔNG có bài kiểm tra riêng và KHÔNG lập đầu điểm riêng cho AI.
+📌 CÚ PHÁP MÃ HÓA CHUẨN CỦA QUYẾT ĐỊNH 2422/QĐ-BGDĐT CÔNG THỨC MÃ CHUẨN: [Khối_Lớp].[Mạch_Năng_Lực_Chủ_Đề_Con].[Loại_YCCĐ_và_Thứ_Tự]  Ví dụ minh họa:  • [8.A1.1] -> Lớp 8 | Mạch A (NLa - Tư duy lấy con người làm trung tâm) | Chủ đề con A1 (Tính chủ động con người) | YCCĐ Cốt lõi số 1 (AI không thay thế con người)  • [8.A3.MR1] -> Lớp 8 | Mạch A | Chủ đề con A3 (Công dân trong kỉ nguyên AI) | YCCĐ Mở rộng số 1 (Người dùng và người tạo AI)  • [10.C3.1] -> Lớp 10 | Mạch C (NLc - Kĩ thuật & Ứng dụng) | Chủ đề con C3 (Công nghệ AI) | YCCĐ Cốt lõi số 1 (Kỹ thuật đặt Prompt)  • [5.D2.MR1] -> Lớp 5 | Mạch D (NLd - Thiết kế hệ thống) | Chủ đề con D2 (Cấu trúc & Cải tiến) | YCCĐ Mở rộng số 1 (Cải tiến AI bằng dữ liệu)
+Mạch mã | Miền Năng lực AI | Các nhóm chủ đề thành phần phân cấp
+A (NLa) | Tư duy lấy con người làm trung tâm (Human-centred Mindset) | • A1: Tính chủ động của con người • A2: AI vì sự tiến bộ của con người • A3: Công dân trong kỉ nguyên AI
+B (NLb) | Đạo đức AI (AI Ethics) | • B1: Các khía cạnh đạo đức của AI • B2: Sử dụng AI an toàn và có trách nhiệm • B3: Nguyên tắc đạo đức và trách nhiệm xã hội
+C (NLc) | Các kĩ thuật và ứng dụng AI (AI Techniques & Applications) | • C1: Đặc điểm chính của AI • C2: Ứng dụng AI trong học tập và cuộc sống • C3: Công nghệ AI (Prompt, Chatbot, NLP, Vision...) • C4: Dữ liệu trong AI • C5: Kĩ thuật và thuật toán AI (Học máy, Nơ-ron...)
+D (NLd) | Thiết kế hệ thống AI (AI System Design) | • D1: Nhận diện và hình thành giải pháp AI • D2: Cấu trúc, tương tác và cải tiến hệ thống AI
+Mã chỉ báo | Chủ đề / Tên bài | Phân loại | Mô tả Yêu cầu cần đạt chi tiết
+1.A2.1 | Ý nghĩa cảm xúc AI | Cốt lõi | Nêu được các cách mà AI thể hiện cảm xúc qua hình ảnh, giọng nói hoặc hành vi (ví dụ: icon mặt cười, giọng nói thân thiện).
+3.B2.1 | Phân biệt thật và giả | Cốt lõi | Nhận biết và nêu được ví dụ về việc thông tin hoặc sản phẩm do AI tạo ra có thể không đúng với sự thật.
+3.C5.1 | Kĩ thuật AI dựa trên luật | Cốt lõi | Mô tả được cấu trúc 'Nếu... Thì...' trong việc giải quyết tình huống hoặc phân loại đồ vật.
+5.D1.1 | Quy trình huấn luyện AI | Cốt lõi | Mô tả được ở mức đơn giản các bước cơ bản: xác định vấn đề, thu thập dữ liệu, dạy máy học, kiểm tra và đánh giá kết quả.
+6.A1.1 | Con người tạo & điều khiển | Cốt lõi | Giải thích được AI là sản phẩm do con người tạo ra, lập trình và điều khiển; AI không tự sinh ra và không hoạt động độc lập.
+8.A1.1 | AI không thay thế người | Cốt lõi | Nêu được một số lĩnh vực AI không nên thay thế con người (giáo dục thấu cảm, y tế chăm sóc, phán quyết đạo đức).
+8.A3.MR1 | Người dùng & Người tạo AI | Mở rộng (MR) | Giải thích được việc người dùng tương tác cũng tác động đến công cụ AI (thu thập dữ liệu phản hồi để huấn luyện tiếp; ưu tiên đề xuất nội dung tương tác nhiều).
+10.C3.1 | Kỹ thuật đặt Prompt | Cốt lõi | Mô tả được các yêu cầu để đưa ra prompt phù hợp mục tiêu; thực hành đặt prompt giải quyết vấn đề học tập và đời sống.
+11.C3.MR1 | Prompt Engineering nâng cao | Mở rộng (MR) | Vận dụng được một số kĩ thuật prompt nâng cao: ràng buộc định dạng đầu ra (JSON, bảng biểu), kỹ thuật chia nhỏ nhiệm vụ phức tạp.
+12.A1.1 | Kiểm soát vòng đời AI | Cốt lõi | Phân tích được hệ thống AI nhằm đảm bảo con người có quyền kiểm soát và chịu trách nhiệm giải trình ở mọi bước quan trọng trong vòng đời AI.
+Mạch nội dung | Lớp 1 | Lớp 2 | Lớp 3 | Lớp 4 | Lớp 5
+A. Tư duy lấy con người làm trung tâm | - Cảm xúc con người vs AI. - AI thể hiện cảm xúc do lập trình. - Nhận diện AI đời sống. | - Khi nào nên/không nên dùng AI. - AI làm việc, người kiểm soát. - AI gia đình. | - Sử dụng AI học tập. - Không phụ thuộc hoàn toàn AI. - AI trường học. | - AI công việc hàng ngày. - AI hỗ trợ, người suy nghĩ. - AI vì cuộc sống tốt đẹp. | - Con người chịu trách nhiệm. - AI không thay thế con người. - Phục vụ lợi ích chung.
+B. Đạo đức AI | - Việc làm tốt và xấu. - Máy thông minh làm việc tốt. | - Đối xử không công bằng. - Của bạn và của tớ (bản quyền). | - Phân biệt thật và giả. - Cùng máy làm việc tốt. | - Bảo vệ thông tin cá nhân, giữ bí mật mật khẩu/thông tin riêng tư. | - Hệ thống AI công bằng. - Giúp AI công bằng. - Hiểu cách AI suy nghĩ.
+C. Kĩ thuật & Ứng dụng AI | - Nhận biết AI & trợ lý ảo quen thuộc trên thiết bị thông minh. | - Cách AI học và học liệu của AI. - Sơ lược phân loại đồ vật. | - Dữ liệu học máy. - Kĩ thuật Nếu... Thì. - Kĩ thuật học máy. | - Một số ứng dụng AI quen thuộc. - Trải nghiệm học máy trực quan. | - Thuật toán dựa trên luật trong Scratch. - Ứng dụng học máy trực quan.
+D. Thiết kế hệ thống AI | - Máy học từ ví dụ. - Nhiều loại máy thông minh. | - Giải quyết vấn đề gần gũi quanh em. - Ý tưởng máy thông minh. | - Quá trình huấn luyện máy thông minh. - Dữ liệu tốt cho AI. - Máy có thể học sai. | - Từ vấn đề đến ý tưởng AI. - Liên tục cải tiến AI. | - Quy trình huấn luyện mô hình AI. - Cải tiến AI bằng bổ sung dữ liệu.
+Mạch nội dung | Lớp 6 | Lớp 7 | Lớp 8 | Lớp 9
+A. Tư duy lấy con người làm trung tâm | - Con người tạo và điều khiển AI. - AI hoạt động theo lập trình. - Quyền riêng tư thời đại AI. | - Quyền ra quyết định con người. - Xác thực kết quả AI. - Hậu quả khi để AI quyết định. - Bảo vệ quyền tự chủ. | - AI không thay thế con người. - Rủi ro khi lạm dụng AI tạo sinh. - Trách nhiệm pháp lý & giải trình. | - Thách thức xã hội kỷ nguyên AI. - Thiên vị & thành kiến trong AI. - Định hướng nghề nghiệp tương lai.
+B. Đạo đức AI | - Mặt tốt và mặt xấu của AI. - An toàn khi sử dụng AI. | - Đánh giá môi trường AI an toàn, có đạo đức. - Cam kết trách nhiệm cá nhân. | - Nhận diện rủi ro dữ liệu, thiên lệch, tin giả. - Bảo vệ dữ liệu trong dự án học tập. | - Trách nhiệm kiến tạo AI công bằng. - Huấn luyện AI không phân biệt đối xử, tôn trọng đa dạng.
+C. Kĩ thuật & Ứng dụng AI | - Kiến trúc và cách hoạt động cơ bản của AI. - Công nghệ AI quen thuộc (Voice, Image). | - Đạo đức dữ liệu huấn luyện. - Khám phá các cách học của AI (có giám sát, không giám sát). | - Cách AI thực hiện chức năng cơ bản. - Cách AI nhận diện cảm xúc & ngôn ngữ. | - Thực hành vận dụng AI tạo sản phẩm đơn giản. - Cải thiện dữ liệu để nâng cao chất lượng AI.
+D. Thiết kế hệ thống AI | - Lựa chọn công cụ AI phù hợp bối cảnh. - Nhận thức giới hạn của AI so với con người. | - Ý tưởng dự án AI từ thực tiễn. - Lập kế hoạch dự án tạo sản phẩm từ AI. | - Xác định vấn đề thực tế giải quyết bằng AI. - Thiết kế dự án AI đơn giản theo nhóm. | - Con người dẫn dắt AI giải quyết vấn đề mở. - Đánh giá & cải tiến sản phẩm dựa trên phản hồi.
+Mạch nội dung | Lớp 10 | Lớp 11 | Lớp 12
+A. Tư duy lấy con người làm trung tâm | - Con người kiểm soát hệ thống AI. - Rủi ro đối với con người và dự án AI. - Pháp luật về AI (Luật An ninh mạng, Luật Bảo vệ dữ liệu cá nhân). | - Quy trình sử dụng AI an toàn. - Ứng dụng AI nâng cao năng lực cá nhân mà vẫn giữ quyền kiểm soát. - Quyền người dùng dữ liệu. | - Quyền kiểm soát của con người trong toàn bộ vòng đời AI. - Trách nhiệm giải trình đối với các quyết định quan trọng. - Trách nhiệm công dân trong xã hội AI.
+B. Đạo đức AI | - Tuân thủ quy định khi dùng AI. - Đạo đức trong thiết kế, vận hành và sáng tạo AI (tránh thiên vị, bảo vệ bản quyền). | - Nhận biết & phòng ngừa rủi ro vi phạm pháp lý/nội quy trường học. - Sơ đồ hóa vấn đề đạo đức qua từng bước thiết kế AI. | - Phân tích nguyên nhân sai lệch/vấn đề đạo đức trong hệ thống AI. - Đánh giá mức độ rủi ro AI. - Xây dựng quy tắc ứng xử AI cho cộng đồng.
+C. Kĩ thuật & Ứng dụng AI | - Ứng dụng AI giải quyết vấn đề thực tế. - Kỹ thuật đặt Prompt hiệu quả theo mục tiêu. - Phân biệt AI tạo sinh và AI phân loại/dự đoán. - Ảnh hưởng chất lượng dữ liệu đến AI. | - Kỹ thuật Prompt nâng cao (ràng buộc cấu trúc, chia nhỏ nhiệm vụ). - Vận hành Chatbot, NLP, Computer Vision. - Mạng nơ-ron nhân tạo và Thuật toán phân cụm, phân lớp. | - Yêu cầu hệ thống AI phục vụ học tập và xã hội. - Khám phá công cụ: Teachable Machine, ML5.js, TensorFlow.js, App Inventor. - Tùy chỉnh, huấn luyện lại và tối ưu hóa hệ thống AI.
+D. Thiết kế hệ thống AI | - Đề xuất ý tưởng hệ thống AI từ nhiệm vụ cụ thể. - Mô tả thành phần: Dữ liệu -> Mô hình -> Thuật toán -> Đầu ra -> Phản hồi. | - Thiết kế và vận hành tổng thể hệ thống AI. - Tối ưu hóa hệ thống AI giải quyết bài toán thực tế theo nhóm. | - Đề xuất giải pháp hệ thống AI hoàn chỉnh. - Thu thập, gán nhãn, làm sạch dữ liệu; huấn luyện, kiểm thử và cải tiến mô hình phục vụ cộng đồng.
+Thuật ngữ | Định nghĩa chuẩn hóa theo Khung QĐ 2422
+Trí tuệ nhân tạo (AI) | Việc thực hiện bằng điện tử các năng lực trí tuệ của con người, bao gồm học tập, suy luận, nhận thức, phán đoán và hiểu ngôn ngữ tự nhiên.
+AI tạo sinh (Generative AI) | Loại AI có khả năng tạo ra nội dung mới (văn bản, hình ảnh, âm thanh, video, mã nguồn...) dựa trên các dữ liệu đã học.
+Mô hình ngôn ngữ lớn (LLM) | Mô hình AI tạo sinh được huấn luyện trên khối lượng văn bản khổng lồ, có khả năng hiểu và sinh ngôn ngữ tự nhiên; là nền tảng của Chatbot hiện đại.
+Tác nhân AI (AI Agent) | Hệ thống AI có khả năng lập kế hoạch và tự thực hiện chuỗi hành động để đạt mục tiêu do con người giao, luôn dưới sự giám sát của con người.
+Kĩ thuật RAG (Retrieval-Augmented Generation) | Kĩ thuật truy xuất thông tin từ nguồn dữ liệu xác thực bên ngoài trước khi sinh văn bản, giúp tăng độ chính xác và giảm nguy cơ ảo giác.
+Câu lệnh (Prompt) | Chỉ dẫn, câu hỏi, dữ liệu hoặc ngữ cảnh do con người cung cấp để hệ thống AI hiểu và tạo ra đầu ra tương ứng.
+Ảo giác AI (Hallucination) | Hiện tượng AI tạo ra thông tin nghe có vẻ hợp lý nhưng sai lệch, không có thật trong thực tế (hạn chế kỹ thuật của mô hình).
+Thiên lệch / Định kiến (Bias) | Sai lệch có tính hệ thống trong đầu ra của AI do dữ liệu hoặc thuật toán không cân bằng, dẫn đến đối xử thiếu công bằng.
+Nội dung giả mạo (Deepfake) | Hình ảnh, video, âm thanh do AI tạo ra để giả lập người thật với độ chân thực cao; tiềm ẩn rủi ro lừa đảo hoặc vi phạm bản quyền.
+Học máy (Machine Learning) | Phương pháp xây dựng mô hình AI bằng cách cho máy 'học' và rút ra quy luật từ dữ liệu thay vì lập trình thủ công từng quy tắc logic.
+Khối chuyên đề | Tiểu học (Lớp 1-5) | THCS (Lớp 6-9) | THPT (Lớp 10-12) | Thời lượng
+Chuyên đề 1: Tư duy lấy con người làm trung tâm | Khám phá AI quanh em; Phân biệt cảm xúc người vs máy [1.A2.1]; Nhận diện trợ lý AI. | Vai trò con người kiểm soát AI [6.A1.1]; AI không thay thế con người [8.A1.1]; Quyền tự chủ ra quyết định. | Vòng đời hệ thống AI; Quản trị rủi ro & Luật pháp số [10.A3.1]; Trách nhiệm giải trình [12.A1.1]. | 3 tiết
+Chuyên đề 2: Đạo đức và An toàn AI | Sử dụng AI an toàn; Bảo vệ thông tin cá nhân [4.B2.1]; Tôn trọng sản phẩm của bạn bè. | Liêm chính học thuật; Phòng chống tin giả Deepfake [8.B1.1]; Đạo đức dữ liệu số. | Đánh giá rủi ro thuật toán & Thiên lệch [10.B3.1]; Bản quyền trong kỷ nguyên GenAI; Bộ quy tắc ứng xử AI. | 3 tiết
+Chuyên đề 3: Kỹ thuật & Ứng dụng AI | Trải nghiệm nhận diện ảnh/giọng nói; Nhận biết quy tắc Nếu... Thì [3.C5.1]. | Nguyên lý Dữ liệu - Thuật toán - Mô hình; Ứng dụng AI tạo sản phẩm số học tập. | Kỹ thuật đặt Prompt [10.C3.1]; Prompt nâng cao [11.C3.MR1]; Khám phá mạng nơ-ron & Học máy [11.C5.1]. | 3 tiết
+Chuyên đề 4: Dự án Thực hành & Thiết kế | Tập 'dạy' máy học phân loại hình ảnh; Ý tưởng AI giúp việc nhà/trường học [2.D1.1]. | Dự án nhóm: Tạo chatbot học tập hoặc phân loại rác thông minh [7.D2.1]; Đánh giá & cải tiến. | Dự án AI vì cộng đồng (phát hiện sâu bệnh, hỗ trợ người yếu thế...); Tối ưu hóa mô hình [12.D1.1]. | 3 tiết
+Môn học | Điểm tích hợp tiềm năng | Hoạt động & Mã YCCĐ AI tương ứng
+Môn Toán (Cấp THCS & THPT) | Thống kê, xác suất, hàm số, hình học tọa độ, tối ưu hóa. | - Dùng AI minh họa bài toán phân loại tập điểm dữ liệu Oxy (tích hợp [10.C3.1], [10.C4.1]). - Đối chiếu tư duy logic của học sinh với thuật toán AI (tích hợp [8.A1.1]).
+Môn Tin học (Cả 3 cấp học) | Lập trình, thuật toán, dữ liệu, an toàn mạng, đạo đức số. | - Tích hợp trực tiếp module học máy (Teachable Machine, Scratch AI, Python). - Huấn luyện mô hình phân loại dữ liệu (tích hợp [5.D1.1], [11.C3.2]).
+Môn Ngữ văn (Cả 3 cấp học) | Đọc hiểu, nghị luận xã hội, viết sáng tạo, kịch bản. | - Sử dụng AI hỗ trợ tìm ý, lập dàn ý sơ bộ rồi học sinh phản biện, viết hoàn chỉnh (tích hợp [10.C3.1], [8.A3.1]). - Tranh biện về đạo đức AI và văn hóa số (tích hợp [9.A1.1], [12.A3.1]).
+KHTN / Vật lí, Hóa học, Sinh học | Thực hành thí nghiệm, phân loại sinh vật, mô phỏng phản ứng. | - Dùng AI nhận diện cấu trúc tế bào, phân loại lá cây, nhận dạng sâu bệnh (tích hợp [7.D2.1], [10.C2.3]). - Ứng dụng AI mô phỏng hiện tượng vật lý/hóa học phức tạp.
+Lịch sử & Địa lí | Bản đồ số, dữ liệu dân cư, khí hậu, phục dựng lịch sử. | - Khai thác AI phân tích ảnh vệ tinh, biến đổi khí hậu (tích hợp [10.C2.1]). - Kiểm chứng độ tin cậy của thông tin lịch sử do AI cung cấp (tích hợp [7.A1.2]).
+HĐ Trải nghiệm, Hướng nghiệp & GDCD | Phát triển bản thân, định hướng nghề nghiệp, pháp luật số. | - Đánh giá xu hướng nghề nghiệp mới trong kỷ nguyên AI (tích hợp [9.A3.4]). - Phòng chống lừa đảo trực tuyến, tin giả Deepfake và bảo vệ dữ liệu cá nhân (tích hợp [8.B1.1], [10.A3.1]).
+Tiến trình hoạt động | Mục tiêu & Nội dung hoạt động | Sản phẩm & Đánh giá năng lực AI
+Hoạt động 1: Khởi động & Đặt vấn đề (10 phút) | - Tình huống: Làm sao để camera thông minh tự động phân loại nông sản đạt chuẩn xuất khẩu và nông sản sâu bệnh? - HS thảo luận cách con người nhận diện và cách máy tính 'học' từ hình ảnh mẫu. | - Câu trả lời của HS về việc trích xuất đặc trưng (màu sắc, kích thước). - Đánh giá: Nhận thức ban đầu về dữ liệu học máy (Mã chỉ báo [10.C4.1]).
+Hoạt động 2: Hình thành kiến thức (30 phút) | - GV hướng dẫn quy trình: Thu thập dữ liệu (Dataset) -> Gán nhãn -> Huấn luyện mô hình -> Kiểm thử. - Liên hệ toán học: Phương trình đường thẳng ax + by + c = 0 làm ranh giới phân tách 2 miền điểm dữ liệu trên Oxy. - Thảo luận hiện tượng sai lệch khi tập mẫu thiếu tính đại diện. | - Sơ đồ quy trình huấn luyện học máy trên phiếu học tập cá nhân. - Đánh giá: Hiểu nguyên lý phân loại ([10.C3.1]), nhận diện nguy cơ thiên lệch dữ liệu ([10.B3.1]) và vai trò thiết kế của con người ([10.A1.1]).
+Hoạt động 3: Luyện tập & Thực hành (35 phút) | - HS chia nhóm thực hành trên công cụ trực quan (Google Teachable Machine):   + Bước 1: Nạp 20 ảnh mẫu loại A, 20 ảnh mẫu loại B.   + Bước 2: Bấm nút 'Train' để huấn luyện mô hình.   + Bước 3: Đưa ảnh mới vào test và thống kê sai số. | - Mô hình phân loại trực quan đã huấn luyện xong trên máy tính nhóm. - Bảng thống kê độ chính xác thực nghiệm. - Đánh giá: Kỹ năng thiết kế & thử nghiệm hệ thống ([7.D2.1], [10.D2.1]).
+Hoạt động 4: Vận dụng & Mở rộng (15 phút) | - Tình huống phản biện: Nếu AI chuẩn đoán nhầm nông sản hoặc hình ảnh y tế thì ai chịu trách nhiệm? - Giao nhiệm vụ mở rộng: Thiết kế ý tưởng phân loại rác thải tái chế tại trường học. | - Bản đề xuất giải pháp AI vì cộng đồng của nhóm học sinh. - Đánh giá: Trách nhiệm giải trình của con người ([8.A1.1], [12.A1.1]) và đạo đức công nghệ ([8.B2.1]).
+📌 CÁC QUY ĐỊNH ĐÁNH GIÁ BẮT BUỘC THEO QUYẾT ĐỊNH 2422/QĐ-BGDĐT 1. KHÔNG tổ chức bài kiểm tra riêng và KHÔNG lập đầu điểm số riêng cho nội dung giáo dục AI. 2. ĐÁNH GIÁ QUÁ TRÌNH giữ vai trò chủ đạo, ghi nhận sự tiến bộ và thái độ học tập của học sinh. 3. Đánh giá bằng NHẬN XÉT dựa trên minh chứng thực tế (sản phẩm số, bài trình bày, nhật ký học tập, quan sát thái độ thảo luận). 4. Tuyệt đối không suy rộng toàn bộ năng lực AI của học sinh chỉ từ một nhiệm vụ hay một công cụ đơn lẻ.

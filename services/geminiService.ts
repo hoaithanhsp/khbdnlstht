@@ -114,8 +114,16 @@ ${formatBilingualAnchorCatalog(anchors)}
 Tự kiểm tra số khối đầu ra phải đúng bằng ${anchors.length}.`;
 
 // Hàm xác định mức độ NLS phù hợp theo cấp lớp
-function getGradeLevelGuidance(grade: number): string {
-  if (grade >= 1 && grade <= 2) {
+function getGradeLevelGuidance(grade: number | string): string {
+  if (typeof grade === 'string' && grade.toLowerCase().includes('mầm non')) {
+    return `
+  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI BẬC MẦM NON (${grade}):
+  - Ưu tiên các hoạt động làm quen, nhận biết thiết bị và phương tiện công nghệ số (máy tính, máy tính bảng, màn hình tương tác) qua hình ảnh, âm thanh, bài hát, trò chơi tương tác trực quan đơn giản.
+  - Hướng dẫn thói quen an toàn khi sử dụng thiết bị số (khoảng cách ngồi, thời gian sử dụng phù hợp, sự giám sát của người lớn).
+  - Tích hợp phát triển tư duy nhận biết, sáng tạo cơ bản thông qua các ứng dụng/trò chơi giáo dục mầm non.`;
+  }
+  const numGrade = typeof grade === 'number' ? grade : (parseInt(String(grade).replace(/\D/g, '')) || 1);
+  if (numGrade >= 1 && numGrade <= 2) {
     return `
   🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (TIỂU HỌC ĐẦU — Bậc mặc định B1):
   - CHỈ SỬ DỤNG bậc B1 (Cơ bản — có hướng dẫn)
@@ -123,7 +131,7 @@ function getGradeLevelGuidance(grade: number): string {
   - Ví dụ phù hợp: Xem video, quan sát hình ảnh, sử dụng phần mềm học tập có hướng dẫn
   - TRÁNH: Các hoạt động yêu cầu tự tìm kiếm, đánh giá phức tạp
   - Mã chỉ số: [KNS.x.x.B1]`;
-  } else if (grade >= 3 && grade <= 5) {
+  } else if (numGrade >= 3 && numGrade <= 5) {
     return `
   🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (TIỂU HỌC — Bậc mặc định B2):
   - SỬ DỤNG bậc B2 (Cơ bản — tự chủ một phần), có thể hạ B1 nếu chỉ làm quen
@@ -131,7 +139,7 @@ function getGradeLevelGuidance(grade: number): string {
   - Ví dụ phù hợp: Tìm kiếm thông tin đơn giản, sử dụng MTCT, tạo nội dung cơ bản
   - TRÁNH: Đánh giá độ tin cậy nguồn, lập trình phức tạp
   - Mã chỉ số: [KNS.x.x.B2]`;
-  } else if (grade >= 6 && grade <= 7) {
+  } else if (numGrade >= 6 && numGrade <= 7) {
     return `
   🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (THCS — Bậc mặc định B3):
   - SỬ DỤNG bậc B3 (Trung cấp — tự chủ vấn đề đơn giản)
@@ -139,7 +147,7 @@ function getGradeLevelGuidance(grade: number): string {
   - Ví dụ phù hợp: GeoGebra, Google Docs nhóm, tìm kiếm có quy trình
   - CÓ THỂ nâng lên B4 cho hoạt động dự án/nghiên cứu
   - Mã chỉ số: [KNS.x.x.B3]`;
-  } else if (grade >= 8 && grade <= 9) {
+  } else if (numGrade >= 8 && numGrade <= 9) {
     return `
   🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (THCS — Bậc mặc định B4):
   - SỬ DỤNG bậc B4 (Trung cấp — độc lập, mô tả quy trình)
@@ -147,7 +155,7 @@ function getGradeLevelGuidance(grade: number): string {
   - Ví dụ phù hợp: Excel, hợp tác qua nhiều công cụ, đánh giá nguồn
   - CÓ THỂ nâng lên B5 cho HS giỏi/năng khiếu
   - Mã chỉ số: [KNS.x.x.B4]`;
-  } else if (grade === 10) {
+  } else if (numGrade === 10) {
     return `
   🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP 10 (THPT — Bậc mặc định B5):
   - SỬ DỤNG bậc B5 (Nâng cao — tự đề xuất, hướng dẫn người khác)
@@ -167,7 +175,7 @@ function getGradeLevelGuidance(grade: number): string {
 }
 
 // Hàm phân tích đặc thù môn học và đưa ra hướng dẫn NLS phù hợp
-function getSubjectGuidance(subject: Subject): string {
+function getSubjectGuidance(subject: Subject | string): string {
   switch (subject) {
     case Subject.TOAN:
       return `
@@ -266,10 +274,10 @@ function getSubjectGuidance(subject: Subject): string {
 
     default:
       return `
-📚 HƯỚNG DẪN NLS CHUNG:
-- Tích hợp các năng lực số phù hợp với nội dung bài học
-- Ưu tiên các năng lực: Tìm kiếm thông tin, Sáng tạo nội dung, Hợp tác trực tuyến
-- Chú ý bảo vệ an toàn thông tin và văn hóa mạng`;
+📚 HƯỚNG DẪN NLS CHO MÔN ${subject.toUpperCase()}:
+- Tích hợp các năng lực số phù hợp với nội dung bài học môn ${subject}
+- Ưu tiên các năng lực: Tìm kiếm thông tin, Sáng tạo nội dung, Hợp tác trực tuyến, Ứng dụng AI
+- Chú ý bảo vệ an toàn thông tin và văn hóa mạng trong môn ${subject}`;
   }
 }
 import { SYSTEM_INSTRUCTION, NLS_FRAMEWORK_DATA, SYSTEM_INSTRUCTION_ENGLISH, NLS_FRAMEWORK_DATA_ENGLISH, formatAIContentForPrompt, formatGDHNContentForPrompt } from "../constants";
