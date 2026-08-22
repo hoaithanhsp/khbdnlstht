@@ -113,7 +113,7 @@ ${formatBilingualAnchorCatalog(anchors)}
 
 Tự kiểm tra số khối đầu ra phải đúng bằng ${anchors.length}.`;
 
-// Hàm xác định mức độ NLS phù hợp theo cấp lớp
+// Hàm xác định mức độ NLS phù hợp theo cấp lớp (Theo Hướng dẫn QĐ 2422 / TT 02/2025/TT-BGDĐT)
 function getGradeLevelGuidance(grade: number | string): string {
   if (typeof grade === 'string' && grade.toLowerCase().includes('mầm non')) {
     return `
@@ -123,54 +123,49 @@ function getGradeLevelGuidance(grade: number | string): string {
   - Tích hợp phát triển tư duy nhận biết, sáng tạo cơ bản thông qua các ứng dụng/trò chơi giáo dục mầm non.`;
   }
   const numGrade = typeof grade === 'number' ? grade : (parseInt(String(grade).replace(/\D/g, '')) || 1);
-  if (numGrade >= 1 && numGrade <= 2) {
+  if (numGrade >= 1 && numGrade <= 3) {
     return `
-  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (TIỂU HỌC ĐẦU — Bậc mặc định B1):
-  - CHỈ SỬ DỤNG bậc B1 (Cơ bản — có hướng dẫn)
+  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (TIỂU HỌC — Mã Bậc CB1: Cơ bản 1):
+  - CHỈ SỬ DỤNG Mã Bậc CB1 (Thực hiện tác vụ đơn giản dưới sự hướng dẫn trực tiếp)
   - Học sinh cần được hướng dẫn từng bước, thao tác đơn giản
-  - Ví dụ phù hợp: Xem video, quan sát hình ảnh, sử dụng phần mềm học tập có hướng dẫn
-  - TRÁNH: Các hoạt động yêu cầu tự tìm kiếm, đánh giá phức tạp
-  - Mã chỉ số: [KNS.x.x.B1]`;
-  } else if (numGrade >= 3 && numGrade <= 5) {
+  - Ví dụ phù hợp: Xem video học tập, quan sát hình ảnh số, thao tác cơ bản trên phần mềm giáo dục
+  - TRÁNH: Các hoạt động yêu cầu tự tìm kiếm phức tạp, đánh giá độ tin cậy nguồn tin
+  - Cú pháp Mã chỉ báo BẮT BUỘC: [CB1.<Miền>.<STT>] (Ví dụ: [CB1.1.1], [CB1.3.1])`;
+  } else if (numGrade >= 4 && numGrade <= 5) {
     return `
-  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (TIỂU HỌC — Bậc mặc định B2):
-  - SỬ DỤNG bậc B2 (Cơ bản — tự chủ một phần), có thể hạ B1 nếu chỉ làm quen
-  - Học sinh có thể thực hiện tác vụ độc lập với hướng dẫn rõ ràng
-  - Ví dụ phù hợp: Tìm kiếm thông tin đơn giản, sử dụng MTCT, tạo nội dung cơ bản
-  - TRÁNH: Đánh giá độ tin cậy nguồn, lập trình phức tạp
-  - Mã chỉ số: [KNS.x.x.B2]`;
+  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (TIỂU HỌC — Mã Bậc CB2: Cơ bản 2):
+  - SỬ DỤNG Mã Bậc CB2 (Tự chủ một phần), thực hiện các thao tác số quen thuộc
+  - Học sinh có thể thực hiện tác vụ độc lập với hướng dẫn rõ ràng từ GV
+  - Ví dụ phù hợp: Tìm kiếm thông tin đơn giản, sử dụng MTCT/phần mềm học tập, tạo sản phẩm số cơ bản
+  - Cú pháp Mã chỉ báo BẮT BUỘC: [CB2.<Miền>.<STT>] (Ví dụ: [CB2.1.1], [CB2.2.1], [CB2.3.1])`;
   } else if (numGrade >= 6 && numGrade <= 7) {
     return `
-  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (THCS — Bậc mặc định B3):
-  - SỬ DỤNG bậc B3 (Trung cấp — tự chủ vấn đề đơn giản)
-  - Học sinh tự mình thực hiện tìm kiếm, hợp tác theo quy trình rõ ràng
-  - Ví dụ phù hợp: GeoGebra, Google Docs nhóm, tìm kiếm có quy trình
-  - CÓ THỂ nâng lên B4 cho hoạt động dự án/nghiên cứu
-  - Mã chỉ số: [KNS.x.x.B3]`;
+  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (THCS — Mã Bậc TC1: Trung cấp 1):
+  - SỬ DỤNG Mã Bậc TC1 (Tự chủ giải quyết vấn đề đơn giản theo quy trình rõ ràng)
+  - Học sinh tự mình thực hiện tìm kiếm, hợp tác nhóm qua công cụ số theo quy trình
+  - Ví dụ phù hợp: GeoGebra, Google Docs/Padlet nhóm, tìm kiếm tài liệu có định hướng
+  - Cú pháp Mã chỉ báo BẮT BUỘC: [TC1.<Miền>.<STT>] (Ví dụ: [TC1.1.2], [TC1.5.2], [TC1.2.1])`;
   } else if (numGrade >= 8 && numGrade <= 9) {
     return `
-  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (THCS — Bậc mặc định B4):
-  - SỬ DỤNG bậc B4 (Trung cấp — độc lập, mô tả quy trình)
-  - Học sinh độc lập tổ chức tìm kiếm, phân tích, đánh giá kết quả
-  - Ví dụ phù hợp: Excel, hợp tác qua nhiều công cụ, đánh giá nguồn
-  - CÓ THỂ nâng lên B5 cho HS giỏi/năng khiếu
-  - Mã chỉ số: [KNS.x.x.B4]`;
-  } else if (numGrade === 10) {
+  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (THCS — Mã Bậc TC2: Trung cấp 2):
+  - SỬ DỤNG Mã Bậc TC2 (Độc lập thực hiện, mô tả và đánh giá quy trình xử lý số)
+  - Học sinh độc lập tổ chức tìm kiếm, phân tích dữ liệu, đánh giá kết quả
+  - Ví dụ phù hợp: Bảng tính Excel, hợp tác đa công cụ, kiểm chứng nguồn tin số
+  - Cú pháp Mã chỉ báo BẮT BUỘC: [TC2.<Miền>.<STT>] (Ví dụ: [TC2.1.2], [TC2.3.1], [TC2.5.2])`;
+  } else if (numGrade >= 10 && numGrade <= 11) {
     return `
-  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP 10 (THPT — Bậc mặc định B5):
-  - SỬ DỤNG bậc B5 (Nâng cao — tự đề xuất, hướng dẫn người khác)
-  - Học sinh tự đề xuất chiến lược, hướng dẫn bạn trong nhóm
-  - Ví dụ phù hợp: Phân tích dữ liệu phức tạp, đánh giá nguồn tin, sử dụng AI có trách nhiệm
-  - CÓ THỂ nâng lên B6 cho hoạt động dự án/nghiên cứu
-  - Mã chỉ số: [KNS.x.x.B5]`;
+  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (THPT — Mã Bậc NC1: Nâng cao 1):
+  - SỬ DỤNG Mã Bậc NC1 (Tự đề xuất giải pháp, thiết kế sản phẩm số, áp dụng vào bài toán)
+  - Học sinh tự đề xuất chiến lược xử lý thông tin, làm việc nhóm chủ động, ứng dụng phần mềm chuyên dụng
+  - Ví dụ phù hợp: GeoGebra/Desmos nâng cao, Canva/PowerPoint thiết kế báo cáo, đánh giá phản biện thông tin & AI
+  - Cú pháp Mã chỉ báo BẮT BUỘC: [NC1.<Miền>.<STT>] (Ví dụ: [NC1.1.2], [NC1.3.1], [NC1.5.2])`;
   } else {
     return `
-  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (THPT — Bậc mặc định B6):
-  - SỬ DỤNG bậc B6 (Nâng cao — bối cảnh phức tạp, linh hoạt)
-  - Học sinh áp dụng linh hoạt, điều chỉnh chiến lược trong bối cảnh phức tạp
-  - Ví dụ phù hợp: Lập trình Python, đánh giá phê phán AI, thiết kế giải pháp công nghệ
-  - KHUYẾN KHÍCH: Hoạt động yêu cầu tư duy phản biện, sáng tạo nội dung số
-  - Mã chỉ số: [KNS.x.x.B6]`;
+  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (THPT — Mã Bậc NC2: Nâng cao 2):
+  - SỬ DỤNG Mã Bậc NC2 (Áp dụng linh hoạt trong bối cảnh phức tạp, đánh giá AI có trách nhiệm)
+  - Học sinh áp dụng linh hoạt công nghệ số, lập trình/mô phỏng, điều chỉnh chiến lược số
+  - Ví dụ phù hợp: Lập trình Python, đánh giá phê phán công cụ AI, giải quyết bài toán thực tiễn phức tạp
+  - Cú pháp Mã chỉ báo BẮT BUỘC: [NC2.<Miền>.<STT>] (Ví dụ: [NC2.1.2], [NC2.5.3], [NC2.6.1])`;
   }
 }
 
@@ -180,104 +175,90 @@ function getSubjectGuidance(subject: Subject | string): string {
     case Subject.TOAN:
       return `
 📚 ĐẶC THÙ MÔN TOÁN - HƯỚNG DẪN NLS:
-- ƯU TIÊN: Sử dụng công cụ tính toán số (MTCT, GeoGebra, Excel, Desmos)
-- NLS PHÙ HỢP: KNS.5.2 (Xác định nhu cầu công nghệ), KNS.3.4 (Lập trình), KNS.1.1 (Tìm kiếm dữ liệu), KNS.6.2 (Sử dụng AI)
-- VÍ DỤ: Vẽ đồ thị hàm số bằng GeoGebra, tính toán bằng MTCT, lập bảng tính Excel`;
+- ƯU TIÊN: Sử dụng công cụ tính toán và mô phỏng số (MTCT, GeoGebra, Excel, Desmos)
+- CÁC NĂNG LỰC ƯU TIÊN: Miền 5 (Giải quyết vấn đề nhờ công nghệ số), Miền 1 (Khai thác dữ liệu), Miền 6 (Ứng dụng AI)
+- VÍ DỤ: Vẽ đồ thị hàm số/hình học bằng GeoGebra, tính toán bằng MTCT, lập bảng số liệu Excel`;
 
     case Subject.VAN:
       return `
 📚 ĐẶC THÙ MÔN NGỮ VĂN - HƯỚNG DẪN NLS:
-- ƯU TIÊN: Khai thác thông tin, sáng tạo nội dung, giao tiếp hợp tác
-- NLS PHÙ HỢP: KNS.1.1, KNS.1.2 (Tìm kiếm, đánh giá thông tin), KNS.2.2, KNS.2.4 (Chia sẻ, hợp tác), KNS.3.1 (Sáng tạo nội dung), KNS.6.2 (AI)`;
+- ƯU TIÊN: Khai thác thông tin, sáng tạo nội dung số, giao tiếp hợp tác trực tuyến
+- CÁC NĂNG LỰC ƯU TIÊN: Miền 1 (Tìm kiếm, đánh giá thông tin), Miền 2 (Chia sẻ, hợp tác), Miền 3 (Sáng tạo sản phẩm số), Miền 6 (AI)`;
 
     case Subject.LY:
     case Subject.HOA:
     case Subject.SINH:
       return `
 📚 ĐẶC THÙ MÔN KHTN (${subject}) - HƯỚNG DẪN NLS:
-- ƯU TIÊN: Mô phỏng thí nghiệm, thu thập dữ liệu, phân tích kết quả
-- NLS PHÙ HỢP: KNS.5.2 (Công cụ giải quyết vấn đề), KNS.1.1, KNS.1.2 (Tìm kiếm, đánh giá dữ liệu), KNS.3.1 (Tạo nội dung), KNS.6.2 (AI)`;
-
+- ƯU TIÊN: Mô phỏng thí nghiệm số, thu thập & xử lý dữ liệu, phân tích kết quả
+- CÁC NĂNG LỰC ƯU TIÊN: Miền 5 (Công cụ giải quyết vấn đề), Miền 1 (Tìm kiếm, đánh giá dữ liệu), Miền 3 (Tạo sản phẩm số), Miền 6 (AI)`;
 
     case Subject.ANH:
       return `
 📚 ĐẶC THÙ MÔN TIẾNG ANH - HƯỚNG DẪN NLS:
-- ƯU TIÊN: Công cụ học ngôn ngữ, giao tiếp trực tuyến, sáng tạo nội dung đa phương tiện
-- NLS PHÙ HỢP: KNS.2.1, KNS.2.4 (Tương tác, hợp tác), KNS.1.1 (Tìm kiếm), KNS.3.1 (Sáng tạo nội dung), KNS.6.2 (AI)`;
+- ƯU TIÊN: Công cụ học ngôn ngữ số, giao tiếp trực tuyến, sáng tạo nội dung đa phương tiện
+- CÁC NĂNG LỰC ƯU TIÊN: Miền 2 (Tương tác, hợp tác), Miền 1 (Tìm kiếm tài nguyên số), Miền 3 (Sáng tạo nội dung), Miền 6 (AI)`;
 
     case Subject.SU:
     case Subject.DIA:
       return `
 📚 ĐẶC THÙ MÔN KHXH (${subject}) - HƯỚNG DẪN NLS:
-- ƯU TIÊN: Tìm kiếm tư liệu, đánh giá nguồn tin, trình bày đa phương tiện
-- NLS PHÙ HỢP: KNS.1.1, KNS.1.2 (Tìm kiếm, đánh giá nguồn), KNS.2.2 (Chia sẻ), KNS.3.1 (Sáng tạo nội dung), KNS.6.1 (AI)`;
+- ƯU TIÊN: Tìm kiếm tư liệu lịch sử/địa lý số, đánh giá nguồn tin, trình bày đa phương tiện (Infographic, bản đồ số)
+- CÁC NĂNG LỰC ƯU TIÊN: Miền 1 (Tìm kiếm, đánh giá nguồn), Miền 2 (Chia sẻ), Miền 3 (Sáng tạo sản phẩm số), Miền 6 (AI)`;
 
     case Subject.TIN:
       return `
 📚 ĐẶC THÙ MÔN TIN HỌC - HƯỚNG DẪN NLS:
-- ƯU TIÊN: Lập trình, an toàn thông tin, giải quyết lỗi kỹ thuật
-- NLS PHÙ HỢP: KNS.3.4 (Lập trình), KNS.4.1, KNS.4.2 (An toàn, bảo mật), KNS.5.1 (Giải quyết lỗi), KNS.6.2 (Sử dụng AI)`;
+- ƯU TIÊN: Lập trình, an toàn thông tin, giải quyết sự cố kỹ thuật, phát triển sản phẩm số
+- CÁC NĂNG LỰC ƯU TIÊN: Miền 3 (Lập trình 3.4), Miền 4 (An toàn, bảo mật 4.1, 4.2), Miền 5 (Giải quyết lỗi 5.1), Miền 6 (Ứng dụng AI 6.2)`;
 
     case Subject.GDCD:
       return `
 📚 ĐẶC THÙ MÔN GDCD - HƯỚNG DẪN NLS:
-- ƯU TIÊN: Tham gia công dân số, văn hóa mạng, bảo vệ quyền riêng tư
-- NLS PHÙ HỢP: KNS.2.3 (Công dân số), KNS.2.5 (Văn hóa mạng), KNS.4.2 (Bảo vệ dữ liệu), KNS.1.2 (Đánh giá tin giả), KNS.6.3 (Đánh giá AI)`;
+- ƯU TIÊN: Tham gia công dân số, văn hóa ứng xử mạng (Netiquette), bảo vệ quyền riêng tư và dữ liệu cá nhân
+- CÁC NĂNG LỰC ƯU TIÊN: Miền 2 (Công dân số 2.3, Văn hóa mạng 2.5), Miền 4 (Bảo vệ dữ liệu 4.2), Miền 1 (Đánh giá tin giả 1.2), Miền 6 (Đánh giá AI 6.3)`;
 
     case Subject.GDQPAN:
       return `
 📚 ĐẶC THÙ MÔN GDQP-AN - HƯỚNG DẪN NLS:
-- ƯU TIÊN: An ninh mạng, bảo vệ thông tin quốc phòng, nhận diện thông tin xấu độc
-- NLS PHÙ HỢP: KNS.4.1, KNS.4.2 (Bảo vệ thiết bị, dữ liệu), KNS.2.3 (Trách nhiệm công dân), KNS.1.2 (Đánh giá thông tin)
-- VÍ DỤ: Nhận diện và phòng chống thông tin xấu độc trên mạng, bảo mật thông tin cá nhân và quốc phòng
-- CHÚ Ý ĐẶC BIỆT: 
-  + Tích hợp giáo dục an ninh mạng, phòng chống tội phạm công nghệ cao
-  + Nhận biết các thủ đoạn lừa đảo, tuyên truyền xuyên tạc trên không gian mạng
-  + Bảo vệ bí mật quốc gia, thông tin nhạy cảm về quốc phòng an ninh
-  + Ý thức trách nhiệm bảo vệ chủ quyền số quốc gia`;
+- ƯU TIÊN: An ninh mạng, bảo vệ thông tin quốc phòng, nhận diện thông tin xấu độc trên không gian mạng
+- CÁC NĂNG LỰC ƯU TIÊN: Miền 4 (Bảo vệ thiết bị, dữ liệu 4.1, 4.2), Miền 2 (Trách nhiệm công dân 2.3), Miền 1 (Đánh giá thông tin 1.2)`;
 
     case Subject.GDDP:
       return `
 📚 ĐẶC THÙ MÔN GIÁO DỤC ĐỊA PHƯƠNG - HƯỚNG DẪN NLS:
-- ƯU TIÊN: Khai thác thông tin địa phương, sáng tạo nội dung quảng bá văn hóa, hợp tác cộng đồng
-- NLS PHÙ HỢP: KNS.1.1 (Tìm kiếm thông tin), KNS.2.2, KNS.2.4 (Chia sẻ, hợp tác), KNS.3.1 (Sáng tạo nội dung)
-- VÍ DỤ: Tìm hiểu di sản văn hóa địa phương qua các nguồn số, tạo video giới thiệu quê hương
-- CHÚ Ý ĐẶC BIỆT:
-  + Sử dụng công nghệ số để tìm hiểu, lưu giữ và quảng bá văn hóa địa phương
-  + Tạo bản đồ số về các địa điểm du lịch, di tích lịch sử địa phương
-  + Sưu tầm và số hóa các tài liệu về lịch sử, văn hóa, con người địa phương
-  + Kết nối cộng đồng qua các nền tảng số để bảo tồn và phát triển giá trị địa phương`;
+- ƯU TIÊN: Khai thác thông tin địa phương số hóa, sáng tạo nội dung quảng bá văn hóa, tạo bản đồ số
+- CÁC NĂNG LỰC ƯU TIÊN: Miền 1 (Tìm kiếm thông tin 1.1), Miền 2 (Chia sẻ, hợp tác 2.2, 2.4), Miền 3 (Sáng tạo nội dung 3.1)`;
 
     case Subject.CONG_NGHE:
       return `
 📚 ĐẶC THÙ MÔN CÔNG NGHỆ - HƯỚNG DẪN NLS:
-- ƯU TIÊN: Thiết kế kỹ thuật số, mô phỏng quy trình, giải quyết vấn đề công nghệ
-- NLS PHÙ HỢP: KNS.5.2 (Xác định giải pháp công nghệ), KNS.3.1 (Sáng tạo nội dung), KNS.5.3 (Sử dụng sáng tạo)`;
+- ƯU TIÊN: Thiết kế kỹ thuật số, mô phỏng quy trình công nghệ, giải quyết vấn đề
+- CÁC NĂNG LỰC ƯU TIÊN: Miền 5 (Giải pháp công nghệ 5.2, 5.3), Miền 3 (Sáng tạo nội dung 3.1), Miền 4 (An toàn thiết bị 4.1)`;
 
     case Subject.THE_DUC:
       return `
 📚 ĐẶC THÙ MÔN THỂ DỤC - HƯỚNG DẪN NLS:
-- ƯU TIÊN: Theo dõi sức khỏe, học kỹ thuật qua video, bảo vệ sức khỏe số
-- NLS PHÙ HỢP: KNS.4.3 (Bảo vệ sức khỏe), KNS.1.1 (Tìm kiếm thông tin), KNS.2.2 (Chia sẻ)`;
+- ƯU TIÊN: Theo dõi chỉ số sức khỏe số, học kỹ thuật qua video phân tích, bảo vệ sức khỏe khi dùng thiết bị số
+- CÁC NĂNG LỰC ƯU TIÊN: Miền 4 (Bảo vệ sức khỏe 4.3), Miền 1 (Tìm kiếm thông tin 1.1), Miền 2 (Chia sẻ 2.2)`;
 
     case Subject.NQTN:
       return `
 📚 ĐẶC THÙ MÔN NGHỆ THUẬT - HƯỚNG DẪN NLS:
-- ƯU TIÊN: Sáng tạo nghệ thuật số, chia sẻ tác phẩm, bản quyền sáng tạo
-- NLS PHÙ HỢP: KNS.3.1 (Sáng tạo nội dung), KNS.3.3 (Bản quyền), KNS.2.2 (Chia sẻ)`;
+- ƯU TIÊN: Sáng tạo nghệ thuật số, chia sẻ tác phẩm số, thực thi bản quyền tác giả
+- CÁC NĂNG LỰC ƯU TIÊN: Miền 3 (Sáng tạo nội dung 3.1, Bản quyền 3.3), Miền 2 (Chia sẻ 2.2)`;
 
     case Subject.HDKH:
       return `
 📚 ĐẶC THÙ MÔN HOẠT ĐỘNG TRẢI NGHIỆM - HƯỚNG DẪN NLS:
-- ƯU TIÊN: Hợp tác nhóm trực tuyến, quản lý dự án, giao tiếp số
-- NLS PHÙ HỢP: KNS.2.4 (Hợp tác), KNS.2.1 (Tương tác), KNS.3.1 (Sáng tạo nội dung), KNS.5.4 (Cải thiện năng lực số), KNS.6.2 (AI)`;
+- ƯU TIÊN: Hợp tác nhóm trực tuyến, quản lý dự án số, giao tiếp mạng, tự đánh giá phát triển năng lực số
+- CÁC NĂNG LỰC ƯU TIÊN: Miền 2 (Hợp tác 2.4, Tương tác 2.1), Miền 3 (Sáng tạo 3.1), Miền 5 (Tự đánh giá 5.4), Miền 6 (AI 6.2)`;
 
     default:
       return `
 📚 HƯỚNG DẪN NLS CHO MÔN ${subject.toUpperCase()}:
 - Tích hợp các năng lực số phù hợp với nội dung bài học môn ${subject}
-- Ưu tiên các năng lực: Tìm kiếm thông tin, Sáng tạo nội dung, Hợp tác trực tuyến, Ứng dụng AI
-- Chú ý bảo vệ an toàn thông tin và văn hóa mạng trong môn ${subject}`;
+- Ưu tiên các năng lực: Tìm kiếm thông tin, Sáng tạo nội dung, Hợp tác trực tuyến, Ứng dụng AI`;
   }
 }
 import { SYSTEM_INSTRUCTION, NLS_FRAMEWORK_DATA, SYSTEM_INSTRUCTION_ENGLISH, NLS_FRAMEWORK_DATA_ENGLISH, formatAIContentForPrompt, formatGDHNContentForPrompt } from "../constants";
