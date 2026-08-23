@@ -283,29 +283,74 @@ export const generateNLSLessonPlan = async (
       =========================================================
       🚨 QUY TẮC TỐI THƯỢNG (KHI CÓ PPCT - STRICT MODE):
       Người dùng ĐÃ CUNG CẤP nội dung Phân phối chương trình (PPCT).
-      Đây là văn bản pháp quy, bạn phải tuân thủ TUYỆT ĐỐI các yêu cầu sau:
+      Đây là văn bản pháp quy, bạn phải tuân thủ TUYỆT ĐỐI các yêu cầu trích xuất cột tương ứng cho MỖI NĂNG LỰC ĐƯỢC TÍCH CHỌN:
 
       BƯỚC 1: Đọc tên bài học trong "NỘI DUNG GIÁO ÁN GỐC".
       BƯỚC 2: Tìm ĐÚNG HÀNG của bài học đó trong bảng PPCT.
-      BƯỚC 3: Trích xuất NGUYÊN VĂN, CHÍNH XÁC nội dung từ cột "Năng lực số phát triển" (hoặc "YCCĐ năng lực số", "Năng lực số") của hàng đó.
-      BƯỚC 4: Đưa nội dung trích xuất vào phần Mục tiêu Năng lực số - GIỮ NGUYÊN MÃ SỐ VÀ NỘI DUNG.
+      BƯỚC 3: Trích xuất NGUYÊN VĂN, CHÍNH XÁC nội dung từ từng cột năng lực tương ứng đối với các năng lực được tích chọn:
 
-      📋 VÍ DỤ TRÍCH XUẤT ĐÚNG:
-      Nếu trong PPCT có:
-      | Bài 17 | ... | 1.1NC1a: Tìm kiếm thông tin, quy tắc. 3.4NC1a: Sử dụng MTCT để giải |
-      
-      Thì phần Mục tiêu phải ghi NGUYÊN VĂN:
-      <red>4. Năng lực số (Nội dung trích xuất nguyên văn từ PPCT):</red>
-      <red>- 1.1NC1a: Tìm kiếm thông tin, quy tắc.</red>
-      <red>- 3.4NC1a: Sử dụng MTCT để giải.</red>
-      
+      📌 1. TRÍCH XUẤT CỘT NĂNG LỰC SỐ (NLS - Mặc định luôn bật):
+         - Tìm cột: "Năng lực số phát triển", "YCCĐ Năng lực số", "Năng lực số", "NLS", "Chỉ số NLS".
+         - Trích xuất NGUYÊN VĂN mã và nội dung từ cột này của hàng bài học đó.
+         - Đưa vào Mục I. Mục tiêu Năng lực số:
+           <red>4. Năng lực số (Nội dung trích xuất nguyên văn từ PPCT):</red>
+           <red>- [Nội dung trích xuất nguyên văn từ cột NLS trong PPCT]</red>
+
+      ${options.includeAICompetence ? `
+      📌 2. TRÍCH XUẤT CỘT NĂNG LỰC TRÍ TUỆ NHÂN TẠO (AI):
+         - Tìm cột: "Năng lực Trí tuệ nhân tạo", "Năng lực AI", "YCCĐ Năng lực AI", "Trí tuệ nhân tạo", "AI", "Chỉ số AI" HOẶC CỘT GỘP "Năng lực AI – Năng lực Ngoại ngữ" / "Năng lực AI - Năng lực Ngoại ngữ".
+         - NẾU TRONG PPCT CÓ CỘT NĂNG LỰC AI HOẶC CỘT GỘP AI & NGOẠI NGỮ:
+           + Nếu là CỘT GỘP "Năng lực AI – Năng lực Ngoại ngữ": Trích xuất chính xác phần nội dung thuộc về AI (thường bắt đầu bằng "• AI", "AI [...]:", hoặc đoạn mô tả kỹ thuật prompt/AI).
+           + Trích xuất NGUYÊN VĂN mã và nội dung từ cột này của bài học đó.
+           Đưa vào Mục I. Mục tiêu Năng lực AI:
+           <blue>- Năng lực trí tuệ nhân tạo (AI) (Nội dung trích xuất nguyên văn từ PPCT):</blue>
+           <blue>  + [Nội dung trích xuất phần AI nguyên văn từ PPCT]</blue>
+         - NẾU TRONG PPCT KHÔNG CÓ CỘT AI HOẶC Ô NÀY ĐỂ TRỐNG: Mới tự động tra cứu từ Khung tham chiếu Năng lực AI (QĐ 3439/2422) theo cấp lớp và môn học bên dưới.
+      ` : ""}
+
+      ${options.includeInclusionCompetence ? `
+      📌 3. TRÍCH XUẤT CỘT GIÁO DỤC HÒA NHẬP (GDHN):
+         - Tìm cột: "Giáo dục hòa nhập", "Năng lực hòa nhập", "YCCĐ GDHN", "GDHN", "Học sinh khuyết tật", "Hòa nhập".
+         - NẾU TRONG PPCT CÓ CỘT GDHN: Trích xuất NGUYÊN VĂN nội dung từ cột GDHN của bài học đó.
+           Đưa vào Mục I. Mục tiêu GDHN:
+           <purple>- Điều chỉnh mục tiêu Giáo dục hòa nhập (Nội dung trích xuất nguyên văn từ PPCT):</purple>
+           <purple>  + [Nội dung trích xuất nguyên văn từ cột GDHN trong PPCT]</purple>
+         - NẾU TRONG PPCT KHÔNG CÓ CỘT GDHN HOẶC Ô NÀY ĐỂ TRỐNG: Mới dùng Khung tham chiếu Giáo dục hòa nhập theo loại khuyết tật bên dưới.
+      ` : ""}
+
+      ${options.includeForeignLanguage ? `
+      📌 4. TRÍCH XUẤT CỘT NĂNG LỰC NGOẠI NGỮ (NLNN):
+         - Tìm cột: "Năng lực Ngoại ngữ", "NLNN", "Tiếng Anh", "CLIL", "Foreign Language", "Ngoại ngữ" HOẶC CỘT GỘP "Năng lực AI – Năng lực Ngoại ngữ" / "Năng lực AI - Năng lực Ngoại ngữ".
+         - NẾU TRONG PPCT CÓ CỘT NLNN HOẶC CỘT GỘP AI & NGOẠI NGỮ:
+           + Nếu là CỘT GỘP "Năng lực AI – Năng lực Ngoại ngữ": Trích xuất chính xác phần nội dung thuộc về Ngoại ngữ (thường bắt đầu bằng "• Ngoại ngữ:", "Ngoại ngữ:", hoặc danh sách thuật ngữ tiếng Anh).
+           + Trích xuất NGUYÊN VĂN các từ vựng/mục tiêu tiếng Anh từ cột này của bài học đó.
+           Đưa vào Mục I. Mục tiêu NLNN:
+           <green>- Năng lực ngoại ngữ (Nội dung trích xuất nguyên văn từ PPCT):</green>
+           <green>  + [Nội dung trích xuất phần Ngoại ngữ nguyên văn từ PPCT]</green>
+         - NẾU TRONG PPCT KHÔNG CÓ CỘT NLNN HOẶC Ô NÀY ĐỂ TRỐNG: Mới dùng Khung tham chiếu Năng lực Ngoại ngữ theo trình độ bên dưới.
+      ` : ""}
+
+      📋 MẪU TRÍCH XUẤT NGUYÊN VĂN TỪ CÁC CỘT TRONG BẢNG PPCT (BAO GỒM CẢ CỘT GỘP):
+      * Trường hợp 1: Có các cột riêng biệt:
+        | Tên bài | ... | Năng lực số | Năng lực AI | Giáo dục hòa nhập | Năng lực Ngoại ngữ |
+        | Bài 17  | ... | 1.1NC1a: Tìm kiếm... | 11.C3.1: Sử dụng AI... | [GDHN.KT] Giao bài vừa sức... | [NLNN.A2] Vocabulary on environment... |
+
+      * Trường hợp 2: Có CỘT GỘP "Năng lực AI – Năng lực Ngoại ngữ" (NHƯ TRONG ẢNH):
+        | Tên bài | ... | Năng lực AI – Năng lực Ngoại ngữ (8) |
+        | Bài 17  | ... | • AI [11.C3.1]: Sử dụng kỹ thuật đặt prompt tra cứu bảng giá trị lượng giác...\n• Ngoại ngữ: Đọc hiểu thuật ngữ (Trigonometric value, angle, radian, quadrant); nhập đúng |
+
+        => QUY TẮC XỬ LÝ PHÂN TÁCH KHI CÓ CỘT GỘP:
+        - Nếu GV chọn "Thêm năng lực trí tuệ nhân tạo (AI)": Trích xuất phần thuộc "• AI [...]: ..." đưa vào Mục tiêu NL AI màu xanh lam (<blue>...</blue>).
+        - Nếu GV chọn "Thêm năng lực Ngoại ngữ": Trích xuất phần thuộc "• Ngoại ngữ: ..." đưa vào Mục tiêu NLNN màu xanh lục (<green>...</green>).
+        - Nếu GV chọn CẢ HAI: Phân tách và đưa từng phần tương ứng vào đúng màu của mục tiêu đó.
+
       ⛔️ CÁC ĐIỀU CẤM (STRICTLY PROHIBITED):
-      - CẤM TUYỆT ĐỐI việc tự ý thêm bất kỳ năng lực số nào khác không có trong PPCT của bài học này.
-      - CẤM thay đổi mã số hay nội dung. VD: 1.1NC1a phải giữ nguyên, không đổi thành 1.1CB1a.
-      - CẤM dùng Khung năng lực số tham chiếu để bịa thêm mục tiêu. CHỈ dùng những gì PPCT ghi.
-      - Nếu cột năng lực số trong PPCT để trống, thì mục tiêu NLS ghi là: "Không có (theo PPCT)".
+      - CẤM TUYỆT ĐỐI việc tự ý thay đổi, cắt xót hay suy diễn lại nội dung đã có trong các cột năng lực của PPCT.
+      - CẤM thay đổi mã số hay chữ ngữ của các cột năng lực trong PPCT.
+      - Tiến trình dạy học (các Hoạt động): CHỈ thiết kế các hoạt động xoay quanh các năng lực đã trích xuất từ PPCT của bài học đó. Không thiết kế hoạt động cho các năng lực nằm ngoài PPCT.
+      - Nếu một cột năng lực tương ứng trong PPCT của bài học đó để trống, mới áp dụng Khung tham chiếu hoặc ghi "Không có (theo PPCT)".
 
-      NỘI DUNG PPCT:
+      NỘI DUNG PHÂN PHỐI CHƯƠNG TRÌNH (PPCT):
       ${info.distributionContent}
       =========================================================
       `;
@@ -342,14 +387,16 @@ ${usesSeparateFullBilingualPass
   // Thêm context về năng lực AI nếu được bật
   let aiCompetenceContext = "";
   if (options.includeAICompetence) {
+    const hasDist = Boolean(info.distributionContent && info.distributionContent.trim().length > 0);
     aiCompetenceContext = `
     =========================================================
     🤖 YÊU CẦU TÍCH HỢP NĂNG LỰC TRÍ TUỆ NHÂN TẠO (AI) (QĐ 2422/QĐ-BGDĐT & QĐ 3439/QĐ-BGDĐT):
 
+    ${hasDist ? "⚠️ LƯU Ý KHI CÓ PPCT: ƯU TIÊN TRÍCH XUẤT NGUYÊN VĂN từ cột Năng lực AI/Trí tuệ nhân tạo trong file PPCT nếu cột này tồn tại. Chỉ sử dụng Khung chuẩn dưới đây nếu trong file PPCT không có cột AI hoặc ô để trống!\n" : ""}
     ${aiFrameworkData}
     
     📋 QUY TẮC BẮT BUỘC VỀ ĐỊNH DẠNG MÃ CHỈ SỐ AI:
-    - Mã chỉ số Năng lực AI BẮT BUỘC tuân thủ cú pháp: [${info.grade}.<MÃ_CHỦ_ĐỀ>.<STT>]
+    - Mã chỉ số Năng lực AI BẮT BUỘC tuân thủ cú pháp: [${info.grade}.<MÃ_CHỦ_ĐỀ>.<STT>] (hoặc trích xuất nguyên văn từ PPCT)
       Ví dụ cho Lớp ${info.grade}:
       + [${info.grade}.C3.1] HS sử dụng công cụ AI phân loại đồ vật / gợi ý học tập...
       + [${info.grade}.A1.1] HS nhận biết vai trò con người kiểm soát AI...
@@ -357,7 +404,7 @@ ${usesSeparateFullBilingualPass
     - TẤT CẢ nội dung tích hợp Năng lực AI BẮT BUỘC nằm trong thẻ màu xanh lam: <blue>...</blue> (hiển thị MÀU XANH LAM).
 
     📍 VỊ TRÍ 1: PHẦN I. MỤC TIÊU (NGHIÊM NGẶT - NL AI NGAY SAU NLS)
-      <blue>- Năng lực trí tuệ nhân tạo (AI) (Theo QĐ 2422/QĐ-BGDĐT & QĐ 3439/QĐ-BGDĐT):</blue>
+      <blue>- Năng lực trí tuệ nhân tạo (AI) (${hasDist ? "Trích xuất từ PPCT hoặc QĐ 3439" : "Theo QĐ 2422/QĐ-BGDĐT & QĐ 3439/QĐ-BGDĐT"}):</blue>
       <blue>  + [${info.grade}.C3.1] HS ứng dụng AI phù hợp để hỗ trợ học tập môn ${info.subject}...</blue>
 
     📍 VỊ TRÍ 2: CÁC HOẠT ĐỘNG DẠY HỌC (PHÂN BỔ ĐỘC LẬP VÀO CÁC HOẠT ĐỘNG KHÁC NHAU)
@@ -369,6 +416,7 @@ ${usesSeparateFullBilingualPass
   // Thêm context về Giáo dục hòa nhập (GDHN) nếu được bật
   let gdhnCompetenceContext = "";
   if (options.includeInclusionCompetence) {
+    const hasDist = Boolean(info.distributionContent && info.distributionContent.trim().length > 0);
     const gdhnFrameworkData = formatGDHNContentForPrompt(
       info.grade,
       info.subject,
@@ -379,6 +427,7 @@ ${usesSeparateFullBilingualPass
     =========================================================
     ♿️ YÊU CẦU TÍCH HỢP GIÁO DỤC HÒA NHẬP (GDHN) CHO HỌC SINH KHUYẾT TẬT:
 
+    ${hasDist ? "⚠️ LƯU Ý KHI CÓ PPCT: ƯU TIÊN TRÍCH XUẤT NGUYÊN VĂN từ cột Giáo dục hòa nhập / GDHN trong file PPCT nếu cột này tồn tại. Chỉ sử dụng Khung chuẩn dưới đây nếu trong PPCT không có cột GDHN hoặc ô để trống!\n" : ""}
     ${gdhnFrameworkData}
 
     📋 CÁCH TÍCH HỢP NỘI DUNG GDHN VÀO GIÁO ÁN (3 VỊ TRÍ):
@@ -404,12 +453,14 @@ ${usesSeparateFullBilingualPass
   // Thêm context về Năng lực Ngoại ngữ (NLNN) nếu được bật
   let nlnnCompetenceContext = "";
   if (options.includeForeignLanguage && options.foreignLanguageLevel) {
+    const hasDist = Boolean(info.distributionContent && info.distributionContent.trim().length > 0);
     const nlnnFrameworkData = formatNLNNContentForPrompt(info.grade, info.subject, options.foreignLanguageLevel);
     nlnnCompetenceContext = `
     =========================================================
     🌐 YÊU CẦU TÍCH HỢP NĂNG LỰC NGOẠI NGỮ (NLNN) — Trình độ ${options.foreignLanguageLevel}:
     (Theo QĐ 2371/QĐ-TTg & Phương pháp CLIL)
 
+    ${hasDist ? "⚠️ LƯU Ý KHI CÓ PPCT: ƯU TIÊN TRÍCH XUẤT NGUYÊN VĂN từ cột Năng lực Ngoại ngữ / NLNN trong file PPCT nếu cột này tồn tại. Chỉ sử dụng Khung chuẩn dưới đây nếu trong PPCT không có cột NLNN hoặc ô để trống!\n" : ""}
     ${nlnnFrameworkData}
 
     📋 CÁCH TÍCH HỢP NỘI DUNG NLNN VÀO GIÁO ÁN (4 VỊ TRÍ):
@@ -458,7 +509,7 @@ ${usesSeparateFullBilingualPass
     THÔNG TIN:
     - Môn: ${info.subject}
     - Lớp: ${info.grade}
-    - Có PPCT: ${info.distributionContent?.trim() ? 'Có' : 'Không'}
+    - Có PPCT: ${info.distributionContent?.trim() ? 'Có (Phải trích xuất chính xác theo cột tương ứng trong PPCT đối với mọi năng lực được bật)' : 'Không'}
     - Tích hợp năng lực AI: ${options.includeAICompetence ? 'Có' : 'Không'}
     - Tích hợp Giáo dục hòa nhập (GDHN): ${options.includeInclusionCompetence ? 'Có' : 'Không'}
     - Tích hợp Năng lực Ngoại ngữ (NLNN): ${options.includeForeignLanguage ? `Có — Trình độ ${options.foreignLanguageLevel}` : 'Không'}
@@ -467,10 +518,10 @@ ${usesSeparateFullBilingualPass
 
     Chỉ trả về một đối tượng JSON hợp lệ gồm các khóa:
     - lessonStructure: danh sách các phần/hoạt động hiện có.
-    - digitalCompetencePlacements: vị trí tích hợp năng lực số phù hợp.
-    - aiCompetencePlacements: vị trí tích hợp năng lực AI nếu được bật.
-    - inclusionCompetencePlacements: vị trí tích hợp GDHN nếu được bật.
-    - foreignLanguagePlacements: vị trí tích hợp NLNN nếu được bật.
+    - digitalCompetencePlacements: vị trí tích hợp năng lực số (trích xuất chính xác cột NLS từ PPCT nếu có PPCT).
+    - aiCompetencePlacements: vị trí tích hợp năng lực AI nếu được bật (trích xuất chính xác cột AI/Trí tuệ nhân tạo từ PPCT nếu có PPCT).
+    - inclusionCompetencePlacements: vị trí tích hợp GDHN nếu được bật (trích xuất chính xác cột GDHN/Hòa nhập từ PPCT nếu có PPCT).
+    - foreignLanguagePlacements: vị trí tích hợp NLNN nếu được bật (trích xuất chính xác cột NLNN/Ngoại ngữ từ PPCT nếu có PPCT).
     - bilingualPlan: phạm vi và cách trình bày song ngữ nếu được bật.
     - qualityChecks: các điểm cần bảo toàn/kiểm tra theo môn học.
 
