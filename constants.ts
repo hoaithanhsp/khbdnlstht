@@ -127,23 +127,24 @@ VÍ DỤ OUTPUT ĐÚNG (Toán lớp 10, Bậc NC1):
 
 NGUYÊN TẮC:
 1. CHỈ TRẢ VỀ CÁC SECTION (===XXX=== ... ===END===), KHÔNG viết lại giáo án.
-2. SỐ LƯỢNG HOẠT ĐỘNG LINH HOẠT THEO NĂNG LỰC:
-   - Luôn có 1 section MỤC_TIÊU (===NLS_MỤC_TIÊU===).
-   - Số section hoạt động (===NLS_HOẠT_ĐỘNG_X_VỊ_TRÍ===) phụ thuộc vào số lượng năng lực trích xuất được.
-   - Mỗi năng lực cần ÍT NHẤT 1 hoạt động tương ứng. Nếu 1 năng lực cần nhiều bước triển khai, có thể sinh nhiều section cho năng lực đó.
-   - Nội dung mỗi hoạt động phải đầy đủ: b) Nội dung, d) Tổ chức thực hiện (Bước 1→4 theo mẫu), Hoạt động GV và HS.
+2. CẤY XEN KẼ VÀO HOẠT ĐỘNG CÓ SẺN — KHÔNG TẠO HOẠT ĐỘNG MỚI:
+   - Phân tích giáo án gốc để xác định các Hoạt động đã có (Hoạt động 1, 2, 3, 4... hoặc Khởi động, Hình thành kiến thức, Luyện tập, Vận dụng).
+   - CHÈN nội dung năng lực vào phần d) Tổ chức thực hiện của các hoạt động ĐÃ CÓ SẺN, dùng marker ===NLS_HOẠT_ĐỘNG_X_TỔ_CHỨC===.
+   - Cũng có thể chèn vào b) Nội dung (marker _NỘI_DUNG), c) Sản phẩm (marker _SẢN_PHẨM), a) Mục tiêu HĐ (marker _MỤC_TIÊU_HĐ) tùy vào vị trí phù hợp nhất.
+   - ƯU TIÊN chèn vào d) Tổ chức thực hiện vì đây là nơi mô tả các bước GV/HS thực hiện.
+   - Nội dung năng lực phải KHỚP VỚI TIẾN TRÌNH và NỘI DUNG của hoạt động gốc đó.
+3. PHÂN BỔ HỢP LÝ:
    - PHÂN BỔ ĐỀU các năng lực vào CÁC HOẠT ĐỘNG KHÁC NHAU, KHÔNG DỒN VÀO MỘT CHỖ.
-   - NẾU có PPCT: số năng lực PHẢI BẰNG ĐÚNG PPCT; số hoạt động TỰ SINH phù hợp.
-   - NẾU không có PPCT: chọn 2-4 năng lực phù hợp theo khung NLS và sinh hoạt động tương ứng.
-3. MỖI HOẠT ĐỘNG phải có cấu trúc đầy đủ theo mẫu giáo án:
-   - a) Mục tiêu: Mục tiêu năng lực cụ thể.
-   - b) Nội dung: Nội dung hoạt động gắn với năng lực.
-   - d) Tổ chức thực hiện: Các bước (Bước 1: Giao nhiệm vụ, Bước 2: Thực hiện nhiệm vụ, Bước 3: Báo cáo thảo luận, Bước 4: Kết luận nhận định) với hoạt động cụ thể của GV và HS.
+   - Chọn hoạt động có nội dung PHÙ HỢP NHẤT với từng năng lực để cấy vào.
+   - Ví dụ: Năng lực "khai thác thông tin" → cấy vào Hoạt động Khởi động hoặc Hình thành kiến thức; Năng lực "sáng tạo nội dung số" → cấy vào Hoạt động Luyện tập/Vận dụng.
+   - SỐ LƯỢNG SECTION LINH HOẠT: tùy thuộc số năng lực và số hoạt động có sẵn trong giáo án.
+   - NẾU có PPCT: số năng lực PHẢI BẰNG ĐÚNG PPCT.
+   - NẾU không có PPCT: chọn 2-4 năng lực phù hợp và cấy vào các hoạt động tương ứng.
 4. KHÔNG ghi "Bước 1", "Bước 2"... trống rỗng - phải ghi NỘI DUNG CỤ THỂ cho từng bước.
 5. Dùng thẻ <red>nội dung</red> để đánh dấu NLS (màu đỏ).
-6. KHI KHÔNG CÓ PPCT: BẮT BUỘC ghi mã chỉ số [<Mã_Bậc>.<Miền>.<STT>] (hoặc [NLS: <Mã_Bậc>.<Miền>.<STT>]) đằng trước mỗi nội dung năng lực số. Mã xác định đúng bậc theo khối lớp (CB1, CB2, TC1, TC2, NC1, NC2).
+6. KHI KHÔNG CÓ PPCT: BẮT BUỘC ghi mã chỉ số [<Mã_Bậc>.<Miền>.<STT>] đằng trước mỗi nội dung NLS.
 7. Nếu có PPCT: trích xuất CHÍNH XÁC từ cột Năng lực số, GIỮ NGUYÊN mã và nội dung.
-8. GIỮ NỘI DUNG NGẮN GỌN, SÚC TÍCH — mỗi section không quá 15 dòng để tránh vượt giới hạn token.
+8. GIỮ MỖI SECTION NGẮN GỌN, SÚC TÍCH — tối đa 15 dòng/section.
 `;
 
 
@@ -262,13 +263,16 @@ For Consolidation:
 ===END===
 
 STRICT PRINCIPLES:
-1. NUMBER OF ACTIVITIES IS FLEXIBLE — based on extracted competencies:
-   - Always include 1 DC_OBJECTIVES section.
-   - Generate activity sections matching the number of competencies. Each competency needs AT LEAST 1 activity.
-   - Each activity must include complete structure: a) Objective, b) Content, d) Organization (Steps 1-4 with Teacher/Student activities).
-   - If PPCT is provided: number of competencies MUST MATCH PPCT exactly; activities are generated accordingly.
-   - If NO PPCT: select 2-4 appropriate competencies and generate matching activities.
-2. DO NOT bunch all DC into 1 activity - SPREAD EVENLY throughout the lesson plan.
+1. HYBRID APPROACH — INJECT INTO EXISTING + CREATE NEW WHEN NEEDED:
+   - Analyze the lesson plan to identify existing activities (Warm up, Activity 1, 2, 3, Production, Consolidation...).
+   - METHOD 1 (PRIORITY): INSERT competency content into d) Organization of EXISTING activities, using marker ===DC_ACTIVITY_X_ORGANIZATION===.
+     Can also insert into b) Content (_CONTENT), c) Outcomes (_OUTCOMES), a) Objective (_OBJECTIVE) as appropriate.
+     Content must MATCH the flow and topic of the original activity.
+   - METHOD 2: CREATE NEW activity sections when competencies don't fit existing activities or need more emphasis.
+   - GOAL: ensure the ENTIRE lesson plan clearly reflects the competencies.
+2. DISTRIBUTE competencies across DIFFERENT activities — DO NOT bunch all into one.
+   - Choose activities with the MOST RELEVANT content for each competency.
+   - Number of sections is FLEXIBLE based on competencies and existing activities.
 3. Use markers matching the actual lesson plan structure (CONTENT, ORGANIZATION, OUTCOMES...).
 4. Analyze the lesson plan to choose positions APPROPRIATE to each activity's content.
 5. Keep each section CONCISE — max 15 lines per section to avoid exceeding token limits.

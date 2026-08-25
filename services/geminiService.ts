@@ -358,20 +358,15 @@ export const generateNLSLessonPlan = async (
       - Nếu PPCT ghi 1 năng lực AI → giáo án chỉ có 1 năng lực AI, KHÔNG ĐƯỢC 2 hoặc 3.
       - VI PHẠM quy tắc này = giáo án SAI và không được chấp nhận.
 
-      📝 HƯỚNG DẪN SINH NỘI DUNG CÁC PHẦN GIÁO ÁN SAU TRÍCH XUẤT:
-      Sau khi trích xuất NGUYÊN VĂN các năng lực từ PPCT, sinh nội dung CHỈ xoay quanh các năng lực đó:
-      - SỐ LƯỢNG HOẠT ĐỘNG: LINH HOẠT theo số năng lực trích xuất. Mỗi năng lực cần ÍT NHẤT 1 hoạt động. Có thể sinh nhiều hoạt động nếu năng lực cần nhiều bước.
-      - MỖI HOẠT ĐỘNG phải đầy đủ cấu trúc:
-        + a) Mục tiêu: Mục tiêu năng lực cụ thể.
-        + b) Nội dung: Mô tả nội dung hoạt động cụ thể gắn với năng lực.
-        + d) Tổ chức thực hiện: Thiết kế 4 bước:
-          * Bước 1 - Giao nhiệm vụ: GV nêu nhiệm vụ học tập.
-          * Bước 2 - Thực hiện nhiệm vụ: HS suy nghĩ và thực hiện; GV quan sát, hướng dẫn.
-          * Bước 3 - Báo cáo, thảo luận: HS báo cáo kết quả, nhận xét chéo.
-          * Bước 4 - Kết luận, nhận định: GV nhận xét và chốt kiến thức.
-      - Hoạt động của giáo viên: GV làm gì cụ thể trong từng bước.
-      - Hoạt động của học sinh: HS thực hiện nhiệm vụ gì cụ thể.
-      - GIỮ MỖI SECTION NGẮN GỌN: tối đa 15 dòng/section để tránh vượt giới hạn xử lý.
+      📝 HƯỚNG DẪN TÍCH HỢP NĂNG LỰC VÀO GIÁO ÁN (KẾT HỢP 2 CÁCH):
+      Sau khi trích xuất NGUYÊN VĂN các năng lực từ PPCT:
+      - PHÂN TÍCH giáo án gốc để xác định các Hoạt động đã có sẵn.
+      - CÁCH 1 (ƯU TIÊN): CẤY XEN KẼ nội dung năng lực vào phần d) Tổ chức thực hiện của Hoạt động ĐÃ CÓ SẴN (marker ===NLS_HOẠT_ĐỘNG_X_TỔ_CHỨC===). Nội dung cấy vào phải KHỚP VỚI TIẾN TRÌNH và NỘI DUNG của hoạt động gốc đó.
+      - CÁCH 2: TẠO THÊM hoạt động mới khi năng lực không khớp với hoạt động có sẵn hoặc cần nhấn mạnh rõ nét hơn.
+      - MỤC TIÊU: đảm bảo nội dung CẢ GIÁO ÁN thể hiện RÕ NÉT các năng lực.
+      - PHÂN BỔ ĐỀU: mỗi năng lực cấy vào hoạt động khác nhau, chọn hoạt động phù hợp nhất.
+      - SỐ LƯỢNG SECTION LINH HOẠT: tùy thuộc số năng lực và số hoạt động có sẵn.
+      - GIỮ MỖI SECTION NGẮN GỌN: tối đa 15 dòng/section.
 
       NỘI DUNG PHÂN PHỐI CHƯƠNG TRÌNH (PPCT):
       ${info.distributionContent}
