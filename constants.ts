@@ -127,19 +127,25 @@ VÍ DỤ OUTPUT ĐÚNG (Toán lớp 10, Bậc NC1):
 
 NGUYÊN TẮC:
 1. CHỈ TRẢ VỀ CÁC SECTION (===XXX=== ... ===END===), KHÔNG viết lại giáo án.
-2. CẤY XEN KẼ VÀO HOẠT ĐỘNG CÓ SẺN — KHÔNG TẠO HOẠT ĐỘNG MỚI:
+2. KẾT HỢP 2 CÁCH TÍCH HỢP NĂNG LỰC:
    - Phân tích giáo án gốc để xác định các Hoạt động đã có (Hoạt động 1, 2, 3, 4... hoặc Khởi động, Hình thành kiến thức, Luyện tập, Vận dụng).
-   - CHÈN nội dung năng lực vào phần d) Tổ chức thực hiện của các hoạt động ĐÃ CÓ SẺN, dùng marker ===NLS_HOẠT_ĐỘNG_X_TỔ_CHỨC===.
-   - Cũng có thể chèn vào b) Nội dung (marker _NỘI_DUNG), c) Sản phẩm (marker _SẢN_PHẨM), a) Mục tiêu HĐ (marker _MỤC_TIÊU_HĐ) tùy vào vị trí phù hợp nhất.
-   - ƯU TIÊN chèn vào d) Tổ chức thực hiện vì đây là nơi mô tả các bước GV/HS thực hiện.
-   - Nội dung năng lực phải KHỚP VỚI TIẾN TRÌNH và NỘI DUNG của hoạt động gốc đó.
+
+   - CÁCH 1 (ƯU TIÊN) — CẤY VÀO d) TỔ CHỨC THỰC HIỆN:
+     Chèn nội dung năng lực VÀO BÊN TRONG mục d) Tổ chức thực hiện của Hoạt động ĐÃ CÓ SẴN.
+     Dùng marker ===NLS_HOẠT_ĐỘNG_X_TỔ_CHỨC=== để chèn vào đúng phần d) của Hoạt động X.
+     Nội dung phải KHỚP VỚI TIẾN TRÌNH và NỘI DUNG hoạt động gốc (cấy vào Bước 1 & Bước 2, hoặc Bước 4...).
+     Cũng có thể chèn vào b) Nội dung (_NỘI_DUNG), c) Sản phẩm (_SẢN_PHẨM), a) Mục tiêu HĐ (_MỤC_TIÊU_HĐ).
+
+   - CÁCH 2 — TẠO HOẠT ĐỘNG MỚI ĐỘC LẬP:
+     Khi năng lực không khớp hoạt động có sẵn hoặc cần nhấn mạnh rõ nét hơn.
+     Hoạt động mới nằm NGAY DƯỚI các Hoạt động 1, 2, 3, 4 trong giáo án (như hoạt động bổ sung).
+
 3. PHÂN BỔ HỢP LÝ:
    - PHÂN BỔ ĐỀU các năng lực vào CÁC HOẠT ĐỘNG KHÁC NHAU, KHÔNG DỒN VÀO MỘT CHỖ.
-   - Chọn hoạt động có nội dung PHÙ HỢP NHẤT với từng năng lực để cấy vào.
-   - Ví dụ: Năng lực "khai thác thông tin" → cấy vào Hoạt động Khởi động hoặc Hình thành kiến thức; Năng lực "sáng tạo nội dung số" → cấy vào Hoạt động Luyện tập/Vận dụng.
-   - SỐ LƯỢNG SECTION LINH HOẠT: tùy thuộc số năng lực và số hoạt động có sẵn trong giáo án.
+   - Chọn hoạt động có nội dung PHÙ HỢP NHẤT với từng năng lực.
+   - SỐ LƯỢNG SECTION LINH HOẠT: tùy thuộc số năng lực và số hoạt động có sẵn.
    - NẾU có PPCT: số năng lực PHẢI BẰNG ĐÚNG PPCT.
-   - NẾU không có PPCT: chọn 2-4 năng lực phù hợp và cấy vào các hoạt động tương ứng.
+   - NẾU không có PPCT: chọn 2-4 năng lực phù hợp và cấy vào hoạt động tương ứng.
 4. KHÔNG ghi "Bước 1", "Bước 2"... trống rỗng - phải ghi NỘI DUNG CỤ THỂ cho từng bước.
 5. Dùng thẻ <red>nội dung</red> để đánh dấu NLS (màu đỏ).
 6. KHI KHÔNG CÓ PPCT: BẮT BUỘC ghi mã chỉ số [<Mã_Bậc>.<Miền>.<STT>] đằng trước mỗi nội dung NLS.

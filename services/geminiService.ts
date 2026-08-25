@@ -361,12 +361,19 @@ export const generateNLSLessonPlan = async (
       📝 HƯỚNG DẪN TÍCH HỢP NĂNG LỰC VÀO GIÁO ÁN (KẾT HỢP 2 CÁCH):
       Sau khi trích xuất NGUYÊN VĂN các năng lực từ PPCT:
       - PHÂN TÍCH giáo án gốc để xác định các Hoạt động đã có sẵn.
-      - CÁCH 1 (ƯU TIÊN): CẤY XEN KẼ nội dung năng lực vào phần d) Tổ chức thực hiện của Hoạt động ĐÃ CÓ SẴN (marker ===NLS_HOẠT_ĐỘNG_X_TỔ_CHỨC===). Nội dung cấy vào phải KHỚP VỚI TIẾN TRÌNH và NỘI DUNG của hoạt động gốc đó.
-      - CÁCH 2: TẠO THÊM hoạt động mới khi năng lực không khớp với hoạt động có sẵn hoặc cần nhấn mạnh rõ nét hơn.
-      - MỤC TIÊU: đảm bảo nội dung CẢ GIÁO ÁN thể hiện RÕ NÉT các năng lực.
-      - PHÂN BỔ ĐỀU: mỗi năng lực cấy vào hoạt động khác nhau, chọn hoạt động phù hợp nhất.
-      - SỐ LƯỢNG SECTION LINH HOẠT: tùy thuộc số năng lực và số hoạt động có sẵn.
-      - GIỮ MỖI SECTION NGẮN GỌN: tối đa 15 dòng/section.
+
+      - CÁCH 1 (ƯU TIÊN) — CẤY VÀO d) TỔ CHỨC THỰC HIỆN:
+        Chèn nội dung năng lực VÀO BÊN TRONG mục d) Tổ chức thực hiện của Hoạt động ĐÃ CÓ SẴN.
+        Dùng marker ===NLS_HOẠT_ĐỘNG_X_TỔ_CHỨC=== để hệ thống chèn vào đúng phần d) của Hoạt động X.
+        Nội dung phải KHỚP VỚI TIẾN TRÌNH và NỘI DUNG hoạt động gốc (ví dụ: cấy vào Bước 1 & Bước 2, hoặc Bước 4).
+
+      - CÁCH 2 — TẠO HOẠT ĐỘNG MỚI ĐỘC LẬP:
+        Khi năng lực không khớp với hoạt động có sẵn hoặc cần nhấn mạnh rõ nét hơn.
+        Hoạt động mới sẽ nằm NGAY DƯỚI các Hoạt động 1, 2, 3, 4 trong giáo án (như 1 hoạt động bổ sung).
+
+      - MỤC TIÊU: đảm bảo CẢ GIÁO ÁN thể hiện RÕ NÉT các năng lực.
+      - PHÂN BỔ ĐỀU: mỗi năng lực cấy vào hoạt động khác nhau, chọn phù hợp nhất.
+      - SỐ LƯỢNG SECTION LINH HOẠT. GIỮ MỖI SECTION NGẮN GỌN: tối đa 15 dòng/section.
 
       NỘI DUNG PHÂN PHỐI CHƯƠNG TRÌNH (PPCT):
       ${info.distributionContent}
