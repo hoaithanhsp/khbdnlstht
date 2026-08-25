@@ -347,8 +347,23 @@ export const generateNLSLessonPlan = async (
       ⛔️ CÁC ĐIỀU CẤM (STRICTLY PROHIBITED):
       - CẤM TUYỆT ĐỐI việc tự ý thay đổi, cắt xót hay suy diễn lại nội dung đã có trong các cột năng lực của PPCT.
       - CẤM thay đổi mã số hay chữ ngữ của các cột năng lực trong PPCT.
+      - CẤM THÊM bất kỳ năng lực nào KHÔNG CÓ trong PPCT vào giáo án. Số lượng năng lực trong giáo án phải BẰNG ĐÚNG số lượng năng lực trích xuất từ PPCT.
       - Tiến trình dạy học (các Hoạt động): CHỈ thiết kế các hoạt động xoay quanh các năng lực đã trích xuất từ PPCT của bài học đó. Không thiết kế hoạt động cho các năng lực nằm ngoài PPCT.
       - Nếu một cột năng lực tương ứng trong PPCT của bài học đó để trống, mới áp dụng Khung tham chiếu hoặc ghi "Không có (theo PPCT)".
+
+      📊 QUY TẮC KIỂM ĐỐI CHIẾU SỐ LƯỢNG (BẮT BUỘC):
+      - Sau khi trích xuất, ĐẾM số lượng năng lực từ MỖI cột trong PPCT.
+      - Số năng lực xuất hiện trong phần Mục tiêu và các Hoạt động của giáo án PHẢI BẰNG ĐÚNG số đã đếm.
+      - Nếu PPCT ghi 2 năng lực NLS → giáo án chỉ có 2 năng lực NLS, KHÔNG ĐƯỢC 3 hoặc 4.
+      - Nếu PPCT ghi 1 năng lực AI → giáo án chỉ có 1 năng lực AI, KHÔNG ĐƯỢC 2 hoặc 3.
+      - VI PHẠM quy tắc này = giáo án SAI và không được chấp nhận.
+
+      📝 HƯỚNG DẪN SINH NỘI DUNG CÁC PHẦN GIÁO ÁN SAU TRÍCH XUẤT:
+      Sau khi trích xuất NGUYÊN VĂN các năng lực từ PPCT, sinh nội dung CHỈ xoay quanh các năng lực đó:
+      - b) Nội dung: Mô tả nội dung hoạt động cụ thể gắn với năng lực đã trích xuất.
+      - d) Tổ chức thực hiện: Thiết kế các bước GV hướng dẫn và HS thực hiện dựa trên năng lực đã trích xuất.
+      - Hoạt động của giáo viên: GV làm gì để tổ chức, hướng dẫn HS đạt được năng lực đã trích xuất.
+      - Hoạt động của học sinh: HS thực hiện nhiệm vụ gì để phát triển năng lực đã trích xuất.
 
       NỘI DUNG PHÂN PHỐI CHƯƠNG TRÌNH (PPCT):
       ${info.distributionContent}
@@ -392,23 +407,28 @@ ${usesSeparateFullBilingualPass
     =========================================================
     🤖 YÊU CẦU TÍCH HỢP NĂNG LỰC TRÍ TUỆ NHÂN TẠO (AI) (QĐ 2422/QĐ-BGDĐT & QĐ 3439/QĐ-BGDĐT):
 
-    ${hasDist ? "⚠️ LƯU Ý KHI CÓ PPCT: ƯU TIÊN TRÍCH XUẤT NGUYÊN VĂN từ cột Năng lực AI/Trí tuệ nhân tạo trong file PPCT nếu cột này tồn tại. Chỉ sử dụng Khung chuẩn dưới đây nếu trong file PPCT không có cột AI hoặc ô để trống!\n" : ""}
-    ${aiFrameworkData}
-    
+    ${hasDist ? `⚠️ NGHIÊM NGẶT KHI CÓ PPCT:
+    - TRÍCH XUẤT NGUYÊN VĂN từ cột Năng lực AI/Trí tuệ nhân tạo trong file PPCT.
+    - KHÔNG ĐƯỢC thêm bất kỳ năng lực AI nào ngoài những gì có trong PPCT.
+    - Số lượng năng lực AI trong giáo án PHẢI BẰNG ĐÚNG số lượng trong cột AI của PPCT.
+    - CHỈ sử dụng Khung chuẩn bên dưới nếu trong file PPCT KHÔNG CÓ cột AI hoặc ô ĐỂ TRỐNG!
+` : `${aiFrameworkData}
+`}
     📋 QUY TẮC BẮT BUỘC VỀ ĐỊNH DẠNG MÃ CHỈ SỐ AI:
     - Mã chỉ số Năng lực AI BẮT BUỘC tuân thủ cú pháp: [${info.grade}.<MÃ_CHỦ_ĐỀ>.<STT>] (hoặc trích xuất nguyên văn từ PPCT)
-      Ví dụ cho Lớp ${info.grade}:
-      + [${info.grade}.C3.1] HS sử dụng công cụ AI phân loại đồ vật / gợi ý học tập...
-      + [${info.grade}.A1.1] HS nhận biết vai trò con người kiểm soát AI...
-      + [${info.grade}.B2.1] HS bảo vệ thông tin cá nhân khi dùng AI...
     - TẤT CẢ nội dung tích hợp Năng lực AI BẮT BUỘC nằm trong thẻ màu xanh lam: <blue>...</blue> (hiển thị MÀU XANH LAM).
 
     📍 VỊ TRÍ 1: PHẦN I. MỤC TIÊU (NGHIÊM NGẶT - NL AI NGAY SAU NLS)
-      <blue>- Năng lực trí tuệ nhân tạo (AI) (${hasDist ? "Trích xuất từ PPCT hoặc QĐ 3439" : "Theo QĐ 2422/QĐ-BGDĐT & QĐ 3439/QĐ-BGDĐT"}):</blue>
-      <blue>  + [${info.grade}.C3.1] HS ứng dụng AI phù hợp để hỗ trợ học tập môn ${info.subject}...</blue>
+      <blue>- Năng lực trí tuệ nhân tạo (AI) (${hasDist ? "Trích xuất NGUYÊN VĂN từ PPCT" : "Theo QĐ 2422/QĐ-BGDĐT & QĐ 3439/QĐ-BGDĐT"}):</blue>
 
     📍 VỊ TRÍ 2: CÁC HOẠT ĐỘNG DẠY HỌC (PHÂN BỔ ĐỘC LẬP VÀO CÁC HOẠT ĐỘNG KHÁC NHAU)
     - NLS và NL AI phân bổ vào các hoạt động khác nhau để tránh trùng lặp trong cùng 1 hoạt động.
+
+    💡 GỢI Ý PROMPT AI CHO GIÁO VIÊN (KHI CÓ NĂNG LỰC AI):
+    - Với MỖI năng lực AI được trích xuất, gợi ý 1-2 prompt mẫu mà GV có thể đưa vào các nền tảng AI (ChatGPT, Gemini, Copilot...) để thực hiện hoạt động dạy học phù hợp.
+    - Prompt mẫu phải cụ thể, bám sát nội dung bài học và mục tiêu năng lực AI đã trích xuất.
+    - Đặt prompt gợi ý trong phần d) Tổ chức thực hiện của hoạt động tương ứng.
+    - Ví dụ: <blue>💡 Prompt gợi ý cho GV: "Hãy giải thích khái niệm [tên khái niệm] trong bài [tên bài] lớp ${info.grade} một cách đơn giản, kèm ví dụ thực tế gần gũi với học sinh."</blue>
     =========================================================
     `;
   }
@@ -501,6 +521,15 @@ ${usesSeparateFullBilingualPass
     - Kiểm tra năng lực được gắn đúng hoạt động và đúng mã section để hệ thống XML chèn đúng vị trí.
     ${info.subject === Subject.TOAN ? `- Riêng môn Toán: công thức phải ở dạng LaTeX; có ví dụ giải mẫu phù hợp, bài tập luyện tập/vận dụng và đáp án hoặc hướng dẫn giải chính xác.` : ''}
     - Nếu bật song ngữ, kiểm tra hai bản Việt - Anh tương đương ý nghĩa và giữ nguyên công thức, mã năng lực, đơn vị đo.
+    ${info.distributionContent?.trim() ? `
+    🔒 KIỂM TRA ĐỐI CHIẾU PPCT (BẮT BUỘC KHI CÓ PPCT):
+    - ĐẾM số năng lực NLS trong giáo án → phải BẰNG ĐÚNG số năng lực NLS trong cột PPCT.
+    - ĐẾM số năng lực AI trong giáo án → phải BẰNG ĐÚNG số năng lực AI trong cột PPCT.
+    - ĐẾM số năng lực NLNN trong giáo án → phải BẰNG ĐÚNG số năng lực NLNN trong cột PPCT.
+    - ĐẾM số năng lực GDHN trong giáo án → phải BẰNG ĐÚNG số năng lực GDHN trong cột PPCT.
+    - Nếu phát hiện THỪA hoặc THIẾU → XÓA/BỔ SUNG cho khớp trước khi trả kết quả.
+    - KHÔNG ĐƯỢC sáng tạo thêm năng lực ngoài PPCT dưới BẤT KỲ lý do nào.
+    ` : ''}
     =========================================================`;
 
   const planningPrompt = `
