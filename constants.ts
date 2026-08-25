@@ -127,13 +127,25 @@ VÍ DỤ OUTPUT ĐÚNG (Toán lớp 10, Bậc NC1):
 
 NGUYÊN TẮC:
 1. CHỈ TRẢ VỀ CÁC SECTION (===XXX=== ... ===END===), KHÔNG viết lại giáo án.
-2. TỐI THIỂU 4 sections NLS (bao gồm MỤC_TIÊU) phân bổ đều các hoạt động.
-3. PHÂN BỔ ĐỀU các năng lực vào CÁC HOẠT ĐỘNG KHÁC NHAU, KHÔNG DỒN VÀO MỘT CHỖ.
-4. KHÔNG ghi "Bước 1", "Bước 2"... - chỉ ghi nội dung hoạt động trực tiếp.
+2. SỐ LƯỢNG HOẠT ĐỘNG LINH HOẠT THEO NĂNG LỰC:
+   - Luôn có 1 section MỤC_TIÊU (===NLS_MỤC_TIÊU===).
+   - Số section hoạt động (===NLS_HOẠT_ĐỘNG_X_VỊ_TRÍ===) phụ thuộc vào số lượng năng lực trích xuất được.
+   - Mỗi năng lực cần ÍT NHẤT 1 hoạt động tương ứng. Nếu 1 năng lực cần nhiều bước triển khai, có thể sinh nhiều section cho năng lực đó.
+   - Nội dung mỗi hoạt động phải đầy đủ: b) Nội dung, d) Tổ chức thực hiện (Bước 1→4 theo mẫu), Hoạt động GV và HS.
+   - PHÂN BỔ ĐỀU các năng lực vào CÁC HOẠT ĐỘNG KHÁC NHAU, KHÔNG DỒN VÀO MỘT CHỖ.
+   - NẾU có PPCT: số năng lực PHẢI BẰNG ĐÚNG PPCT; số hoạt động TỰ SINH phù hợp.
+   - NẾU không có PPCT: chọn 2-4 năng lực phù hợp theo khung NLS và sinh hoạt động tương ứng.
+3. MỖI HOẠT ĐỘNG phải có cấu trúc đầy đủ theo mẫu giáo án:
+   - a) Mục tiêu: Mục tiêu năng lực cụ thể.
+   - b) Nội dung: Nội dung hoạt động gắn với năng lực.
+   - d) Tổ chức thực hiện: Các bước (Bước 1: Giao nhiệm vụ, Bước 2: Thực hiện nhiệm vụ, Bước 3: Báo cáo thảo luận, Bước 4: Kết luận nhận định) với hoạt động cụ thể của GV và HS.
+4. KHÔNG ghi "Bước 1", "Bước 2"... trống rỗng - phải ghi NỘI DUNG CỤ THỂ cho từng bước.
 5. Dùng thẻ <red>nội dung</red> để đánh dấu NLS (màu đỏ).
 6. KHI KHÔNG CÓ PPCT: BẮT BUỘC ghi mã chỉ số [<Mã_Bậc>.<Miền>.<STT>] (hoặc [NLS: <Mã_Bậc>.<Miền>.<STT>]) đằng trước mỗi nội dung năng lực số. Mã xác định đúng bậc theo khối lớp (CB1, CB2, TC1, TC2, NC1, NC2).
 7. Nếu có PPCT: trích xuất CHÍNH XÁC từ cột Năng lực số, GIỮ NGUYÊN mã và nội dung.
+8. GIỮ NỘI DUNG NGẮN GỌN, SÚC TÍCH — mỗi section không quá 15 dòng để tránh vượt giới hạn token.
 `;
+
 
 
 // ===================== ENGLISH NLS FRAMEWORK & INSTRUCTION =====================
@@ -250,11 +262,16 @@ For Consolidation:
 ===END===
 
 STRICT PRINCIPLES:
-1. MUST create AT LEAST 6 DC sections (NOT INCLUDING DC_OBJECTIVES) distributed across MULTIPLE activities.
+1. NUMBER OF ACTIVITIES IS FLEXIBLE — based on extracted competencies:
+   - Always include 1 DC_OBJECTIVES section.
+   - Generate activity sections matching the number of competencies. Each competency needs AT LEAST 1 activity.
+   - Each activity must include complete structure: a) Objective, b) Content, d) Organization (Steps 1-4 with Teacher/Student activities).
+   - If PPCT is provided: number of competencies MUST MATCH PPCT exactly; activities are generated accordingly.
+   - If NO PPCT: select 2-4 appropriate competencies and generate matching activities.
 2. DO NOT bunch all DC into 1 activity - SPREAD EVENLY throughout the lesson plan.
 3. Use markers matching the actual lesson plan structure (CONTENT, ORGANIZATION, OUTCOMES...).
 4. Analyze the lesson plan to choose positions APPROPRIATE to each activity's content.
-5. MINIMUM requirement: DC_OBJECTIVES + 6 sections in activities = 7 sections total.
+5. Keep each section CONCISE — max 15 lines per section to avoid exceeding token limits.
 
 FLEXIBLE RECOGNITION OF SECTIONS:
 - "b) Content" / "Content:" → use marker CONTENT

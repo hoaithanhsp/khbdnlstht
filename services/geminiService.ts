@@ -360,10 +360,18 @@ export const generateNLSLessonPlan = async (
 
       📝 HƯỚNG DẪN SINH NỘI DUNG CÁC PHẦN GIÁO ÁN SAU TRÍCH XUẤT:
       Sau khi trích xuất NGUYÊN VĂN các năng lực từ PPCT, sinh nội dung CHỈ xoay quanh các năng lực đó:
-      - b) Nội dung: Mô tả nội dung hoạt động cụ thể gắn với năng lực đã trích xuất.
-      - d) Tổ chức thực hiện: Thiết kế các bước GV hướng dẫn và HS thực hiện dựa trên năng lực đã trích xuất.
-      - Hoạt động của giáo viên: GV làm gì để tổ chức, hướng dẫn HS đạt được năng lực đã trích xuất.
-      - Hoạt động của học sinh: HS thực hiện nhiệm vụ gì để phát triển năng lực đã trích xuất.
+      - SỐ LƯỢNG HOẠT ĐỘNG: LINH HOẠT theo số năng lực trích xuất. Mỗi năng lực cần ÍT NHẤT 1 hoạt động. Có thể sinh nhiều hoạt động nếu năng lực cần nhiều bước.
+      - MỖI HOẠT ĐỘNG phải đầy đủ cấu trúc:
+        + a) Mục tiêu: Mục tiêu năng lực cụ thể.
+        + b) Nội dung: Mô tả nội dung hoạt động cụ thể gắn với năng lực.
+        + d) Tổ chức thực hiện: Thiết kế 4 bước:
+          * Bước 1 - Giao nhiệm vụ: GV nêu nhiệm vụ học tập.
+          * Bước 2 - Thực hiện nhiệm vụ: HS suy nghĩ và thực hiện; GV quan sát, hướng dẫn.
+          * Bước 3 - Báo cáo, thảo luận: HS báo cáo kết quả, nhận xét chéo.
+          * Bước 4 - Kết luận, nhận định: GV nhận xét và chốt kiến thức.
+      - Hoạt động của giáo viên: GV làm gì cụ thể trong từng bước.
+      - Hoạt động của học sinh: HS thực hiện nhiệm vụ gì cụ thể.
+      - GIỮ MỖI SECTION NGẮN GỌN: tối đa 15 dòng/section để tránh vượt giới hạn xử lý.
 
       NỘI DUNG PHÂN PHỐI CHƯƠNG TRÌNH (PPCT):
       ${info.distributionContent}
@@ -529,7 +537,12 @@ ${usesSeparateFullBilingualPass
     - ĐẾM số năng lực GDHN trong giáo án → phải BẰNG ĐÚNG số năng lực GDHN trong cột PPCT.
     - Nếu phát hiện THỪA hoặc THIẾU → XÓA/BỔ SUNG cho khớp trước khi trả kết quả.
     - KHÔNG ĐƯỢC sáng tạo thêm năng lực ngoài PPCT dưới BẤT KỲ lý do nào.
+    - Số HOẠT ĐỘNG được linh hoạt nhưng số NĂNG LỰC phải chính xác theo PPCT.
     ` : ''}
+    ⚠️ TỐI ƯU TOKEN:
+    - Giữ mỗi section ngắn gọn, tối đa 15 dòng/section.
+    - Ưu tiên chất lượng hơn số lượng: 3 hoạt động chất lượng tốt hơn 6 hoạt động sơ sài.
+    - Không lặp lại nội dung giữa các section.
     =========================================================`;
 
   const planningPrompt = `
