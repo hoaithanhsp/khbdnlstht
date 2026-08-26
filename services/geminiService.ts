@@ -291,21 +291,23 @@ export const generateNLSLessonPlan = async (
 
       📌 1. TRÍCH XUẤT CỘT NĂNG LỰC SỐ (NLS - Mặc định luôn bật):
          - Tìm cột: "Năng lực số phát triển", "YCCĐ Năng lực số", "Năng lực số", "NLS", "Chỉ số NLS".
-         - Trích xuất NGUYÊN VĂN mã và nội dung từ cột này của hàng bài học đó.
+         - 🚨 CHÚ Ý QUAN TRỌNG: Cột "Năng lực số" trong PPCT thường chứa CẢ các chỉ số Năng lực số (NLS) VÀ các chỉ số Năng lực AI (Trí tuệ nhân tạo). Bạn BẮT BUỘC phải trích xuất TOÀN BỘ, ĐẦY ĐỦ VÀ NGUYÊN VĂN tất cả các nội dung, dòng, gạch đầu dòng, mã NLS và mã AI có trong cột này. TUYỆT ĐỐI KHÔNG BỎ SÓT bất kỳ chỉ số hay dòng nội dung nào trong cột Năng lực số!
+         - Trích xuất NGUYÊN VĂN TOÀN BỘ mã và nội dung từ cột này của hàng bài học đó.
          - Đưa vào Mục I. Mục tiêu Năng lực số:
            <red>4. Năng lực số (Nội dung trích xuất nguyên văn từ PPCT):</red>
-           <red>- [Nội dung trích xuất nguyên văn từ cột NLS trong PPCT]</red>
+           <red>- [Nội dung trích xuất nguyên văn TOÀN BỘ từ cột NLS trong PPCT, bao gồm đầy đủ tất cả chỉ số NLS và chỉ số AI nếu có trong cột này]</red>
 
       ${options.includeAICompetence ? `
       📌 2. TRÍCH XUẤT CỘT NĂNG LỰC TRÍ TUỆ NHÂN TẠO (AI):
-         - Tìm cột: "Năng lực Trí tuệ nhân tạo", "Năng lực AI", "YCCĐ Năng lực AI", "Trí tuệ nhân tạo", "AI", "Chỉ số AI" HOẶC CỘT GỘP "Năng lực AI – Năng lực Ngoại ngữ" / "Năng lực AI - Năng lực Ngoại ngữ".
+         - Tìm cột riêng: "Năng lực Trí tuệ nhân tạo", "Năng lực AI", "YCCĐ Năng lực AI", "Trí tuệ nhân tạo", "AI", "Chỉ số AI" HOẶC CỘT GỘP "Năng lực AI – Năng lực Ngoại ngữ" / "Năng lực AI - Năng lực Ngoại ngữ".
          - NẾU TRONG PPCT CÓ CỘT NĂNG LỰC AI HOẶC CỘT GỘP AI & NGOẠI NGỮ:
            + Nếu là CỘT GỘP "Năng lực AI – Năng lực Ngoại ngữ": Trích xuất chính xác phần nội dung thuộc về AI (thường bắt đầu bằng "• AI", "AI [...]:", hoặc đoạn mô tả kỹ thuật prompt/AI).
            + Trích xuất NGUYÊN VĂN mã và nội dung từ cột này của bài học đó.
-           Đưa vào Mục I. Mục tiêu Năng lực AI:
+         - NẾU TRONG PPCT KHÔNG CÓ CỘT AI RIÊNG NHƯNG CỘT "NĂNG LỰC SỐ" CÓ CHỨA CÁC CHỈ SỐ AI (ví dụ mã AI, "AI:", hoặc nội dung trí tuệ nhân tạo): Trích xuất các chỉ số AI đó từ cột Năng lực số để đưa vào Mục tiêu Năng lực AI.
+         - Đưa vào Mục I. Mục tiêu Năng lực AI:
            <blue>- Năng lực trí tuệ nhân tạo (AI) (Nội dung trích xuất nguyên văn từ PPCT):</blue>
            <blue>  + [Nội dung trích xuất phần AI nguyên văn từ PPCT]</blue>
-         - NẾU TRONG PPCT KHÔNG CÓ CỘT AI HOẶC Ô NÀY ĐỂ TRỐNG: Mới tự động tra cứu từ Khung tham chiếu Năng lực AI (QĐ 3439/2422) theo cấp lớp và môn học bên dưới.
+         - NẾU TRONG PPCT KHÔNG CÓ CỘT AI VÀ CỘT NLS CŨNG KHÔNG CHỨA CHỈ SỐ AI / Ô ĐỂ TRỐNG: Mới tự động tra cứu từ Khung tham chiếu Năng lực AI (QĐ 3439/2422) theo cấp lớp và môn học bên dưới.
       ` : ""}
 
       ${options.includeInclusionCompetence ? `
@@ -330,22 +332,28 @@ export const generateNLSLessonPlan = async (
          - NẾU TRONG PPCT KHÔNG CÓ CỘT NLNN HOẶC Ô NÀY ĐỂ TRỐNG: Mới dùng Khung tham chiếu Năng lực Ngoại ngữ theo trình độ bên dưới.
       ` : ""}
 
-      📋 MẪU TRÍCH XUẤT NGUYÊN VĂN TỪ CÁC CỘT TRONG BẢNG PPCT (BAO GỒM CẢ CỘT GỘP):
+      📋 MẪU TRÍCH XUẤT NGUYÊN VĂN TỪ CÁC CỘT TRONG BẢNG PPCT (BAO GỒM CẢ CỘT GỘP NLS & AI):
       * Trường hợp 1: Có các cột riêng biệt:
         | Tên bài | ... | Năng lực số | Năng lực AI | Giáo dục hòa nhập | Năng lực Ngoại ngữ |
         | Bài 17  | ... | 1.1NC1a: Tìm kiếm... | 11.C3.1: Sử dụng AI... | [GDHN.KT] Giao bài vừa sức... | [NLNN.A2] Vocabulary on environment... |
 
-      * Trường hợp 2: Có CỘT GỘP "Năng lực AI – Năng lực Ngoại ngữ" (NHƯ TRONG ẢNH):
+      * Trường hợp 2: Cột "Năng lực số" chứa CẢ chỉ số NLS VÀ chỉ số AI:
+        | Tên bài | ... | Năng lực số phát triển |
+        | Bài 17  | ... | - NLS [10.NC1.1]: Tìm kiếm và lựa chọn thông tin...\n- AI [10.C3.1]: Sử dụng AI tạo prompt tra cứu... |
+        => QUY TẮC BẮT BUỘC: Phải trích xuất TOÀN BỘ cả NLS [10.NC1.1] và AI [10.C3.1] từ cột Năng lực số, CẤM bỏ sót bất kỳ dòng hay chỉ số AI nào nằm trong cột này.
+
+      * Trường hợp 3: Có CỘT GỘP "Năng lực AI – Năng lực Ngoại ngữ":
         | Tên bài | ... | Năng lực AI – Năng lực Ngoại ngữ (8) |
         | Bài 17  | ... | • AI [11.C3.1]: Sử dụng kỹ thuật đặt prompt tra cứu bảng giá trị lượng giác...\n• Ngoại ngữ: Đọc hiểu thuật ngữ (Trigonometric value, angle, radian, quadrant); nhập đúng |
 
-        => QUY TẮC XỬ LÝ PHÂN TÁCH KHI CÓ CỘT GỘP:
+        => QUY TẮC XỬ LÝ PHÂN TÁCH KHI CÓ CỘT GỘP AI & NGOẠI NGỮ:
         - Nếu GV chọn "Thêm năng lực trí tuệ nhân tạo (AI)": Trích xuất phần thuộc "• AI [...]: ..." đưa vào Mục tiêu NL AI màu xanh lam (<blue>...</blue>).
         - Nếu GV chọn "Thêm năng lực Ngoại ngữ": Trích xuất phần thuộc "• Ngoại ngữ: ..." đưa vào Mục tiêu NLNN màu xanh lục (<green>...</green>).
         - Nếu GV chọn CẢ HAI: Phân tách và đưa từng phần tương ứng vào đúng màu của mục tiêu đó.
 
       ⛔️ CÁC ĐIỀU CẤM (STRICTLY PROHIBITED):
       - CẤM TUYỆT ĐỐI việc tự ý thay đổi, cắt xót hay suy diễn lại nội dung đã có trong các cột năng lực của PPCT.
+      - CẤM BỎ SÓT bất kỳ chỉ số hay nội dung nào trong cột "Năng lực số" của PPCT (cột Năng lực số trong PPCT thường bao gồm cả các chỉ số NLS và chỉ số AI - phải trích xuất đầy đủ toàn bộ, không xén bớt).
       - CẤM thay đổi mã số hay chữ ngữ của các cột năng lực trong PPCT.
       - CẤM THÊM bất kỳ năng lực nào KHÔNG CÓ trong PPCT vào giáo án. Số lượng năng lực trong giáo án phải BẰNG ĐÚNG số lượng năng lực trích xuất từ PPCT.
       - Tiến trình dạy học (các Hoạt động): CHỈ thiết kế các hoạt động xoay quanh các năng lực đã trích xuất từ PPCT của bài học đó. Không thiết kế hoạt động cho các năng lực nằm ngoài PPCT.

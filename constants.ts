@@ -149,7 +149,7 @@ NGUYÊN TẮC:
 4. KHÔNG ghi "Bước 1", "Bước 2"... trống rỗng - phải ghi NỘI DUNG CỤ THỂ cho từng bước.
 5. Dùng thẻ <red>nội dung</red> để đánh dấu NLS (màu đỏ).
 6. KHI KHÔNG CÓ PPCT: BẮT BUỘC ghi mã chỉ số [<Mã_Bậc>.<Miền>.<STT>] đằng trước mỗi nội dung NLS.
-7. Nếu có PPCT: trích xuất CHÍNH XÁC từ cột Năng lực số, GIỮ NGUYÊN mã và nội dung.
+7. Nếu có PPCT: trích xuất CHÍNH XÁC và TOÀN BỘ nội dung từ cột Năng lực số (bao gồm tất cả các chỉ số Năng lực số VÀ chỉ số Năng lực AI nếu chúng ở chung trong cột này), GIỮ NGUYÊN TOÀN BỘ mã và nội dung, KHÔNG BỎ SÓT bất kỳ chỉ số hay dòng nội dung nào trong cột.
 8. GIỮ MỖI SECTION NGẮN GỌN, SÚC TÍCH — tối đa 15 dòng/section.
 `;
 
@@ -299,7 +299,7 @@ MARKING RULES (MANDATORY):
 - DO NOT use <u>, <b>, <i> or other HTML tags.
 
 RULES WHEN PPCT IS PROVIDED:
-- Extract EXACTLY the content from "Digital Competence" column from PPCT.
+- Extract EXACTLY and FULLY all content from "Digital Competence" column from PPCT (including all NLS indicators and AI indicators contained in that column). DO NOT omit any indicators or drop text.
 - DO NOT add digital competencies outside the PPCT.
 `;
 

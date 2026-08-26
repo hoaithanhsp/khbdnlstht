@@ -17,7 +17,7 @@ const LessonForm: React.FC<LessonFormProps> = ({
   setGrade,
 }) => {
   // Mode selection state for Subject dropdown
-  const isCustomSubjectInitial = typeof subject === 'string' && (!standardSubjects.includes(subject as Subject) || subject === Subject.OTHER);
+  const isCustomSubjectInitial = typeof subject === 'string' && (!standardSubjects.includes(subject as any) || subject === Subject.OTHER);
   const [subjectMode, setSubjectMode] = useState<string>(
     isCustomSubjectInitial ? Subject.OTHER : subject
   );
@@ -38,7 +38,7 @@ const LessonForm: React.FC<LessonFormProps> = ({
 
   // Sync state if props change externally
   useEffect(() => {
-    if (typeof subject === 'string' && !standardSubjects.includes(subject as Subject)) {
+    if (typeof subject === 'string' && !standardSubjects.includes(subject as any)) {
       setSubjectMode(Subject.OTHER);
       setCustomSubjectText(subject === Subject.OTHER ? "" : subject);
     } else {
