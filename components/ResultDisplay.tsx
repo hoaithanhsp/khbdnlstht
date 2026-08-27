@@ -86,11 +86,29 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
             'I. MỤC TIÊU', 'MỤC TIÊU'
           ];
         }
-        else if (marker === 'THIẾT_BỊ_HỌC_LIỆU') {
+        else if (marker === 'THIẾT_BỊ_HỌC_LIỆU' || marker === 'PHIẾU_HỌC_TẬP') {
           searchPatterns = [
             'II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU', 'THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU',
             'Thiết bị dạy học và học liệu', '2. Thiết bị dạy học',
-            'II. Thiết bị dạy học và học liệu', 'THIẾT BỊ DẠY HỌC'
+            'II. Thiết bị dạy học và học liệu', 'THIẾT BỊ DẠY HỌC', 'Học liệu'
+          ];
+        }
+        else if (marker === 'RUBRIC_ĐÁNH_GIÁ' || marker === 'KIỂM_TRA_ĐÁNH_GIÁ' || marker === 'ĐÁNH_GIÁ' || marker === 'RUBRIC') {
+          searchPatterns = [
+            'IV. KIỂM TRA, ĐÁNH GIÁ', 'IV. ĐÁNH GIÁ', 'Kiểm tra, đánh giá',
+            'ĐÁNH GIÁ', 'IV. KIỂM TRA', '4. Đánh giá', 'Đánh giá', 'Rubric'
+          ];
+        }
+        else if (marker === 'KỊCH_BẢN_TRÒ_CHƠI' || marker === 'TRÒ_CHƠI') {
+          searchPatterns = [
+            'Hoạt động 1:', 'Hoạt động 1.', 'Hoạt động 1',
+            'Khởi động', 'KHỞI ĐỘNG', 'Mở đầu', 'MỞ ĐẦU'
+          ];
+        }
+        else if (marker === 'THÁCH_THỨC_AI' || marker === 'BÀI_TẬP_AI_PHẢN_BIỆN' || marker === 'AI_PHẢN_BIỆN' || marker === 'STEM') {
+          searchPatterns = [
+            'Vận dụng', 'VẬN DỤNG', 'Hoạt động vận dụng',
+            'Hoạt động 4', 'Dự án', 'DỰ ÁN', 'Vận dụng mở rộng'
           ];
         }
         // Parse format: HOẠT_ĐỘNG_X hoặc HOẠT_ĐỘNG_X_VỊ_TRÍ
@@ -731,6 +749,10 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
     return content
       // ================== VIETNAMESE NLS MARKERS ==================
       .replace(/===NLS_MỤC_TIÊU===/g, '\n**📌 MỤC TIÊU NĂNG LỰC SỐ:**\n')
+      .replace(/===(?:NLS_RUBRIC_ĐÁNH_GIÁ|NLS_KIỂM_TRA_ĐÁNH_GIÁ)===/g, '\n**📊 KIỂM TRA, ĐÁNH GIÁ & RUBRIC NLS (MỤC IV):**\n')
+      .replace(/===NLS_PHIẾU_HỌC_TẬP===/g, '\n**📄 PHIẾU HỌC TẬP & HỌC LIỆU TƯƠNG TÁC SỐ:**\n')
+      .replace(/===NLS_KỊCH_BẢN_TRÒ_CHƠI===/g, '\n**🎮 KỊCH BẢN TRÒ CHƠI SỐ KHỞI ĐỘNG:**\n')
+      .replace(/===(?:NLS_THÁCH_THỨC_AI|NLS_BÀI_TẬP_AI_PHẢN_BIỆN)===/g, '\n**🤖 THÁCH THỨC AI PHẢN BIỆN & STEM:**\n')
       // Markers với VỊ_TRÍ đầy đủ: HOẠT_ĐỘNG_X_VỊ_TRÍ
       .replace(/===NLS_HOẠT_ĐỘNG_(\d+)_NỘI_DUNG===/g, '\n**📌 HOẠT ĐỘNG $1 - NỘI DUNG NLS:**\n')
       .replace(/===NLS_HOẠT_ĐỘNG_(\d+)_SẢN_PHẨM===/g, '\n**📌 HOẠT ĐỘNG $1 - SẢN PHẨM NLS:**\n')
