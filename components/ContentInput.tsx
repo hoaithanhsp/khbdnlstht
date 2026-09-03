@@ -63,7 +63,8 @@ const ContentInput: React.FC<ContentInputProps> = ({
           // Chỉ giáo án cần giữ DOCX gốc và danh mục neo XML.
           onOriginalDocxLoaded?.({ arrayBuffer, fileName: file.name, anchors });
         } else {
-          text = await extractTextFromDOCX(arrayBuffer);
+          // Giữ cấu trúc hàng/cột của PPCT để AI đối chiếu đúng bài và đúng cột năng lực.
+          text = await extractPPCTFromDOCX(arrayBuffer);
         }
       } else {
         alert("Định dạng file không được hỗ trợ. Vui lòng chọn PDF hoặc DOCX.");
@@ -92,6 +93,23 @@ const ContentInput: React.FC<ContentInputProps> = ({
     if (typeof mammoth === 'undefined') return "";
     const result = await mammoth.extractRawText({ arrayBuffer });
     return result.value;
+  };
+
+  const extractPPCTFromDOCX = async (arrayBuffer: ArrayBuffer): Promise<string> => {
+    if (typeof mammoth === 'undefined') return '';
+
+    const result = await mammoth.convertToHtml({ arrayBuffer });
+    if (typeof DOMParser === 'undefined') return result.value.replace(/<[^>]+>/g, ' ');
+
+    const document = new DOMParser().parseFromString(result.value, 'text/html');
+    const rows = Array.from(document.querySelectorAll('tr'))
+      .map((row) => Array.from(row.querySelectorAll('th,td'))
+        .map((cell) => (cell.textContent || '').replace(/\s+/g, ' ').trim())
+        .filter(Boolean))
+      .filter((cells) => cells.length > 0)
+      .map((cells) => cells.join(' | '));
+
+    return rows.length > 0 ? rows.join('\n') : await extractTextFromDOCX(arrayBuffer);
   };
 
   const extractTextFromPDF = async (arrayBuffer: ArrayBuffer): Promise<string> => {

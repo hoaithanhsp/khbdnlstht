@@ -290,6 +290,7 @@ export const generateNLSLessonPlan = async (
       BƯỚC 3: Trích xuất NGUYÊN VĂN, CHÍNH XÁC nội dung từ từng cột năng lực tương ứng đối với các năng lực được tích chọn:
 
       📌 1. TRÍCH XUẤT CỘT NĂNG LỰC SỐ (NLS - Mặc định luôn bật):
+          - Với chế độ Toán KTD: bắt buộc tạo trước khối ===NLS_MỤC_TIÊU=== chứa TOÀN BỘ NLS nguyên văn của đúng hàng PPCT; sau đó chỉ phân bổ lại các mã trong danh mục này vào các khối hoạt động.
          - Tìm cột: "Năng lực số phát triển", "YCCĐ Năng lực số", "Năng lực số", "NLS", "Chỉ số NLS".
          - 🚨 CHÚ Ý QUAN TRỌNG: Cột "Năng lực số" trong PPCT thường chứa CẢ các chỉ số Năng lực số (NLS) VÀ các chỉ số Năng lực AI (Trí tuệ nhân tạo). Bạn BẮT BUỘC phải trích xuất TOÀN BỘ, ĐẦY ĐỦ VÀ NGUYÊN VĂN tất cả các nội dung, dòng, gạch đầu dòng, mã NLS và mã AI có trong cột này. TUYỆT ĐỐI KHÔNG BỎ SÓT bất kỳ chỉ số hay dòng nội dung nào trong cột Năng lực số!
          - Trích xuất NGUYÊN VĂN TOÀN BỘ mã và nội dung từ cột này của hàng bài học đó.
@@ -549,6 +550,8 @@ ${usesSeparateFullBilingualPass
     📌 MARKER SỬ DỤNG:
     - Để chèn vào ô "Chuyển giao" của Hoạt động X: ===NLS_HOẠT_ĐỘNG_X_CHUYỂN_GIAO===
     - Để chèn vào ô "Thực hiện" của Hoạt động X: ===NLS_HOẠT_ĐỘNG_X_THỰC_HIỆN===
+    - X là SỐ HOẠT ĐỘNG đúng như tiêu đề giáo án gốc. Với hoạt động hai cấp, thay dấu chấm bằng gạch dưới, ví dụ: ===NLS_HOẠT_ĐỘNG_2_1_CHUYỂN_GIAO=== hoặc ===NLS_HOẠT_ĐỘNG_3_4_THỰC_HIỆN===.
+    - Chỉ tạo marker cho hoạt động thực sự có bảng d) Tổ chức thực hiện chứa hàng "Chuyển giao" và/hoặc "Thực hiện" trong giáo án gốc.
 
     📝 VÍ DỤ OUTPUT ĐÚNG:
     ===NLS_HOẠT_ĐỘNG_1_CHUYỂN_GIAO===
@@ -569,7 +572,9 @@ ${usesSeparateFullBilingualPass
     5. TẤT CẢ nội dung NLS phải nằm trong thẻ <red>...</red> (hiển thị MÀU ĐỎ, font Times New Roman).
     6. Phân bổ ĐỀU các chỉ số NLS vào các Hoạt động khác nhau — mỗi Hoạt động tích hợp 1-2 chỉ số.
     7. KHÔNG tạo Hoạt động NLS riêng biệt — chỉ dùng marker CHUYỂN_GIAO và THỰC_HIỆN.
-    8. VẪN sinh ===NLS_MỤC_TIÊU=== cho phần I. Mục tiêu như bình thường.
+    8. VẪN sinh ===NLS_MỤC_TIÊU=== cho phần I. Mục tiêu như bình thường; khối này phải liệt kê ĐẦY ĐỦ, NGUYÊN VĂN toàn bộ NLS của đúng hàng PPCT, để làm danh mục đối chiếu cho các hoạt động.
+    9. MỖI dòng NLS trong hoạt động phải kết thúc bằng chú thích trong ngoặc theo đúng mã NLS đã trích xuất từ PPCT, ví dụ: (3.4NC1a). Không dùng mã tự tạo, không bỏ chú thích.
+    10. Không dùng LaTeX hay dấu $...$ trong khối KTD. Viết ký hiệu toán bằng Unicode thuần: √10, x² ≤ 0, Δ, ≠, ≥, π, ∈.
     =========================================================
     `;
   }

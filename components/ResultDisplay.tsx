@@ -37,6 +37,7 @@ interface NLSSection {
   marker: string;  // Ví dụ: "HOẠT_ĐỘNG_1", "MỤC_TIÊU"
   content: string;
   searchPatterns: string[]; // Các pattern để tìm trong file gốc
+  cellLabelPatterns?: string[]; // KTD: nhãn ô cột trái
   anchorId?: string;
   findNextTableCell?: boolean; // KTD: tìm ô nội dung bên phải
 }
@@ -59,6 +60,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
 
       // Xác định search patterns dựa trên marker
       let searchPatterns: string[] = [];
+      let cellLabelPatterns: string[] | undefined;
 
       if (prefix === 'BI') {
         sections.push({
@@ -115,15 +117,21 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
         }
         // Parse format: HOẠT_ĐỘNG_X hoặc HOẠT_ĐỘNG_X_VỊ_TRÍ
         else if (marker.startsWith('HOẠT_ĐỘNG_')) {
-          const parts = marker.replace('HOẠT_ĐỘNG_', '').split('_');
-          const actNum = parts[0]; // Số hoạt động
-          const subPart = parts.slice(1).join('_'); // VỊ_TRÍ: NỘI_DUNG, SẢN_PHẨM, TỔ_CHỨC, BƯỚC_X...
+          // Chấp nhận Hoạt động 2, 2.1 và marker 2_1 (dấu gạch dưới thay dấu chấm).
+          const rest = marker.replace('HOẠT_ĐỘNG_', '');
+          const activityMatch = rest.match(/^(\d+(?:[._]\d+)*)(?:_(.+))?$/);
+          const actNum = (activityMatch?.[1] ?? rest).replace(/_/g, '.');
+          const subPart = activityMatch?.[2] ?? '';
+          const parentNum = actNum.split('.')[0];
 
-          // Tìm Hoạt động X trước
+          // Dò chính xác hoạt động con trước; chỉ lùi về hoạt động cha khi tài liệu không đánh số con.
           const actPatterns = [
             `Hoạt động ${actNum}:`, `Hoạt động ${actNum}.`, `Hoạt động ${actNum} `,
             `**Hoạt động ${actNum}`, `HOẠT ĐỘNG ${actNum}`, `HĐ ${actNum}:`,
-            `Hoạt động ${actNum}`, `HĐ${actNum}`, `hoạt động ${actNum}`
+            `Hoạt động ${actNum}`, `HĐ${actNum}`, `hoạt động ${actNum}`,
+            ...(actNum !== parentNum
+              ? [`Hoạt động ${parentNum}:`, `Hoạt động ${parentNum}`, `HOẠT ĐỘNG ${parentNum}`]
+              : []),
           ];
 
           // Ánh xạ VỊ_TRÍ sang search patterns linh hoạt
@@ -178,15 +186,11 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
               'Kết luận, nhận định'
             ];
           } else if (subPart === 'CHUYỂN_GIAO') {
-            // KTD mode: tìm label "Chuyển giao" trong bảng, rồi nhảy sang ô nội dung bên phải
-            searchPatterns = [
-              'Chuyển giao', 'CHUYỂN GIAO', 'chuyển giao'
-            ];
+            searchPatterns = actPatterns;
+            cellLabelPatterns = ['Chuyển giao', 'Giao nhiệm vụ'];
           } else if (subPart === 'THỰC_HIỆN') {
-            // KTD mode: tìm label "Thực hiện" trong bảng, rồi nhảy sang ô nội dung bên phải
-            searchPatterns = [
-              'Thực hiện', 'THỰC HIỆN', 'thực hiện'
-            ];
+            searchPatterns = actPatterns;
+            cellLabelPatterns = ['Thực hiện'];
           } else {
             // Fallback cho HOẠT_ĐỘNG_X chung (không có VỊ_TRÍ cụ thể)
             searchPatterns = actPatterns;
@@ -380,15 +384,13 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
         }
       }
 
-      // Xác định findNextTableCell cho KTD markers
-      const isKTDTableMarker = marker.includes('CHUYỂN_GIAO') || marker.includes('THỰC_HIỆN');
-
       sections.push({
         prefix,
         marker: `${prefix}_${marker}`,
         content: sectionContent,
         searchPatterns,
-        findNextTableCell: isKTDTableMarker,
+        cellLabelPatterns,
+        findNextTableCell: Boolean(cellLabelPatterns),
       });
     }
 
@@ -461,6 +463,28 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       .replace(/'/g, '&apos;');
   };
 
+  const latexToUnicode = (text: string): string => {
+    const convert = (formula: string) => formula
+      .replace(/\\sqrt\{([^}]*)\}/g, '√$1')
+      .replace(/\\sqrt\s*(\d+)/g, '√$1')
+      .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '$1/$2')
+      .replace(/\^\{?2\}?/g, '²').replace(/\^\{?3\}?/g, '³')
+      .replace(/\^\{([^}]*)\}/g, '^$1')
+      .replace(/\\(le|leq)\b/g, '≤').replace(/\\(ge|geq)\b/g, '≥')
+      .replace(/\\(ne|neq)\b/g, '≠').replace(/\\approx\b/g, '≈')
+      .replace(/\\Delta\b/g, 'Δ').replace(/\\pi\b/g, 'π').replace(/\\infty\b/g, '∞')
+      .replace(/\\in\b/g, '∈').replace(/\\notin\b/g, '∉')
+      .replace(/\\forall\b/g, '∀').replace(/\\exists\b/g, '∃')
+      .replace(/\\Rightarrow\b/g, '⇒').replace(/\\Leftrightarrow\b/g, '⇔')
+      .replace(/\\times\b/g, '×').replace(/\\cdot\b/g, '·').replace(/\\pm\b/g, '±')
+      .replace(/\\mathbb\{([A-Z])\}/g, '$1')
+      .replace(/\\[{}]/g, (value) => value[1])
+      .replace(/\\[a-zA-Z]+/g, '')
+      .replace(/[{}]/g, '');
+    return text.replace(/\$\$([^$]+)\$\$/g, (_, formula) => convert(formula))
+      .replace(/\$([^$\n]+)\$/g, (_, formula) => convert(formula));
+  };
+
   // Chỉ tạo các paragraph mới; tuyệt đối không tái dựng paragraph/bảng cũ.
   const convertMarkdownToWordXml = (markdown: string, mode: 'addition' | 'bilingual' = 'addition'): string => {
     const lines = markdown.split('\n');
@@ -483,9 +507,11 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       // Loại bỏ "* Tích hợp NLS:" hoặc "Tích hợp NLS:"
       processedLine = processedLine.replace(/^\*?\s*Tích hợp NLS:\s*/i, '- ');
 
-      // Loại bỏ mã năng lực số dạng (1.1NC1a), (5.2.NC1a), (3.4NC1a), etc.
-      processedLine = processedLine.replace(/\s*\(\d+\.\d+\.?[A-Za-z]+\d*[a-z]?\)/g, '');
-      processedLine = processedLine.replace(/\s*\(\d+\.\d+[A-Za-z]+\d*[a-z]?\)/g, '');
+      // Chế độ Toán KTD phải giữ nguyên chú thích mã NLS của PPCT ở cuối dòng.
+      if (!includeMathKTD) {
+        processedLine = processedLine.replace(/\s*\(\d+\.\d+\.?[A-Za-z]+\d*[a-z]?\)/g, '');
+        processedLine = processedLine.replace(/\s*\(\d+\.\d+[A-Za-z]+\d*[a-z]?\)/g, '');
+      }
 
       // Loại bỏ thẻ <u> và </u>
       processedLine = processedLine.replace(/<\/?u>/g, '');
@@ -501,20 +527,20 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       processedLine = processedLine.replace(/\*\*(.*?)\*\*/g, '$1');
       processedLine = processedLine.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '$1');
 
-      const content = escapeXml(processedLine);
+      const content = escapeXml(latexToUnicode(processedLine));
 
       if (mode === 'bilingual') {
         xml += `<w:p><w:pPr><w:spacing w:after="80"/></w:pPr><w:r><w:rPr><w:i/><w:color w:val="475569"/></w:rPr><w:t xml:space="preserve">${content}</w:t></w:r></w:p>`;
       } else if (isPurpleContent) {
-        xml += `<w:p><w:r><w:rPr><w:color w:val="7C3AED"/></w:rPr><w:t>${content}</w:t></w:r></w:p>`;
+        xml += `<w:p><w:r><w:rPr><w:color w:val="7C3AED"/></w:rPr><w:t xml:space="preserve">${content}</w:t></w:r></w:p>`;
       } else if (isGreenContent) {
-        xml += `<w:p><w:r><w:rPr><w:color w:val="16A34A"/></w:rPr><w:t>${content}</w:t></w:r></w:p>`;
+        xml += `<w:p><w:r><w:rPr><w:color w:val="16A34A"/></w:rPr><w:t xml:space="preserve">${content}</w:t></w:r></w:p>`;
       } else if (isBlueContent) {
-        xml += `<w:p><w:r><w:rPr><w:color w:val="0066CC"/></w:rPr><w:t>${content}</w:t></w:r></w:p>`;
+        xml += `<w:p><w:r><w:rPr><w:color w:val="0066CC"/></w:rPr><w:t xml:space="preserve">${content}</w:t></w:r></w:p>`;
       } else if (isRedContent) {
-        xml += `<w:p><w:r><w:rPr><w:color w:val="FF0000"/>${includeMathKTD ? '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>' : ''}</w:rPr><w:t>${content}</w:t></w:r></w:p>`;
+        xml += `<w:p><w:r><w:rPr><w:color w:val="FF0000"/>${includeMathKTD ? '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>' : ''}</w:rPr><w:t xml:space="preserve">${content}</w:t></w:r></w:p>`;
       } else {
-        xml += `<w:p><w:r><w:t>${content}</w:t></w:r></w:p>`;
+        xml += `<w:p><w:r><w:t xml:space="preserve">${content}</w:t></w:r></w:p>`;
       }
     }
 
@@ -534,6 +560,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
         anchorId: section.anchorId,
         searchPatterns: section.searchPatterns,
         findNextTableCell: section.findNextTableCell,
+        cellLabelPatterns: section.cellLabelPatterns,
         contentXml: convertMarkdownToWordXml(
           section.content,
           section.prefix === 'BI' ? 'bilingual' : 'addition'
@@ -542,9 +569,13 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
     );
 
     console.log(
-      `XML Injection: ${injectionResult.insertedCount}/${sections.length} khối đúng vị trí; ` +
+      `XML Injection: ${injectionResult.insertedCount}/${sections.length} khối có vị trí; ` +
+      `${injectionResult.approximateMarkers.length} khối chèn gần đúng; ` +
       `${injectionResult.fallbackMarkers.length} khối chuyển xuống cuối tài liệu.`
     );
+    if (injectionResult.approximateMarkers.length > 0) {
+      console.warn('KTD markers chèn gần đúng:', injectionResult.approximateMarkers);
+    }
     if (injectionResult.fallbackMarkers.length > 0) {
       console.warn('Fallback markers:', injectionResult.fallbackMarkers);
     }

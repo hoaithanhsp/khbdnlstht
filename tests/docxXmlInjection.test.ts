@@ -87,3 +87,46 @@ assert.deepEqual(outputEmbedding, embeddingBytes);
 assert.deepEqual(outputImage, imageBytes);
 
 console.log('DOCX XML Injection: preserved tables, MathType/OLE, media and inserted content only.');
+
+
+const ktdDocumentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:r><w:t>Hoạt động 2.1: Khám phá mệnh đề</w:t></w:r></w:p>
+    <w:tbl><w:tblPr/><w:tr>
+      <w:tc><w:tcPr><w:tcW w:w="1800" w:type="dxa"/></w:tcPr><w:p><w:r><w:t>Chuyển giao</w:t></w:r></w:p></w:tc>
+      <w:tc><w:tcPr><w:tcW w:w="7200" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:jc w:val="both"/></w:pPr><w:r><w:t>GV giao nhiệm vụ 2.1.</w:t></w:r></w:p></w:tc>
+    </w:tr><w:tr>
+      <w:tc><w:tcPr/><w:p><w:r><w:t>Thực hiện</w:t></w:r></w:p></w:tc>
+      <w:tc><w:tcPr/><w:p><w:r><w:t>HS thực hiện nhiệm vụ 2.1.</w:t></w:r></w:p></w:tc>
+    </w:tr></w:tbl>
+    <w:p><w:r><w:t>Hoạt động 3.4: Luyện tập</w:t></w:r></w:p>
+    <w:tbl><w:tblPr/><w:tr>
+      <w:tc><w:tcPr/><w:p><w:r><w:t>Chuyển giao</w:t></w:r></w:p></w:tc>
+      <w:tc><w:tcPr/><w:p><w:r><w:t>GV giao nhiệm vụ 3.4.</w:t></w:r></w:p></w:tc>
+    </w:tr><w:tr>
+      <w:tc><w:tcPr/><w:p><w:r><w:t>Thực hiện</w:t></w:r></w:p></w:tc>
+      <w:tc><w:tcPr/><w:p><w:r><w:t>HS thực hiện nhiệm vụ 3.4.</w:t></w:r></w:p></w:tc>
+    </w:tr></w:tbl><w:sectPr/>
+  </w:body>
+</w:document>`;
+
+const ktdZip = new JSZip();
+ktdZip.file('[Content_Types].xml', contentTypesXml);
+ktdZip.file('word/document.xml', ktdDocumentXml);
+const ktdBytes = await ktdZip.generateAsync({ type: 'uint8array' });
+const ktdArrayBuffer = ktdBytes.buffer.slice(ktdBytes.byteOffset, ktdBytes.byteOffset + ktdBytes.byteLength) as ArrayBuffer;
+const ktdResult = await injectAdditionsIntoDocx(ktdArrayBuffer, [
+  { marker: 'NLS_HOẠT_ĐỘNG_2_1_CHUYỂN_GIAO', searchPatterns: ['Hoạt động 2.1'], cellLabelPatterns: ['Chuyển giao'], findNextTableCell: true, contentXml: '<w:p><w:r><w:t>NLS 2.1 (3.4NC1a)</w:t></w:r></w:p>' },
+  { marker: 'NLS_HOẠT_ĐỘNG_3_4_THỰC_HIỆN', searchPatterns: ['Hoạt động 3.4'], cellLabelPatterns: ['Thực hiện'], findNextTableCell: true, contentXml: '<w:p><w:r><w:t>NLS 3.4 (1.2NC1a)</w:t></w:r></w:p>' },
+]);
+assert.equal(ktdResult.insertedCount, 2);
+assert.deepEqual(ktdResult.approximateMarkers, []);
+assert.deepEqual(ktdResult.fallbackMarkers, []);
+const ktdOutputZip = await JSZip.loadAsync(await ktdResult.blob.arrayBuffer());
+const ktdOutputXml = await ktdOutputZip.file('word/document.xml')!.async('string');
+assert.ok(ktdOutputXml.indexOf('GV giao nhiệm vụ 2.1.') < ktdOutputXml.indexOf('NLS 2.1 (3.4NC1a)'));
+assert.ok(ktdOutputXml.indexOf('NLS 2.1 (3.4NC1a)') < ktdOutputXml.indexOf('HS thực hiện nhiệm vụ 2.1.'));
+assert.ok(ktdOutputXml.indexOf('HS thực hiện nhiệm vụ 3.4.') < ktdOutputXml.indexOf('NLS 3.4 (1.2NC1a)'));
+assert.ok(ktdOutputXml.indexOf('NLS 3.4 (1.2NC1a)') < ktdOutputXml.lastIndexOf('</w:tc>'));
+console.log('KTD XML Injection: inserted scoped activities into their matching table cells.');
