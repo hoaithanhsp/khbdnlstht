@@ -51,6 +51,8 @@ Only emit table-row markers when the original activity has the corresponding lab
 5. Preserve original word/document.xml, MathType/OLE, media, and existing table structure; inject only new paragraphs.
 6. If an exact table cell cannot be resolved, report the marker as approximate/fallback for diagnosis rather than silently claiming success.
 
+- Khi có PPCT, chỉ sao chép NLS từ đúng hàng/cột tương ứng; nếu ô NLS trống thì không dùng khung tham chiếu để bù và không sinh hoạt động NLS thay thế.
+
 ## PPCT handling
 
 For a DOCX PPCT, preserve row and column boundaries when extracting text, match the lesson name to the exact PPCT row, then copy the selected competence column verbatim. The objective block is the authoritative list; activity blocks may only reuse codes from that list.

@@ -358,7 +358,7 @@ export const generateNLSLessonPlan = async (
       - CẤM thay đổi mã số hay chữ ngữ của các cột năng lực trong PPCT.
       - CẤM THÊM bất kỳ năng lực nào KHÔNG CÓ trong PPCT vào giáo án. Số lượng năng lực trong giáo án phải BẰNG ĐÚNG số lượng năng lực trích xuất từ PPCT.
       - Tiến trình dạy học (các Hoạt động): CHỈ thiết kế các hoạt động xoay quanh các năng lực đã trích xuất từ PPCT của bài học đó. Không thiết kế hoạt động cho các năng lực nằm ngoài PPCT.
-      - Nếu một cột năng lực tương ứng trong PPCT của bài học đó để trống, mới áp dụng Khung tham chiếu hoặc ghi "Không có (theo PPCT)".
+      - Khi đã có PPCT: tuyệt đối không dùng Khung tham chiếu để bù cho cột NLS của đúng hàng bài học. Nếu ô/cột NLS trống thì ghi rõ "Không có NLS theo PPCT" và không sinh hoạt động NLS thay thế. Chỉ dùng Khung tham chiếu khi không tải PPCT.
 
       📊 QUY TẮC KIỂM ĐỐI CHIẾU SỐ LƯỢNG (BẮT BUỘC):
       - Sau khi trích xuất, ĐẾM số lượng năng lực từ MỖI cột trong PPCT.
@@ -711,7 +711,7 @@ ${usesSeparateFullBilingualPass
     ${options.includeForeignLanguage ? "6. FOREIGN LANGUAGE (NLNN): Use <green>...</green> tags to mark foreign language competence content in GREEN color." : ""}
     
     NOTE ON ACTIVITY INTEGRATION (WHEN PPCT IS PROVIDED):
-    - Teaching activities (in the Procedure section) should only be designed around digital competencies extracted from PPCT. Do not design activities for competencies outside PPCT.
+    - When PPCT is provided, teaching activities must use only the exact digital competencies copied from the matching PPCT row. If the matching NLS cell is empty, do not invent or substitute competencies from a framework.
     
     OUTPUT FORMAT:
     - Return ONLY insertion sections. Never return the entire lesson plan.
@@ -762,7 +762,7 @@ ${usesSeparateFullBilingualPass
     ${options.includeForeignLanguage ? "7. NĂNG LỰC NGOẠI NGỮ (NLNN): Dùng thẻ <green>...</green> để đánh dấu nội dung Năng lực Ngoại ngữ dạng [NLNN." + (options.foreignLanguageLevel || 'A1') + "] - HIỂN THỊ MÀU XANH LỤC." : ""}
     
     LƯU Ý VỀ TÍCH HỢP HOẠT ĐỘNG (KHI CÓ PPCT):
-    - Các hoạt động dạy học (trong phần Tiến trình) cũng chỉ được thiết kế xoay quanh các năng lực số đã trích xuất từ PPCT. Không thiết kế hoạt động cho các năng lực nằm ngoài PPCT.
+    - Khi có PPCT, các hoạt động dạy học chỉ được thiết kế xoay quanh các năng lực số nguyên văn đã trích xuất từ đúng hàng PPCT; nếu ô NLS trống thì không sinh hoạt động NLS thay thế.
     
     ĐỊNH DẠNG ĐẦU RA:
     - CHỈ trả về các section nội dung mới cần chèn. Không trả về toàn bộ giáo án.

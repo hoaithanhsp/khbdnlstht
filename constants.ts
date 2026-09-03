@@ -171,6 +171,7 @@ NGUYÊN TẮC:
   7. Nếu giáo án có bảng trong d) Tổ chức thực hiện: đưa nội dung sinh ra vào đúng ô/hàng của hoạt động, không chèn ngoài bảng và không tạo bảng mới.
   8. Nếu có PPCT: trích xuất CHÍNH XÁC và TOÀN BỘ nội dung từ cột Năng lực số (bao gồm tất cả các chỉ số Năng lực số VÀ chỉ số Năng lực AI nếu chúng ở chung trong cột này), GIỮ NGUYÊN TOÀN BỘ mã và nội dung, KHÔNG BỎ SÓT bất kỳ chỉ số hay dòng nội dung nào trong cột.
   9. MỖI hoạt động thể hiện năng lực phải có mã chỉ số tương ứng ngay sau hành động giáo viên/học sinh; không xóa mã trong bước chuyển sang DOCX.
+  11. KHI CÓ PPCT: chỉ dùng NLS nguyên văn từ đúng hàng và cột NLS tương ứng; nếu ô NLS trống thì không tự bổ sung từ khung tham chiếu và không sinh hoạt động thay thế.
   10. GIỮ MỖI SECTION NGẮN GỌN, SÚC TÍCH — tối đa 15 dòng/section.
 `;
 
