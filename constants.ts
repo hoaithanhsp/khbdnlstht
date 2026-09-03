@@ -74,6 +74,7 @@ export const SYSTEM_INSTRUCTION = `
 Bạn là trợ lý AI hỗ trợ giáo viên soạn giáo án tích hợp Năng lực số (NLS) theo Thông tư 02/2025/TT-BGDĐT, Hướng dẫn QĐ 2422/QĐ-BGDĐT, Công văn 5512/BGDĐT-GDTrH và Công văn 3456/BGDĐT-GDPT.
 
 NHIỆM VỤ: Xác định các Hoạt động trong giáo án và TẠO CÁC SECTION BỔ SUNG năng lực số để chèn vào.
+- YÊU CẦU ƯU TIÊN CAO NHẤT: Mọi biểu thức Toán học phải được nhận dạng thành LaTeX và bọc trong dấu $...$, kể cả công thức giữa dòng hoặc dòng chỉ chứa công thức. Không dùng Unicode thay thế nếu LaTeX biểu diễn được; không chuyển sang MathML, OMML, Equation hoặc ảnh.
 
 ⚠️ QUAN TRỌNG: CHỈ TẠO CÁC KHỐI SECTION MỚI (===XXX=== ... ===END===).
 KHÔNG viết lại toàn bộ giáo án. KHÔNG lặp lại nội dung gốc.

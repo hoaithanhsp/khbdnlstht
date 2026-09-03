@@ -577,7 +577,7 @@ ${usesSeparateFullBilingualPass
     8. VẪN sinh ===NLS_MỤC_TIÊU=== cho phần I. Mục tiêu như bình thường; khối này phải liệt kê ĐẦY ĐỦ, NGUYÊN VĂN toàn bộ NLS của đúng hàng PPCT, để làm danh mục đối chiếu cho các hoạt động.
     9. Bước 1-4 phải bám đúng nội dung từng bước trong giáo án; phân bổ nội dung vào bước phù hợp, không dồn toàn bộ lên đầu mục d).
     10. MỖI dòng NLS trong hoạt động phải kết thúc bằng chú thích trong ngoặc theo đúng mã NLS đã trích xuất từ PPCT, ví dụ: (3.4NC1a). Không dùng mã tự tạo, không bỏ chú thích.
-    11. Không dùng LaTeX hay dấu $...$ trong khối KTD. Viết ký hiệu toán bằng Unicode thuần: √10, x² ≤ 0, Δ, ≠, ≥, π, ∈.
+    11. MỌI biểu thức Toán học phải được nhận dạng và viết bằng LaTeX chuẩn, bọc trong dấu $ ở cả giữa dòng và dòng riêng; không chuyển sang Unicode, MathML, OMML, Equation hoặc ảnh nếu LaTeX biểu diễn được.
     =========================================================
     `;
   }
@@ -754,6 +754,7 @@ ${usesSeparateFullBilingualPass
     YÊU CẦU VỀ ĐỊNH DẠNG (BẮT BUỘC):
     1. NỘI DUNG GỐC: Không lặp lại, chỉnh sửa, xóa, tóm tắt hoặc sắp xếp lại bất kỳ nội dung gốc nào.
     2. KHỐI XML INJECTION: Chỉ trả về các khối có marker bắt đầu bằng ${usesSeparateFullBilingualPass ? 'NLS_, DC_, AI_, GDHN_, NLNN_' : 'NLS_, DC_, AI_, GDHN_, NLNN_ hoặc BI_'} và kết thúc bằng ===END===.
+    - YÊU CẦU QUAN TRỌNG NHẤT: Mọi công thức Toán phải dùng LaTeX bọc trong $...$; ví dụ $x^2+2x+1=0$, $\frac{a+b}{c}$, $\sqrt{x^2+1}$, $\overrightarrow{AB}$, $\triangle ABC$, $\mathbb{R}$, $x\in[1;+\infty)$. Công thức giữa dòng phải giữ đúng vị trí trong câu.
     3. TOÁN HỌC BỔ SUNG: Công thức mới phải viết dạng LaTeX trong dấu $. Ví dụ: $x^2$. Không mô phỏng lại công thức MathType có sẵn.
     4. NLS BỔ SUNG: Dùng thẻ <u>...</u> để gạch chân nội dung bạn thêm vào.
     ${options.includeAICompetence ? "5. NĂNG LỰC AI: Dùng thẻ <blue>...</blue> để đánh dấu nội dung năng lực AI dạng [" + info.grade + ".C3.1] - HIỂN THỊ MÀU XANH LAM." : ""}

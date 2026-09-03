@@ -9,6 +9,14 @@ metadata:
 
 Use this workflow whenever an app generates competence-related additions for a lesson plan. It applies to NLS, AI, GDHN, NLNN, and equivalent competence options.
 
+## Quy tắc công thức Toán học
+
+- Đây là yêu cầu ưu tiên cao nhất: mọi biểu thức Toán học phải được nhận dạng thành LaTeX và bọc trong dấu $...$.
+- Áp dụng cho công thức giữa dòng và dòng chỉ chứa công thức; giữ nguyên vị trí trong câu.
+- Dùng LaTeX chuẩn cho phân số, căn, lũy thừa, chỉ số, vectơ, góc, tập hợp, quan hệ, tổng, tích phân và giới hạn.
+- Không dùng Unicode để thay thế nếu LaTeX biểu diễn được. Không chuyển sang MathML, OMML, Equation hoặc ảnh nếu có thể biểu diễn bằng LaTeX.
+- Không tự động chuyển LaTeX sang Unicode trong bước xuất DOCX; nội dung cần giữ dạng văn bản LaTeX bọc trong $...$.
+
 ## Required outcome
 
 - Prefer inserting generated activities inside the existing d) Tổ chức thực hiện of an existing activity.

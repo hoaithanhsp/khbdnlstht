@@ -449,28 +449,6 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       .replace(/'/g, '&apos;');
   };
 
-  const latexToUnicode = (text: string): string => {
-    const convert = (formula: string) => formula
-      .replace(/\\sqrt\{([^}]*)\}/g, '√$1')
-      .replace(/\\sqrt\s*(\d+)/g, '√$1')
-      .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '$1/$2')
-      .replace(/\^\{?2\}?/g, '²').replace(/\^\{?3\}?/g, '³')
-      .replace(/\^\{([^}]*)\}/g, '^$1')
-      .replace(/\\(le|leq)\b/g, '≤').replace(/\\(ge|geq)\b/g, '≥')
-      .replace(/\\(ne|neq)\b/g, '≠').replace(/\\approx\b/g, '≈')
-      .replace(/\\Delta\b/g, 'Δ').replace(/\\pi\b/g, 'π').replace(/\\infty\b/g, '∞')
-      .replace(/\\in\b/g, '∈').replace(/\\notin\b/g, '∉')
-      .replace(/\\forall\b/g, '∀').replace(/\\exists\b/g, '∃')
-      .replace(/\\Rightarrow\b/g, '⇒').replace(/\\Leftrightarrow\b/g, '⇔')
-      .replace(/\\times\b/g, '×').replace(/\\cdot\b/g, '·').replace(/\\pm\b/g, '±')
-      .replace(/\\mathbb\{([A-Z])\}/g, '$1')
-      .replace(/\\[{}]/g, (value) => value[1])
-      .replace(/\\[a-zA-Z]+/g, '')
-      .replace(/[{}]/g, '');
-    return text.replace(/\$\$([^$]+)\$\$/g, (_, formula) => convert(formula))
-      .replace(/\$([^$\n]+)\$/g, (_, formula) => convert(formula));
-  };
-
   // Chỉ tạo các paragraph mới; tuyệt đối không tái dựng paragraph/bảng cũ.
   const convertMarkdownToWordXml = (markdown: string, mode: 'addition' | 'bilingual' = 'addition'): string => {
     const lines = markdown.split('\n');
@@ -509,7 +487,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       processedLine = processedLine.replace(/\*\*(.*?)\*\*/g, '$1');
       processedLine = processedLine.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '$1');
 
-      const content = escapeXml(latexToUnicode(processedLine));
+      const content = escapeXml(processedLine);
 
       if (mode === 'bilingual') {
         xml += `<w:p><w:pPr><w:spacing w:after="80"/></w:pPr><w:r><w:rPr><w:i/><w:color w:val="475569"/></w:rPr><w:t xml:space="preserve">${content}</w:t></w:r></w:p>`;
