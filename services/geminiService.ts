@@ -294,9 +294,26 @@ export const generateNLSLessonPlan = async (
          - Tìm cột: "Năng lực số phát triển", "YCCĐ Năng lực số", "Năng lực số", "NLS", "Chỉ số NLS".
          - 🚨 CHÚ Ý QUAN TRỌNG: Cột "Năng lực số" trong PPCT thường chứa CẢ các chỉ số Năng lực số (NLS) VÀ các chỉ số Năng lực AI (Trí tuệ nhân tạo). Bạn BẮT BUỘC phải trích xuất TOÀN BỘ, ĐẦY ĐỦ VÀ NGUYÊN VĂN tất cả các nội dung, dòng, gạch đầu dòng, mã NLS và mã AI có trong cột này. TUYỆT ĐỐI KHÔNG BỎ SÓT bất kỳ chỉ số hay dòng nội dung nào trong cột Năng lực số!
          - Trích xuất NGUYÊN VĂN TOÀN BỘ mã và nội dung từ cột này của hàng bài học đó.
+
+         🚨🚨🚨 NGUYÊN VĂN = COPY Y HỆT KÝ TỰ, KHÔNG THÊM KHÔNG BỚT 🚨🚨🚨
+         "Nguyên văn" nghĩa là COPY CHÍNH XÁC từng ký tự trong ô PPCT, KHÔNG ĐƯỢC:
+           ❌ Diễn giải lại (paraphrase)
+           ❌ Mở rộng/thêm chi tiết
+           ❌ Thêm mã phụ (ví dụ thêm [NC1.5.2] khi PPCT chỉ ghi 3.4NC1a)
+           ❌ Viết lại dài hơn
+
+         VÍ DỤ MINH HỌA:
+         PPCT ghi: "3.4NC1a: Sử dụng MTCT để tính giá trị."
+           ✅ ĐÚNG: <red>3.4NC1a: Sử dụng MTCT để tính giá trị.</red>
+           ❌ SAI:  <red>[NC1.5.2] (3.4NC1a): Học sinh chủ động sử dụng máy tính cầm tay (MTCT) để kiểm tra, tính toán nhanh và chính xác các giá trị lượng giác...</red>
+
+         PPCT ghi: "1.1NC1b: Tìm kiếm công thức, bảng giá trị nâng cao."
+           ✅ ĐÚNG: <red>1.1NC1b: Tìm kiếm công thức, bảng giá trị nâng cao.</red>
+           ❌ SAI:  <red>[NC1.1.1] (1.1NC1b): Học sinh có khả năng tìm kiếm và khai thác thông tin trên Internet về các công thức lượng giác nâng cao...</red>
+
          - Đưa vào Mục I. Mục tiêu Năng lực số:
            <red>4. Năng lực số (Nội dung trích xuất nguyên văn từ PPCT):</red>
-           <red>- [Nội dung trích xuất nguyên văn TOÀN BỘ từ cột NLS trong PPCT, bao gồm đầy đủ tất cả chỉ số NLS và chỉ số AI nếu có trong cột này]</red>
+           <red>- [COPY Y HỆT nội dung từ cột NLS trong PPCT — KHÔNG diễn giải, KHÔNG mở rộng]</red>
 
       ${options.includeAICompetence ? `
       📌 2. TRÍCH XUẤT CỘT NĂNG LỰC TRÍ TUỆ NHÂN TẠO (AI):
@@ -353,12 +370,16 @@ export const generateNLSLessonPlan = async (
         - Nếu GV chọn CẢ HAI: Phân tách và đưa từng phần tương ứng vào đúng màu của mục tiêu đó.
 
       ⛔️ CÁC ĐIỀU CẤM (STRICTLY PROHIBITED):
-      - CẤM TUYỆT ĐỐI việc tự ý thay đổi, cắt xót hay suy diễn lại nội dung đã có trong các cột năng lực của PPCT.
+      - CẤM TUYỆT ĐỐI việc tự ý thay đổi, cắt xén hay suy diễn lại nội dung đã có trong các cột năng lực của PPCT.
+      - CẤM DIỄN GIẢI (PARAPHRASE): Không được viết lại nội dung PPCT bằng lời khác dù nghĩa tương đương.
+      - CẤM MỞ RỘNG: Không được thêm chi tiết, ví dụ, mô tả dài hơn so với nguyên bản PPCT.
+      - CẤM THÊM MÃ PHỤ: Không được thêm mã năng lực khung tham chiếu (ví dụ [NC1.5.2], [NC1.1.1]) khi PPCT chỉ ghi mã ngắn (3.4NC1a, 1.1NC1b). Chỉ dùng ĐÚNG mã có trong PPCT.
       - CẤM BỎ SÓT bất kỳ chỉ số hay nội dung nào trong cột "Năng lực số" của PPCT (cột Năng lực số trong PPCT thường bao gồm cả các chỉ số NLS và chỉ số AI - phải trích xuất đầy đủ toàn bộ, không xén bớt).
       - CẤM thay đổi mã số hay chữ ngữ của các cột năng lực trong PPCT.
       - CẤM THÊM bất kỳ năng lực nào KHÔNG CÓ trong PPCT vào giáo án. Số lượng năng lực trong giáo án phải BẰNG ĐÚNG số lượng năng lực trích xuất từ PPCT.
       - Tiến trình dạy học (các Hoạt động): CHỈ thiết kế các hoạt động xoay quanh các năng lực đã trích xuất từ PPCT của bài học đó. Không thiết kế hoạt động cho các năng lực nằm ngoài PPCT.
       - Khi đã có PPCT: tuyệt đối không dùng Khung tham chiếu để bù cho cột NLS của đúng hàng bài học. Nếu ô/cột NLS trống thì ghi rõ "Không có NLS theo PPCT" và không sinh hoạt động NLS thay thế. Chỉ dùng Khung tham chiếu khi không tải PPCT.
+      - CHỈ KHI KHÔNG CÓ PPCT mới được sáng tạo mô tả năng lực. Khi có PPCT, mọi nội dung NLS đều phải copy y hệt từ PPCT.
 
       📊 QUY TẮC KIỂM ĐỐI CHIẾU SỐ LƯỢNG (BẮT BUỘC):
       - Sau khi trích xuất, ĐẾM số lượng năng lực từ MỖI cột trong PPCT.
@@ -370,6 +391,13 @@ export const generateNLSLessonPlan = async (
       📝 HƯỚNG DẪN TÍCH HỢP NĂNG LỰC VÀO GIÁO ÁN (KẾT HỢP 2 CÁCH):
       Sau khi trích xuất NGUYÊN VĂN các năng lực từ PPCT:
       - PHÂN TÍCH giáo án gốc để xác định các Hoạt động đã có sẵn.
+
+      🚨 NGUYÊN TẮC VÀNG KHI CÓ PPCT:
+      Nội dung năng lực trong các Hoạt động PHẢI sử dụng ĐÚNG mã và mô tả từ PPCT.
+      Ví dụ nếu PPCT ghi "3.4NC1a: Sử dụng MTCT để tính giá trị" thì trong hoạt động phải ghi:
+        <red>- Sử dụng MTCT để tính giá trị (3.4NC1a).</red>
+      KHÔNG ĐƯỢC ghi:
+        <red>- Học sinh chủ động sử dụng máy tính cầm tay (MTCT) để kiểm tra, tính toán nhanh và chính xác các giá trị... (3.4NC1a).</red>
 
       - CÁCH 1 (ƯU TIÊN) — CẤY VÀO d) TỔ CHỨC THỰC HIỆN:
         Chèn nội dung năng lực VÀO BÊN TRONG mục d) Tổ chức thực hiện của Hoạt động ĐÃ CÓ SẴN.
@@ -390,12 +418,12 @@ export const generateNLSLessonPlan = async (
           → KHÔNG dồn tất cả nội dung vào 1 marker chung.
           → Chỉ tạo marker Bước nào thực sự xuất hiện trong mục d) của hoạt động đó.
           → Nội dung chèn vào mỗi Bước phải PHÙ HỢP với nội dung bước tương ứng.
-          → Ví dụ:
+          → Ví dụ (khi PPCT ghi "3.4NC1a: Sử dụng MTCT để tính giá trị."):
             ===NLS_HOẠT_ĐỘNG_2_BƯỚC_1===
-            <red>- GV hướng dẫn HS sử dụng phần mềm GeoGebra để vẽ đồ thị hàm số (3.4NC1a).</red>
+            <red>- GV hướng dẫn HS sử dụng MTCT để tính giá trị (3.4NC1a).</red>
             ===END===
             ===NLS_HOẠT_ĐỘNG_2_BƯỚC_2===
-            <red>- HS thực hành thao tác trên GeoGebra, quan sát đồ thị và ghi nhận kết quả (3.4NC1a).</red>
+            <red>- HS thực hành sử dụng MTCT để tính giá trị (3.4NC1a).</red>
             ===END===
 
         📌 TRƯỜNG HỢP B — d) có bảng 2 cột (Chuyển giao / Thực hiện):
@@ -586,29 +614,33 @@ ${usesSeparateFullBilingualPass
     - X là SỐ HOẠT ĐỘNG đúng như tiêu đề giáo án gốc. Với hoạt động hai cấp, thay dấu chấm bằng gạch dưới, ví dụ: ===NLS_HOẠT_ĐỘNG_2_1_CHUYỂN_GIAO=== hoặc ===NLS_HOẠT_ĐỘNG_3_4_THỰC_HIỆN===.
     - Chỉ tạo marker cho hoạt động thực sự có bảng d) Tổ chức thực hiện chứa hàng "Chuyển giao" và/hoặc "Thực hiện" trong giáo án gốc.
 
-    📝 VÍ DỤ OUTPUT ĐÚNG:
+    📝 VÍ DỤ OUTPUT ĐÚNG (giả sử PPCT ghi "3.4NC1a: Sử dụng MTCT để tính giá trị."):
     ===NLS_HOẠT_ĐỘNG_1_CHUYỂN_GIAO===
-    <red>- Hướng dẫn HS sử dụng MTCT (chức năng CALC/Table) để kiểm tra nhanh tính đúng sai của mệnh đề chứa biến với các giá trị cụ thể (3.4NC1a).</red>
-    <red>Ví dụ thao tác MTCT: Nhập biểu thức 2X + 1 vào màn hình CALC -> nhập X = 4 ấn = nhận kết quả 9.</red>
+    <red>- Sử dụng MTCT để tính giá trị (3.4NC1a).</red>
     ===END===
 
     ===NLS_HOẠT_ĐỘNG_1_THỰC_HIỆN===
-    <red>- HS thực hành bấm phím CALC trên máy tính Casio fx-580VNX để thử các giá trị và rút ra kết luận tính chân lý của mệnh đề (3.4NC1a).</red>
+    <red>- HS thực hành sử dụng MTCT để tính giá trị (3.4NC1a).</red>
     ===END===
+
+    ❌ VÍ DỤ SAI (mở rộng nội dung PPCT):
+    <red>- Hướng dẫn HS sử dụng MTCT (chức năng CALC/Table) để kiểm tra nhanh tính đúng sai của mệnh đề chứa biến với các giá trị cụ thể (3.4NC1a).</red>
+    → SAI vì PPCT chỉ ghi "Sử dụng MTCT để tính giá trị" nhưng AI đã mở rộng thành câu dài hơn.
 
     📌 QUY TẮC BẮT BUỘC CHO CHẾ ĐỘ TOÁN KTD:
     1. Với bảng 2 cột: CHỈ chèn vào hàng "Chuyển giao" và "Thực hiện". KHÔNG chèn vào "Báo cáo thảo luận" hay "Đánh giá".
     2. Mỗi nội dung NLS PHẢI kèm chú thích MỞ NGOẶC chỉ số NLS đã trích xuất từ PPCT.
-       Ví dụ: <red>- Hướng dẫn HS sử dụng MTCT... (3.4NC1a).</red>
+       Ví dụ: <red>- Sử dụng MTCT để tính giá trị (3.4NC1a).</red>
     3. Nội dung NLS phải PHÙ HỢP với nội dung hoạt động gốc, CƠ BẢN và THỰC TẾ.
     4. ĐÚNG, ĐỦ: chỉ sinh các NLS đã trích xuất từ PPCT, KHÔNG phát sinh NLS ngoài luồng.
     5. TẤT CẢ nội dung NLS phải nằm trong thẻ <red>...</red> (hiển thị MÀU ĐỎ, font Times New Roman).
     6. Phân bổ ĐỀU các chỉ số NLS vào các Hoạt động khác nhau — mỗi Hoạt động tích hợp 1-2 chỉ số.
     7. KHÔNG tạo Hoạt động NLS riêng biệt — chỉ dùng marker CHUYỂN_GIAO/THỰC_HIỆN (khi d) có bảng) hoặc BƯỚC_1..4 (khi d) có Bước dạng văn bản).
-    8. VẪN sinh ===NLS_MỤC_TIÊU=== cho phần I. Mục tiêu như bình thường; khối này phải liệt kê ĐẦY ĐỦ, NGUYÊN VĂN toàn bộ NLS của đúng hàng PPCT, để làm danh mục đối chiếu cho các hoạt động.
+    8. VẪN sinh ===NLS_MỤC_TIÊU=== cho phần I. Mục tiêu như bình thường; khối này phải liệt kê ĐẦY ĐỦ, NGUYÊN VĂN (COPY Y HỆT) toàn bộ NLS của đúng hàng PPCT, để làm danh mục đối chiếu cho các hoạt động.
     9. Bước 1-4 phải bám đúng nội dung từng bước trong giáo án; phân bổ nội dung vào bước phù hợp, không dồn toàn bộ lên đầu mục d).
     10. MỖI dòng NLS trong hoạt động phải kết thúc bằng chú thích trong ngoặc theo đúng mã NLS đã trích xuất từ PPCT, ví dụ: (3.4NC1a). Không dùng mã tự tạo, không bỏ chú thích.
-    11. MỌI biểu thức Toán học phải được nhận dạng và viết bằng LaTeX chuẩn, bọc trong dấu $ ở cả giữa dòng và dòng riêng; không chuyển sang Unicode, MathML, OMML, Equation hoặc ảnh nếu LaTeX biểu diễn được.
+    11. 🚨 MÔ TẢ NĂNG LỰC TRONG HOẠT ĐỘNG PHẢI DÙNG ĐÚNG CÂU CHỮ TỪ PPCT. Không được diễn giải, mở rộng, hay viết lại. CHỈ KHI KHÔNG CÓ PPCT mới được sáng tạo mô tả.
+    12. MỌI biểu thức Toán học phải được nhận dạng và viết bằng LaTeX chuẩn, bọc trong dấu $ ở cả giữa dòng và dòng riêng; không chuyển sang Unicode, MathML, OMML, Equation hoặc ảnh nếu LaTeX biểu diễn được.
     =========================================================
     `;
   }
