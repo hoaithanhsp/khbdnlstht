@@ -24,6 +24,8 @@ export interface DocxXmlAddition {
   searchPatterns?: string[];
   /** Chế độ KTD: nhãn ô cột trái, ví dụ ["Chuyển giao"] hoặc ["Thực hiện"]. */
   cellLabelPatterns?: string[];
+  /** Phạm vi hoạt động và pattern đích cho marker Bước 1..4. */
+  scopePatterns?: string[];
   anchorId?: string;
   findNextTableCell?: boolean;
 }
@@ -186,15 +188,20 @@ const findParagraphForAddition = (
     const m = /^DOCX_P_(\d+)$/.exec(addition.anchorId);
     return m ? paragraphs[Number(m[1]) - 1] : undefined;
   }
-  const patterns = (addition.searchPatterns || []).map(normalizeText).filter(Boolean);
 
-  // Ưu tiên tiêu đề (ngoài bảng, bắt đầu bằng pattern), sau đó mới tìm lỏng.
+  const patterns = (addition.searchPatterns || []).map(normalizeText).filter(Boolean);
+  const scope = addition.scopePatterns ? findActivityScope(paragraphs, addition.scopePatterns) : undefined;
+  const from = scope?.start ?? 0;
+  const to = scope?.end ?? Number.MAX_SAFE_INTEGER;
+  const candidates = paragraphs.filter((p) => p.start >= from && p.start < to);
+
+  // Marker Bước 1..4 có phạm vi hoạt động riêng; không được bắt lại tiêu đề hoạt động.
   for (const pattern of patterns) {
-    const hit = paragraphs.find((p) => !p.inTable && normalizeText(p.text).startsWith(pattern));
+    const hit = candidates.find((p) => normalizeText(p.text).startsWith(pattern));
     if (hit) return hit;
   }
   for (const pattern of patterns) {
-    const hit = paragraphs.find((p) => normalizeText(p.text).includes(pattern));
+    const hit = candidates.find((p) => normalizeText(p.text).includes(pattern));
     if (hit) return hit;
   }
   return undefined;

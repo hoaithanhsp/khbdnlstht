@@ -130,3 +130,45 @@ assert.ok(ktdOutputXml.indexOf('NLS 2.1 (3.4NC1a)') < ktdOutputXml.indexOf('HS t
 assert.ok(ktdOutputXml.indexOf('HS thực hiện nhiệm vụ 3.4.') < ktdOutputXml.indexOf('NLS 3.4 (1.2NC1a)'));
 assert.ok(ktdOutputXml.indexOf('NLS 3.4 (1.2NC1a)') < ktdOutputXml.lastIndexOf('</w:tc>'));
 console.log('KTD XML Injection: inserted scoped activities into their matching table cells.');
+
+
+const stepDocumentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p><w:r><w:t>Hoạt động 4: Luyện tập</w:t></w:r></w:p>
+    <w:p><w:r><w:t>d) Tổ chức thực hiện:</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Bước 1: Giao nhiệm vụ</w:t></w:r></w:p>
+    <w:p><w:r><w:t>- GV nêu nhiệm vụ gốc.</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Bước 2: Thực hiện nhiệm vụ</w:t></w:r></w:p>
+    <w:p><w:r><w:t>- HS thực hiện nhiệm vụ gốc.</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Bước 3: Báo cáo, thảo luận</w:t></w:r></w:p>
+    <w:p><w:r><w:t>- HS báo cáo kết quả.</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Bước 4: Kết luận, nhận định</w:t></w:r></w:p>
+    <w:p><w:r><w:t>- GV kết luận.</w:t></w:r></w:p>
+    <w:p><w:r><w:t>Hoạt động 5: Vận dụng</w:t></w:r></w:p>
+    <w:sectPr/>
+  </w:body>
+</w:document>`;
+const stepZip = new JSZip();
+stepZip.file('[Content_Types].xml', contentTypesXml);
+stepZip.file('word/document.xml', stepDocumentXml);
+const stepBytes = await stepZip.generateAsync({ type: 'uint8array' });
+const stepArrayBuffer = stepBytes.buffer.slice(stepBytes.byteOffset, stepBytes.byteOffset + stepBytes.byteLength) as ArrayBuffer;
+const stepResult = await injectAdditionsIntoDocx(stepArrayBuffer, [
+  { marker: 'NLS_HOẠT_ĐỘNG_4_BƯỚC_1', scopePatterns: ['Hoạt động 4'], searchPatterns: ['Bước 1:'], contentXml: '<w:p><w:r><w:t>NLS bước 1 (1.1NC1a)</w:t></w:r></w:p>' },
+  { marker: 'NLS_HOẠT_ĐỘNG_4_BƯỚC_2', scopePatterns: ['Hoạt động 4'], searchPatterns: ['Bước 2:'], contentXml: '<w:p><w:r><w:t>NLS bước 2 (2.4NC1a)</w:t></w:r></w:p>' },
+  { marker: 'NLS_HOẠT_ĐỘNG_4_BƯỚC_3', scopePatterns: ['Hoạt động 4'], searchPatterns: ['Bước 3:'], contentXml: '<w:p><w:r><w:t>NLS bước 3 (3.1NC1a)</w:t></w:r></w:p>' },
+  { marker: 'NLS_HOẠT_ĐỘNG_4_BƯỚC_4', scopePatterns: ['Hoạt động 4'], searchPatterns: ['Bước 4:'], contentXml: '<w:p><w:r><w:t>NLS bước 4 (5.3NC1a)</w:t></w:r></w:p>' },
+]);
+assert.equal(stepResult.insertedCount, 4);
+assert.deepEqual(stepResult.fallbackMarkers, []);
+const stepOutputZip = await JSZip.loadAsync(await stepResult.blob.arrayBuffer());
+const stepOutputXml = await stepOutputZip.file('word/document.xml')!.async('string');
+assert.ok(stepOutputXml.indexOf('Bước 1: Giao nhiệm vụ') < stepOutputXml.indexOf('NLS bước 1 (1.1NC1a)'));
+assert.ok(stepOutputXml.indexOf('NLS bước 1 (1.1NC1a)') < stepOutputXml.indexOf('Bước 2: Thực hiện nhiệm vụ'));
+assert.ok(stepOutputXml.indexOf('Bước 2: Thực hiện nhiệm vụ') < stepOutputXml.indexOf('NLS bước 2 (2.4NC1a)'));
+assert.ok(stepOutputXml.indexOf('NLS bước 2 (2.4NC1a)') < stepOutputXml.indexOf('Bước 3: Báo cáo, thảo luận'));
+assert.ok(stepOutputXml.indexOf('Bước 3: Báo cáo, thảo luận') < stepOutputXml.indexOf('NLS bước 3 (3.1NC1a)'));
+assert.ok(stepOutputXml.indexOf('NLS bước 3 (3.1NC1a)') < stepOutputXml.indexOf('Bước 4: Kết luận, nhận định'));
+assert.ok(stepOutputXml.indexOf('Bước 4: Kết luận, nhận định') < stepOutputXml.indexOf('NLS bước 4 (5.3NC1a)'));
+console.log('Step XML Injection: inserted competence content after the matching Bước 1-4 headings.');

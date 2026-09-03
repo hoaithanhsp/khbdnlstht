@@ -152,6 +152,7 @@ NGUYÊN TẮC:
    - CÁCH 1 (ƯU TIÊN) — CẤY VÀO d) TỔ CHỨC THỰC HIỆN:
      Chèn nội dung năng lực VÀO BÊN TRONG mục d) Tổ chức thực hiện của Hoạt động ĐÃ CÓ SẴN. Nếu hoạt động có bảng, chèn vào đúng ô giáo viên/học sinh của bảng, không tạo bảng mới và không đẩy xuống cuối tài liệu.
      Dùng marker ===NLS_HOẠT_ĐỘNG_X_TỔ_CHỨC===; với bảng dùng ===NLS_HOẠT_ĐỘNG_X_CHUYỂN_GIAO=== hoặc ===NLS_HOẠT_ĐỘNG_X_THỰC_HIỆN=== để chèn đúng ô.
+      Nếu mục d) có Bước 1, 2, 3, 4, phải sinh marker riêng ===NLS_HOẠT_ĐỘNG_X_BƯỚC_1=== đến ===NLS_HOẠT_ĐỘNG_X_BƯỚC_4=== và chèn sau đúng tiêu đề từng bước, không dồn lên đầu mục d).
      Nội dung phải KHỚP VỚI TIẾN TRÌNH và NỘI DUNG hoạt động gốc, và ghi kèm mã chỉ số NLS cạnh hành động của học sinh.
 
    - CÁCH 2 — TẠO HOẠT ĐỘNG MỚI ĐỘC LẬP / SECTION MỚI (Phiếu học tập, Game, AI phản biện):

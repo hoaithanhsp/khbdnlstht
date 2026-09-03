@@ -550,6 +550,8 @@ ${usesSeparateFullBilingualPass
     📌 MARKER SỬ DỤNG:
     - Để chèn vào ô "Chuyển giao" của Hoạt động X: ===NLS_HOẠT_ĐỘNG_X_CHUYỂN_GIAO===
     - Để chèn vào ô "Thực hiện" của Hoạt động X: ===NLS_HOẠT_ĐỘNG_X_THỰC_HIỆN===
+     - Nếu mục d) có Bước 1, 2, 3, 4, phải sinh marker riêng cho từng bước: ===NLS_HOẠT_ĐỘNG_X_BƯỚC_1===, ===NLS_HOẠT_ĐỘNG_X_BƯỚC_2===, ===NLS_HOẠT_ĐỘNG_X_BƯỚC_3===, ===NLS_HOẠT_ĐỘNG_X_BƯỚC_4===. Không dồn nội dung các bước vào marker hoạt động chung.
+     - Marker Bước phải bám đúng số hoạt động trong tiêu đề giáo án; chỉ tạo Bước nào thực sự xuất hiện trong mục d) của hoạt động đó.
     - X là SỐ HOẠT ĐỘNG đúng như tiêu đề giáo án gốc. Với hoạt động hai cấp, thay dấu chấm bằng gạch dưới, ví dụ: ===NLS_HOẠT_ĐỘNG_2_1_CHUYỂN_GIAO=== hoặc ===NLS_HOẠT_ĐỘNG_3_4_THỰC_HIỆN===.
     - Chỉ tạo marker cho hoạt động thực sự có bảng d) Tổ chức thực hiện chứa hàng "Chuyển giao" và/hoặc "Thực hiện" trong giáo án gốc.
 
@@ -573,8 +575,9 @@ ${usesSeparateFullBilingualPass
     6. Phân bổ ĐỀU các chỉ số NLS vào các Hoạt động khác nhau — mỗi Hoạt động tích hợp 1-2 chỉ số.
     7. KHÔNG tạo Hoạt động NLS riêng biệt — chỉ dùng marker CHUYỂN_GIAO và THỰC_HIỆN.
     8. VẪN sinh ===NLS_MỤC_TIÊU=== cho phần I. Mục tiêu như bình thường; khối này phải liệt kê ĐẦY ĐỦ, NGUYÊN VĂN toàn bộ NLS của đúng hàng PPCT, để làm danh mục đối chiếu cho các hoạt động.
-    9. MỖI dòng NLS trong hoạt động phải kết thúc bằng chú thích trong ngoặc theo đúng mã NLS đã trích xuất từ PPCT, ví dụ: (3.4NC1a). Không dùng mã tự tạo, không bỏ chú thích.
-    10. Không dùng LaTeX hay dấu $...$ trong khối KTD. Viết ký hiệu toán bằng Unicode thuần: √10, x² ≤ 0, Δ, ≠, ≥, π, ∈.
+    9. Bước 1-4 phải bám đúng nội dung từng bước trong giáo án; phân bổ nội dung vào bước phù hợp, không dồn toàn bộ lên đầu mục d).
+    10. MỖI dòng NLS trong hoạt động phải kết thúc bằng chú thích trong ngoặc theo đúng mã NLS đã trích xuất từ PPCT, ví dụ: (3.4NC1a). Không dùng mã tự tạo, không bỏ chú thích.
+    11. Không dùng LaTeX hay dấu $...$ trong khối KTD. Viết ký hiệu toán bằng Unicode thuần: √10, x² ≤ 0, Δ, ≠, ≥, π, ∈.
     =========================================================
     `;
   }

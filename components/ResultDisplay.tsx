@@ -38,6 +38,7 @@ interface NLSSection {
   content: string;
   searchPatterns: string[]; // Các pattern để tìm trong file gốc
   cellLabelPatterns?: string[]; // KTD: nhãn ô cột trái
+  scopePatterns?: string[]; // Phạm vi hoạt động cho marker Bước 1..4
   anchorId?: string;
   findNextTableCell?: boolean; // KTD: tìm ô nội dung bên phải
 }
@@ -61,6 +62,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       // Xác định search patterns dựa trên marker
       let searchPatterns: string[] = [];
       let cellLabelPatterns: string[] | undefined;
+      let scopePatterns: string[] | undefined;
 
       if (prefix === 'BI') {
         sections.push({
@@ -157,30 +159,17 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
               '* Mục tiêu', '- Mục tiêu'
             ];
           } else if (subPart === 'BƯỚC_1') {
-            searchPatterns = [
-              ...actPatterns,
-              'Bước 1:', 'Bước 1.', 'Bước 1 ', 'bước 1',
-              'Giao nhiệm vụ', 'Chuyển giao nhiệm vụ', 'Chuyển giao'
-            ];
+            scopePatterns = actPatterns;
+            searchPatterns = ['Bước 1:', 'Bước 1.', 'Bước 1 ', 'bước 1', 'Giao nhiệm vụ', 'Chuyển giao nhiệm vụ', 'Chuyển giao'];
           } else if (subPart === 'BƯỚC_2') {
-            searchPatterns = [
-              ...actPatterns,
-              'Bước 2:', 'Bước 2.', 'Bước 2 ', 'bước 2',
-              'Thực hiện nhiệm vụ', 'HS thực hiện'
-            ];
+            scopePatterns = actPatterns;
+            searchPatterns = ['Bước 2:', 'Bước 2.', 'Bước 2 ', 'bước 2', 'Thực hiện nhiệm vụ', 'HS thực hiện'];
           } else if (subPart === 'BƯỚC_3') {
-            searchPatterns = [
-              ...actPatterns,
-              'Bước 3:', 'Bước 3.', 'Bước 3 ', 'bước 3',
-              'Báo cáo', 'Thảo luận', 'Trình bày', 'báo cáo, thảo luận'
-            ];
+            scopePatterns = actPatterns;
+            searchPatterns = ['Bước 3:', 'Bước 3.', 'Bước 3 ', 'bước 3', 'Báo cáo', 'Thảo luận', 'Trình bày', 'báo cáo, thảo luận'];
           } else if (subPart === 'BƯỚC_4' || subPart === 'KẾT_LUẬN') {
-            searchPatterns = [
-              ...actPatterns,
-              'Bước 4:', 'Bước 4.', 'Bước 4 ', 'bước 4',
-              'Kết luận', 'Nhận định', 'Đánh giá', 'kết luận, nhận định',
-              'Kết luận, nhận định'
-            ];
+            scopePatterns = actPatterns;
+            searchPatterns = ['Bước 4:', 'Bước 4.', 'Bước 4 ', 'bước 4', 'Kết luận', 'Nhận định', 'Đánh giá', 'kết luận, nhận định', 'Kết luận, nhận định'];
           } else if (subPart === 'CHUYỂN_GIAO') {
             searchPatterns = actPatterns;
             cellLabelPatterns = ['Chuyển giao', 'Giao nhiệm vụ'];
@@ -386,6 +375,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
         content: sectionContent,
         searchPatterns,
         cellLabelPatterns,
+        scopePatterns,
         findNextTableCell: Boolean(cellLabelPatterns),
       });
     }
@@ -553,6 +543,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
         searchPatterns: section.searchPatterns,
         findNextTableCell: section.findNextTableCell,
         cellLabelPatterns: section.cellLabelPatterns,
+        scopePatterns: section.scopePatterns,
         contentXml: convertMarkdownToWordXml(
           section.content,
           section.prefix === 'BI' ? 'bilingual' : 'addition'
