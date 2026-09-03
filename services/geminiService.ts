@@ -529,37 +529,47 @@ ${usesSeparateFullBilingualPass
   if (options.includeMathKTD) {
     mathKTDContext = `
     =========================================================
-    📐 CHẾ ĐỘ TOÁN KTD — TÍCH HỢP NLS VÀO BẢNG d) TỔ CHỨC THỰC HIỆN:
+    📐 CHẾ ĐỘ TOÁN KTD — TÍCH HỢP NLS VÀO Ô BẢNG d) TỔ CHỨC THỰC HIỆN:
 
-    Khi chế độ Toán KTD được bật, TẤT CẢ nội dung NLS bổ sung cho mỗi Hoạt động PHẢI được tích hợp
-    TRỰC TIẾP VÀO MỤC d) Tổ chức thực hiện theo MẪU BẢNG 3 CỘT đặc biệt.
+    Khi chế độ Toán KTD được bật, nội dung NLS sẽ được CHÈN TRỰC TIẾP VÀO CUỐI Ô BẢNG có sẵn
+    trong mục d) Tổ chức thực hiện. KHÔNG tạo bảng mới, KHÔNG tạo cột mới.
 
-    📋 MẪU BẢNG d) TỔ CHỨC THỰC HIỆN (3 CỘT) — NGHIÊM NGẶT:
-    |          | Nội dung gốc (giữ nguyên)   | Nội dung NLS bổ sung (CỘT PHẢI - MÀU ĐỎ) |
-    |----------|----------------------------|-----------------------------------------|
-    | Chuyển giao | - GV giao nhiệm vụ cho HS... | <red>- Hướng dẫn HS sử dụng MTCT (chức năng CALC/Table) để kiểm tra nhanh... (mã_NLS_từ_PPCT).</red> |
-    | Thực hiện   | - HS tiếp nhận nhiệm vụ...   | <red>- HS thực hành bấm phím CALC trên máy tính Casio fx-580VNX để thử... (mã_NLS_từ_PPCT).</red> |
-    | Báo cáo thảo luận | - Đại diện nhóm HS xung phong... | |
-    | Đánh giá, nhận xét, tổng hợp | - GV nhận xét thái độ... | |
+    📋 CÁCH HOẠT ĐỘNG:
+    Bảng gốc trong giáo án đã có sẵn 2 cột:
+    | Chuyển giao | - GV giao nhiệm vụ cho HS... |
+    | Thực hiện   | - HS tiếp nhận nhiệm vụ...   |
+    | Báo cáo thảo luận | - Đại diện nhóm...    |
+    | Đánh giá, nhận xét | - GV nhận xét...     |
+
+    → Nội dung NLS sẽ được THÊM VÀO CUỐI ô bên phải (cột nội dung) của hàng "Chuyển giao" và "Thực hiện".
+    → Kết quả sau khi chèn:
+    | Chuyển giao | - GV giao nhiệm vụ cho HS...<br><red>- Hướng dẫn HS dùng MTCT... (3.4NC1a).</red> |
+    | Thực hiện   | - HS tiếp nhận nhiệm vụ...<br><red>- HS thực hành bấm phím CALC... (3.4NC1a).</red> |
+
+    📌 MARKER SỬ DỤNG:
+    - Để chèn vào ô "Chuyển giao" của Hoạt động X: ===NLS_HOẠT_ĐỘNG_X_CHUYỂN_GIAO===
+    - Để chèn vào ô "Thực hiện" của Hoạt động X: ===NLS_HOẠT_ĐỘNG_X_THỰC_HIỆN===
+
+    📝 VÍ DỤ OUTPUT ĐÚNG:
+    ===NLS_HOẠT_ĐỘNG_1_CHUYỂN_GIAO===
+    <red>- Hướng dẫn HS sử dụng MTCT (chức năng CALC/Table) để kiểm tra nhanh tính đúng sai của mệnh đề chứa biến với các giá trị cụ thể (3.4NC1a).</red>
+    <red>Ví dụ thao tác MTCT: Nhập biểu thức 2X + 1 vào màn hình CALC -> nhập X = 4 ấn = nhận kết quả 9.</red>
+    ===END===
+
+    ===NLS_HOẠT_ĐỘNG_1_THỰC_HIỆN===
+    <red>- HS thực hành bấm phím CALC trên máy tính Casio fx-580VNX để thử các giá trị và rút ra kết luận tính chân lý của mệnh đề (3.4NC1a).</red>
+    ===END===
 
     📌 QUY TẮC BẮT BUỘC CHO CHẾ ĐỘ TOÁN KTD:
-    1. Nội dung NLS chỉ nằm ở CỘT BÊN PHẢI (cột thứ 3) của hàng "Chuyển giao" và "Thực hiện".
-    2. Hàng "Báo cáo thảo luận" và "Đánh giá, nhận xét, tổng hợp" KHÔNG có cột phải NLS (để trống).
-    3. Mỗi nội dung NLS bổ sung PHẢI kèm chú thích MỞ NGOẶC chỉ số NLS đã trích xuất từ PPCT.
+    1. CHỈ chèn vào hàng "Chuyển giao" và "Thực hiện". KHÔNG chèn vào "Báo cáo thảo luận" hay "Đánh giá".
+    2. Mỗi nội dung NLS PHẢI kèm chú thích MỞ NGOẶC chỉ số NLS đã trích xuất từ PPCT.
        Ví dụ: <red>- Hướng dẫn HS sử dụng MTCT... (3.4NC1a).</red>
-    4. Nội dung NLS phải PHÙ HỢP với nội dung hoạt động gốc, CƠ BẢN và THỰC TẾ.
-    5. ĐÚNG, ĐỦ: chỉ sinh các NLS đã trích xuất từ PPCT, KHÔNG phát sinh NLS ngoài luồng.
-    6. TẤT CẢ nội dung NLS bổ sung phải nằm trong thẻ <red>...</red> (hiển thị MÀU ĐỎ, font Times New Roman).
-    7. Phân bổ ĐỀU các chỉ số NLS vào các Hoạt động khác nhau — mỗi Hoạt động tích hợp 1-2 chỉ số NLS.
-    8. KHÔNG tạo Hoạt động NLS riêng biệt — chỉ tích hợp vào cột phải của bảng d) Tổ chức thực hiện.
-
-    📝 VÍ DỤ CỤ THỂ CÁCH SINH CỘT PHẢI:
-    Hàng Chuyển giao — cột phải:
-    <red>- Hướng dẫn HS sử dụng MTCT (chức năng CALC/Table) để kiểm tra nhanh tính đúng sai của mệnh đề chứa biến với các giá trị cụ thể (3.4NC1a).
-     Ví dụ thao tác MTCT: Nhập biểu thức 2X + 1 vào màn hình CALC -> nhập X = 4 ấn = nhận kết quả 9 (hợp số -> mệnh đề sai khi n = 4).</red>
-
-    Hàng Thực hiện — cột phải:
-    <red>- HS thực hành bấm phím CALC trên máy tính Casio fx-580VNX để thử các giá trị và rút ra kết luận tính chân lý của mệnh đề (3.4NC1a).</red>
+    3. Nội dung NLS phải PHÙ HỢP với nội dung hoạt động gốc, CƠ BẢN và THỰC TẾ.
+    4. ĐÚNG, ĐỦ: chỉ sinh các NLS đã trích xuất từ PPCT, KHÔNG phát sinh NLS ngoài luồng.
+    5. TẤT CẢ nội dung NLS phải nằm trong thẻ <red>...</red> (hiển thị MÀU ĐỎ, font Times New Roman).
+    6. Phân bổ ĐỀU các chỉ số NLS vào các Hoạt động khác nhau — mỗi Hoạt động tích hợp 1-2 chỉ số.
+    7. KHÔNG tạo Hoạt động NLS riêng biệt — chỉ dùng marker CHUYỂN_GIAO và THỰC_HIỆN.
+    8. VẪN sinh ===NLS_MỤC_TIÊU=== cho phần I. Mục tiêu như bình thường.
     =========================================================
     `;
   }

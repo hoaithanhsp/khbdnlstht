@@ -176,6 +176,29 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
               'Kết luận', 'Nhận định', 'Đánh giá', 'kết luận, nhận định',
               'Kết luận, nhận định'
             ];
+          } else if (subPart === 'CHUYỂN_GIAO') {
+            // KTD mode: tìm NỘI DUNG ô bên phải hàng "Chuyển giao"
+            // Ưu tiên match cụm từ phổ biến trong ô nội dung (cột phải), tránh match label (cột trái)
+            searchPatterns = [
+              ...actPatterns,
+              'GV giao nhiệm vụ', 'giao nhiệm vụ cho HS', 'Giáo viên giao nhiệm vụ',
+              'GV yêu cầu', 'yêu cầu HS', 'GV nêu vấn đề', 'GV đặt câu hỏi',
+              'GV chiếu', 'GV trình chiếu', 'GV giới thiệu', 'GV hướng dẫn',
+              'GV phát phiếu', 'GV chia nhóm', 'Giáo viên yêu cầu',
+              'Chuyển giao nhiệm vụ', 'Giao nhiệm vụ',
+              'd) Tổ chức thực hiện', 'Tổ chức thực hiện'
+            ];
+          } else if (subPart === 'THỰC_HIỆN') {
+            // KTD mode: tìm NỘI DUNG ô bên phải hàng "Thực hiện"
+            searchPatterns = [
+              ...actPatterns,
+              'HS tiếp nhận nhiệm vụ', 'tiếp nhận nhiệm vụ', 'Học sinh tiếp nhận',
+              'HS thực hiện', 'Học sinh thực hiện', 'HS làm việc',
+              'HS đọc', 'HS suy nghĩ', 'HS trao đổi', 'HS thảo luận nhóm',
+              'HS nghiên cứu', 'HS quan sát', 'HS tìm hiểu',
+              'suy nghĩ độc lập', 'tích cực trao đổi',
+              'Thực hiện nhiệm vụ'
+            ];
           } else {
             // Fallback cho HOẠT_ĐỘNG_X chung (không có VỊ_TRÍ cụ thể)
             searchPatterns = actPatterns;
