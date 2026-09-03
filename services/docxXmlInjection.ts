@@ -13,8 +13,6 @@ interface WordParagraphMatch {
   text: string;
   inTable: boolean;
   hasMathOrOle: boolean;
-  tableCellStart: number;  // Vị trí <w:tc mở gần nhất
-  tableRowStart: number;   // Vị trí <w:tr mở gần nhất
 }
 
 export interface DocxXmlAddition {
@@ -64,7 +62,7 @@ const normalizeText = (value: string): string => {
 
 const extractParagraphText = (paragraphXml: string): string => {
   const textParts: string[] = [];
-  const textRegex = /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g;
+  const textRegex = /<w:t(?:\s[^>]*)?>([\\s\\S]*?)<\/w:t>/g;
   let textMatch: RegExpExecArray | null;
 
   while ((textMatch = textRegex.exec(paragraphXml)) !== null) {
@@ -85,9 +83,6 @@ const getWordParagraphs = (documentXml: string): WordParagraphMatch[] => {
     const xml = paragraphMatch[0];
     const lastTableCellOpen = documentXml.lastIndexOf('<w:tc', start);
     const lastTableCellClose = documentXml.lastIndexOf('</w:tc>', start);
-    const lastTableRowOpen = documentXml.lastIndexOf('<w:tr', start);
-    const lastTableRowClose = documentXml.lastIndexOf('</w:tr>', start);
-    const isInTable = lastTableCellOpen > lastTableCellClose;
 
     paragraphs.push({
       id: `DOCX_P_${String(paragraphIndex + 1).padStart(4, '0')}`,
@@ -96,10 +91,8 @@ const getWordParagraphs = (documentXml: string): WordParagraphMatch[] => {
       end: start + xml.length,
       xml,
       text: extractParagraphText(xml),
-      inTable: isInTable,
+      inTable: lastTableCellOpen > lastTableCellClose,
       hasMathOrOle: /<(?:m:oMath|m:oMathPara|w:object|o:OLEObject)\b/.test(xml),
-      tableCellStart: isInTable ? lastTableCellOpen : -1,
-      tableRowStart: (lastTableRowOpen > lastTableRowClose) ? lastTableRowOpen : -1,
     });
 
     paragraphIndex += 1;
@@ -136,6 +129,10 @@ export const extractDocxTextAnchors = async (arrayBuffer: ArrayBuffer): Promise<
     }));
 };
 
+/**
+ * Tìm paragraph phù hợp cho nội dung bổ sung (dùng cho cách chèn thông thường).
+ * KHÔNG xử lý findNextTableCell — logic đó nằm ở hàm riêng.
+ */
 const findParagraphForAddition = (
   paragraphs: WordParagraphMatch[],
   addition: DocxXmlAddition
@@ -152,33 +149,117 @@ const findParagraphForAddition = (
 
   for (const pattern of normalizedPatterns) {
     const paragraph = paragraphs.find((candidate) => normalizeText(candidate.text).includes(pattern));
-    if (!paragraph) continue;
-
-    // KTD mode: khi tìm thấy match trong bảng, nhảy sang ô kế tiếp (cột nội dung)
-    if (addition.findNextTableCell && paragraph.inTable) {
-      const currentCellStart = paragraph.tableCellStart;
-      const currentRowStart = paragraph.tableRowStart;
-
-      // Tìm paragraph CUỐI CÙNG trong ô kế tiếp (cùng <w:tr>)
-      // Ô kế tiếp = <w:tc> khác có cùng <w:tr>
-      const nextCellParagraphs = paragraphs.filter((p) =>
-        p.inTable &&
-        p.tableRowStart === currentRowStart &&
-        p.tableCellStart > currentCellStart &&
-        p.text.length > 0
-      );
-
-      if (nextCellParagraphs.length > 0) {
-        // Trả về paragraph CUỐI CÙNG trong ô nội dung → chèn vào cuối ô
-        return nextCellParagraphs[nextCellParagraphs.length - 1];
-      }
-    }
-
-    return paragraph;
+    if (paragraph) return paragraph;
   }
 
   return undefined;
 };
+
+/**
+ * KTD MODE: Dò cấu trúc XML bảng trực tiếp.
+ * 
+ * Chiến lược:
+ * 1. Tìm paragraph chứa label (VD: "Chuyển giao") trong ô bên trái
+ * 2. Từ vị trí label paragraph, tìm </w:tc> đóng ô label
+ * 3. Tìm <w:tc tiếp theo (ô nội dung bên phải)
+ * 4. Kiểm tra ô nội dung vẫn trong cùng <w:tr> (không có </w:tr> ở giữa)
+ * 5. Tìm </w:tc> đóng ô nội dung
+ * 6. Trả về vị trí chèn = ngay trước </w:tc> đóng ô nội dung
+ * 
+ * Kết quả: nội dung <w:p> mới nằm BÊN TRONG ô nội dung, cuối cùng trong ô.
+ */
+const findTableCellInsertionPoint = (
+  documentXml: string,
+  paragraphs: WordParagraphMatch[],
+  addition: DocxXmlAddition
+): number | undefined => {
+  // Bước 1: Tìm paragraph chứa label
+  const normalizedPatterns = (addition.searchPatterns || [])
+    .map(normalizeText)
+    .filter(Boolean);
+
+  let labelParagraph: WordParagraphMatch | undefined;
+  for (const pattern of normalizedPatterns) {
+    // Chỉ tìm trong paragraphs thuộc bảng
+    labelParagraph = paragraphs.find(
+      (candidate) => candidate.inTable && normalizeText(candidate.text).includes(pattern)
+    );
+    if (labelParagraph) break;
+  }
+
+  if (!labelParagraph) {
+    console.warn(`[KTD] Không tìm thấy label "${addition.searchPatterns?.[0]}" trong bảng.`);
+    return undefined;
+  }
+
+  console.log(`[KTD] Tìm thấy label "${labelParagraph.text}" tại vị trí ${labelParagraph.start}`);
+
+  // Bước 2: Từ cuối label paragraph, tìm </w:tc> (đóng ô label)
+  const labelTcEnd = documentXml.indexOf('</w:tc>', labelParagraph.end);
+  if (labelTcEnd < 0) {
+    console.warn('[KTD] Không tìm thấy </w:tc> sau label paragraph.');
+    return undefined;
+  }
+
+  // Bước 3: Tìm <w:tc tiếp theo (ô nội dung bên phải)
+  const afterLabelTcEnd = labelTcEnd + '</w:tc>'.length;
+  const contentTcStart = documentXml.indexOf('<w:tc', afterLabelTcEnd);
+  if (contentTcStart < 0) {
+    console.warn('[KTD] Không tìm thấy ô nội dung <w:tc> tiếp theo.');
+    return undefined;
+  }
+
+  // Bước 4: Kiểm tra ô nội dung vẫn trong cùng <w:tr> (không bị nhảy sang hàng khác)
+  const trEndBetween = documentXml.indexOf('</w:tr>', afterLabelTcEnd);
+  if (trEndBetween >= 0 && trEndBetween < contentTcStart) {
+    console.warn('[KTD] Ô nội dung nằm ở hàng khác — bỏ qua.');
+    return undefined;
+  }
+
+  // Bước 5: Tìm </w:tc> đóng ô nội dung
+  // Cần xử lý trường hợp ô nội dung có thể chứa bảng con (hiếm nhưng phải xét)
+  // Đơn giản: đếm cặp <w:tc> / </w:tc> lồng nhau
+  let depth = 1;
+  let searchPos = contentTcStart + '<w:tc'.length;
+  let contentTcEnd = -1;
+
+  while (depth > 0 && searchPos < documentXml.length) {
+    const nextOpen = documentXml.indexOf('<w:tc', searchPos);
+    const nextClose = documentXml.indexOf('</w:tc>', searchPos);
+
+    if (nextClose < 0) break; // Không tìm thấy đóng → lỗi XML
+
+    if (nextOpen >= 0 && nextOpen < nextClose) {
+      // Mở trước đóng → bảng con, tăng depth
+      depth += 1;
+      searchPos = nextOpen + '<w:tc'.length;
+    } else {
+      // Đóng trước mở → giảm depth
+      depth -= 1;
+      if (depth === 0) {
+        contentTcEnd = nextClose;
+      }
+      searchPos = nextClose + '</w:tc>'.length;
+    }
+  }
+
+  if (contentTcEnd < 0) {
+    console.warn('[KTD] Không tìm thấy </w:tc> đóng ô nội dung.');
+    return undefined;
+  }
+
+  console.log(`[KTD] Sẽ chèn nội dung tại vị trí ${contentTcEnd} (trước </w:tc> của ô nội dung).`);
+
+  // Trả về vị trí chèn = ngay TRƯỚC </w:tc> đóng ô nội dung
+  return contentTcEnd;
+};
+
+// Kiểu đại diện cho mỗi điểm chèn (hợp nhất cả 2 chiến lược)
+interface InsertionPoint {
+  position: number;   // Vị trí chèn trong XML
+  contentXml: string;  // Nội dung XML cần chèn
+  marker: string;      // Marker gốc (debug)
+}
 
 export const injectAdditionsIntoDocx = async (
   originalArrayBuffer: ArrayBuffer,
@@ -190,31 +271,51 @@ export const injectAdditionsIntoDocx = async (
 
   const { zip, documentXml: originalDocumentXml } = await readDocumentXml(originalArrayBuffer);
   const paragraphs = getWordParagraphs(originalDocumentXml);
-  const additionsByParagraph = new Map<number, string[]>();
   const fallbackAdditions: DocxXmlAddition[] = [];
+  const insertionPoints: InsertionPoint[] = [];
 
   for (const addition of additions) {
-    const paragraph = findParagraphForAddition(paragraphs, addition);
-
-    if (!paragraph) {
-      fallbackAdditions.push(addition);
-      continue;
+    if (addition.findNextTableCell) {
+      // ========== KTD MODE: Dò XML trực tiếp ==========
+      const insertPos = findTableCellInsertionPoint(originalDocumentXml, paragraphs, addition);
+      if (insertPos !== undefined) {
+        insertionPoints.push({
+          position: insertPos,
+          contentXml: addition.contentXml,
+          marker: addition.marker,
+        });
+      } else {
+        fallbackAdditions.push(addition);
+      }
+    } else {
+      // ========== CHẾ ĐỘ THƯỜNG: Chèn sau paragraph ==========
+      const paragraph = findParagraphForAddition(paragraphs, addition);
+      if (paragraph) {
+        insertionPoints.push({
+          position: paragraph.end,
+          contentXml: addition.contentXml,
+          marker: addition.marker,
+        });
+      } else {
+        fallbackAdditions.push(addition);
+      }
     }
-
-    const current = additionsByParagraph.get(paragraph.paragraphIndex) || [];
-    current.push(addition.contentXml);
-    additionsByParagraph.set(paragraph.paragraphIndex, current);
   }
 
-  let documentXml = originalDocumentXml;
-  const targetParagraphs = [...additionsByParagraph.keys()]
-    .map((paragraphIndex) => paragraphs[paragraphIndex])
-    .filter(Boolean)
-    .sort((left, right) => right.end - left.end);
+  // Gộp các insertion cùng position (nhiều marker cùng chèn vào 1 vị trí)
+  const mergedInsertions = new Map<number, string>();
+  for (const ip of insertionPoints) {
+    const existing = mergedInsertions.get(ip.position) || '';
+    mergedInsertions.set(ip.position, existing + ip.contentXml);
+  }
 
-  for (const paragraph of targetParagraphs) {
-    const contentXml = additionsByParagraph.get(paragraph.paragraphIndex)?.join('') || '';
-    documentXml = `${documentXml.slice(0, paragraph.end)}${contentXml}${documentXml.slice(paragraph.end)}`;
+  // Sắp xếp từ SAU → TRƯỚC (đảm bảo offset không bị lệch khi chèn)
+  let documentXml = originalDocumentXml;
+  const sortedPositions = [...mergedInsertions.keys()].sort((a, b) => b - a);
+
+  for (const position of sortedPositions) {
+    const contentXml = mergedInsertions.get(position) || '';
+    documentXml = `${documentXml.slice(0, position)}${contentXml}${documentXml.slice(position)}`;
   }
 
   if (fallbackAdditions.length > 0) {

@@ -545,6 +545,14 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       `XML Injection: ${injectionResult.insertedCount}/${sections.length} khối đúng vị trí; ` +
       `${injectionResult.fallbackMarkers.length} khối chuyển xuống cuối tài liệu.`
     );
+    if (injectionResult.fallbackMarkers.length > 0) {
+      console.warn('Fallback markers:', injectionResult.fallbackMarkers);
+    }
+    // Log KTD sections cho debug
+    const ktdSections = sections.filter(s => s.findNextTableCell);
+    if (ktdSections.length > 0) {
+      console.log(`KTD: ${ktdSections.length} section(s) dùng findNextTableCell:`, ktdSections.map(s => s.marker));
+    }
     return injectionResult.blob;
   };
 
