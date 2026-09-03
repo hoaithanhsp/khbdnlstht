@@ -524,6 +524,46 @@ ${usesSeparateFullBilingualPass
     `;
   }
 
+  // Thêm context cho chế độ Toán KTD nếu được bật
+  let mathKTDContext = "";
+  if (options.includeMathKTD) {
+    mathKTDContext = `
+    =========================================================
+    📐 CHẾ ĐỘ TOÁN KTD — TÍCH HỢP NLS VÀO BẢNG d) TỔ CHỨC THỰC HIỆN:
+
+    Khi chế độ Toán KTD được bật, TẤT CẢ nội dung NLS bổ sung cho mỗi Hoạt động PHẢI được tích hợp
+    TRỰC TIẾP VÀO MỤC d) Tổ chức thực hiện theo MẪU BẢNG 3 CỘT đặc biệt.
+
+    📋 MẪU BẢNG d) TỔ CHỨC THỰC HIỆN (3 CỘT) — NGHIÊM NGẶT:
+    |          | Nội dung gốc (giữ nguyên)   | Nội dung NLS bổ sung (CỘT PHẢI - MÀU ĐỎ) |
+    |----------|----------------------------|-----------------------------------------|
+    | Chuyển giao | - GV giao nhiệm vụ cho HS... | <red>- Hướng dẫn HS sử dụng MTCT (chức năng CALC/Table) để kiểm tra nhanh... (mã_NLS_từ_PPCT).</red> |
+    | Thực hiện   | - HS tiếp nhận nhiệm vụ...   | <red>- HS thực hành bấm phím CALC trên máy tính Casio fx-580VNX để thử... (mã_NLS_từ_PPCT).</red> |
+    | Báo cáo thảo luận | - Đại diện nhóm HS xung phong... | |
+    | Đánh giá, nhận xét, tổng hợp | - GV nhận xét thái độ... | |
+
+    📌 QUY TẮC BẮT BUỘC CHO CHẾ ĐỘ TOÁN KTD:
+    1. Nội dung NLS chỉ nằm ở CỘT BÊN PHẢI (cột thứ 3) của hàng "Chuyển giao" và "Thực hiện".
+    2. Hàng "Báo cáo thảo luận" và "Đánh giá, nhận xét, tổng hợp" KHÔNG có cột phải NLS (để trống).
+    3. Mỗi nội dung NLS bổ sung PHẢI kèm chú thích MỞ NGOẶC chỉ số NLS đã trích xuất từ PPCT.
+       Ví dụ: <red>- Hướng dẫn HS sử dụng MTCT... (3.4NC1a).</red>
+    4. Nội dung NLS phải PHÙ HỢP với nội dung hoạt động gốc, CƠ BẢN và THỰC TẾ.
+    5. ĐÚNG, ĐỦ: chỉ sinh các NLS đã trích xuất từ PPCT, KHÔNG phát sinh NLS ngoài luồng.
+    6. TẤT CẢ nội dung NLS bổ sung phải nằm trong thẻ <red>...</red> (hiển thị MÀU ĐỎ, font Times New Roman).
+    7. Phân bổ ĐỀU các chỉ số NLS vào các Hoạt động khác nhau — mỗi Hoạt động tích hợp 1-2 chỉ số NLS.
+    8. KHÔNG tạo Hoạt động NLS riêng biệt — chỉ tích hợp vào cột phải của bảng d) Tổ chức thực hiện.
+
+    📝 VÍ DỤ CỤ THỂ CÁCH SINH CỘT PHẢI:
+    Hàng Chuyển giao — cột phải:
+    <red>- Hướng dẫn HS sử dụng MTCT (chức năng CALC/Table) để kiểm tra nhanh tính đúng sai của mệnh đề chứa biến với các giá trị cụ thể (3.4NC1a).
+     Ví dụ thao tác MTCT: Nhập biểu thức 2X + 1 vào màn hình CALC -> nhập X = 4 ấn = nhận kết quả 9 (hợp số -> mệnh đề sai khi n = 4).</red>
+
+    Hàng Thực hiện — cột phải:
+    <red>- HS thực hành bấm phím CALC trên máy tính Casio fx-580VNX để thử các giá trị và rút ra kết luận tính chân lý của mệnh đề (3.4NC1a).</red>
+    =========================================================
+    `;
+  }
+
   const bilingualContext = getBilingualContext(
     usesSeparateFullBilingualPass ? 'none' : options.bilingualMode,
     options.bilingualSection,
@@ -565,6 +605,7 @@ ${usesSeparateFullBilingualPass
     - Tích hợp năng lực AI: ${options.includeAICompetence ? 'Có' : 'Không'}
     - Tích hợp Giáo dục hòa nhập (GDHN): ${options.includeInclusionCompetence ? 'Có' : 'Không'}
     - Tích hợp Năng lực Ngoại ngữ (NLNN): ${options.includeForeignLanguage ? `Có — Trình độ ${options.foreignLanguageLevel}` : 'Không'}
+    - Chế độ Toán KTD (NLS vào cột phải bảng TCTH): ${options.includeMathKTD ? 'Có' : 'Không'}
     - Chế độ song ngữ: ${options.bilingualMode || 'none'}
     - Phần song ngữ giáo viên chỉ định: ${options.bilingualSection?.trim() || 'Không chỉ định; AI tự chọn nếu dùng chế độ một phần'}
 
@@ -631,6 +672,7 @@ ${usesSeparateFullBilingualPass
     ${aiCompetenceContext}
     ${gdhnCompetenceContext}
     ${nlnnCompetenceContext}
+    ${mathKTDContext}
     ${bilingualContext}
     ${contentMapContext}
     ${qualityControlContext}
@@ -672,6 +714,7 @@ ${usesSeparateFullBilingualPass
     ${aiCompetenceContext}
     ${gdhnCompetenceContext}
     ${nlnnCompetenceContext}
+    ${mathKTDContext}
     ${bilingualContext}
     ${contentMapContext}
     ${qualityControlContext}

@@ -5,7 +5,7 @@ import ContentInput from './components/ContentInput';
 import ResultDisplay from './components/ResultDisplay';
 import { Subject, OriginalDocxFile, BilingualMode, CEFRLevel, DisabilityType } from './types';
 import { generateNLSLessonPlan } from './services/geminiService';
-import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake, Globe } from 'lucide-react';
+import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake, Globe, Calculator } from 'lucide-react';
 import ApiKeyModal from './components/ApiKeyModal';
 import {
   DEFAULT_GEMINI_MODEL,
@@ -33,6 +33,7 @@ const App: React.FC = () => {
   const [foreignLanguageLevel, setForeignLanguageLevel] = useState<CEFRLevel>('A1');
   const [bilingualMode, setBilingualMode] = useState<BilingualMode>('none');
   const [bilingualSection, setBilingualSection] = useState('');
+  const [includeMathKTD, setIncludeMathKTD] = useState(false);
 
   // App State
   const [loading, setLoading] = useState(false);
@@ -153,6 +154,7 @@ const App: React.FC = () => {
           detailedReport: false,
           comparisonExport: false,
           includeAICompetence,
+          includeMathKTD,
           includeInclusionCompetence,
           inclusionDisabilityTypes: includeInclusionCompetence ? inclusionDisabilityTypes : undefined,
           inclusionOtherDescription: includeInclusionCompetence && inclusionDisabilityTypes.includes('other') ? inclusionOtherDescription : undefined,
@@ -396,6 +398,22 @@ const App: React.FC = () => {
                     <p className="text-xs text-indigo-700 mt-1">Nhấn để truy cập Trợ lý Song ngữ Pro.</p>
                   </div>
                 </a>
+
+                <label className="flex items-start space-x-3 cursor-pointer p-3 bg-rose-50 rounded-lg hover:bg-rose-100 transition-colors border border-rose-200">
+                  <input
+                    type="checkbox"
+                    checked={includeMathKTD}
+                    onChange={(e) => setIncludeMathKTD(e.target.checked)}
+                    className="w-5 h-5 mt-0.5 text-rose-600 rounded border-rose-400 focus:ring-rose-500"
+                  />
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <Calculator size={17} className="text-rose-700" />
+                      <span className="text-sm font-medium text-rose-900">Dành cho Toán KTD</span>
+                    </div>
+                    <p className="text-xs text-rose-700 mt-1">NLS tích hợp vào cột phải mục d) Tổ chức thực hiện (Chuyển giao &amp; Thực hiện), bôi đỏ font Times New Roman, kèm chỉ số NLS từ PPCT</p>
+                  </div>
+                </label>
               </div>
             </div>
 
@@ -489,7 +507,7 @@ const App: React.FC = () => {
 
         {/* Result Section */}
         <div className="mt-8">
-          <ResultDisplay result={result} loading={loading} originalDocx={originalDocx} progress={progress} progressText={progressText} bilingualMode={bilingualMode} />
+          <ResultDisplay result={result} loading={loading} originalDocx={originalDocx} progress={progress} progressText={progressText} bilingualMode={bilingualMode} includeMathKTD={includeMathKTD} />
         </div>
       </main>
 

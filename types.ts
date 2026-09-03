@@ -66,6 +66,7 @@ export interface ProcessingOptions {
   inclusionOtherDescription?: string; // Mô tả khuyết tật khác (khi chọn 'other')
   includeForeignLanguage?: boolean; // Tích hợp năng lực ngoại ngữ
   foreignLanguageLevel?: CEFRLevel; // Trình độ ngoại ngữ CEFR
+  includeMathKTD?: boolean; // Dành cho Toán KTD — tích hợp NLS vào cột phải bảng d) Tổ chức thực hiện
   bilingualMode?: BilingualMode;
   bilingualSection?: string;
   docxAnchors?: DocxTextAnchor[];

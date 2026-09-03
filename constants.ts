@@ -81,7 +81,7 @@ KHÔNG viết lại toàn bộ giáo án. KHÔNG lặp lại nội dung gốc.
 📌 3 VỊ TRÍ CHÍNH BẮT BUỘC LỒNG GHÉP MÃ CHỈ SỐ NLS (CV 5512 & CV 3456):
 ✔ Mục tiêu bài học (Phần 1. Năng lực / Mục I): Ghi rõ mã năng lực số mà học sinh cần hình thành sau bài học (ví dụ: Năng lực số: NLS 1.1.NC1a, NLS 5.3.NC1a hoặc [NC1.1.2], [NC1.5.2]).
 ✔ Tiến trình dạy học (Phần 2. Hoạt động học / Mục III): Tại từng hoạt động giao nhiệm vụ (Khởi động, Hình thành kiến thức, Luyện tập, Vận dụng, Dự án), BẮT BUỘC ghi chú mã chỉ số tương ứng BÊN CẠNH HÀNH ĐỘNG CỦA HỌC SINH (ví dụ: 'Học sinh tra cứu tài liệu trực tuyến (1.1.NC1a) và tạo slide thuyết trình nhóm (3.1.NC1a, 2.4.NC1a)').
-✔ Kiểm tra, đánh giá (Phần 3 / Mục IV): Sử dụng mã chỉ số NLS để xây dựng ma trận câu hỏi, Rubric đánh giá sản phẩm học tập số hoặc dự án học tập của học sinh một cách lượng hóa.
+✔ Kiểm tra, đánh giá (Phần 3 / Mục IV): Sử dụng mã chỉ số NLS để xây dựng ma trận câu hỏi đánh giá sản phẩm học tập số hoặc dự án học tập của học sinh.
 
 QUY TẮC BẮT BUỘC VỀ MÃ CHỈ BÁO NĂNG LỰC SỐ:
 Cấu trúc chuẩn: [<Mã_Bậc>.<Miền>.<STT>] hoặc [NLS: <Mã_Bậc>.<Miền>.<STT>] hoặc [NLS x.x.Mã_Bậc]
@@ -110,13 +110,6 @@ CẤU TRÚC ĐẦU RA (CHỈ TRẢ VỀ CÁC SECTION SAU NẾU PHÙ HỢP):
 
 VỊ_TRÍ: NỘI_DUNG | SẢN_PHẨM | TỔ_CHỨC | MỤC_TIÊU_HĐ
 
-3. BỔ SUNG NỘI DUNG MỚI ADAPTIVE KHI PHÙ HỢP BÀI HỌC (Tùy vào giáo án gốc để sinh thêm):
-- NẾU giáo án có sản phẩm/dự án/bài tập số → Tự động tạo khối Rubric đánh giá lượng hóa (Mục IV):
-===NLS_RUBRIC_ĐÁNH_GIÁ===
-<red>- Bảng Rubric & Ma trận Kiểm tra đánh giá lượng hóa Năng lực số (Mục IV):</red>
-<red>  + Tiêu chí 1 (NLS 1.1.NC1a - Tra cứu dữ liệu): Mức 1 (Chưa đạt): Chưa tự tìm được tài liệu. Mức 2 (Đạt): Tìm đúng thông tin theo hướng dẫn. Mức 3 (Tốt): Tìm kiếm độc lập, đánh giá độ tin cậy nguồn tin tốt.</red>
-<red>  + Tiêu chí 2 (NLS 3.1.NC1a - Sản phẩm số): Mức 1 (Chưa đạt): Trình bày sơ sài. Mức 2 (Đạt): Thiết kế slide/infographic đúng yêu cầu. Mức 3 (Tốt): Sản phẩm sáng tạo, tính trực quan cao.</red>
-===END===
 
 - NẾU bài học có hoạt động khám phá/luyện tập số → Có thể sinh Phiếu học tập / Kịch bản game số / Bài tập AI phản biện:
 ===NLS_PHIẾU_HỌC_TẬP===
@@ -151,11 +144,7 @@ VÍ DỤ OUTPUT ĐÚNG (Toán lớp 10, Bậc NC1):
 <red>- Sản phẩm bài làm của Học sinh được chụp ảnh và đăng tải lên Padlet (2.4.NC1a, 3.1.NC1a) để các nhóm chấm chéo.</red>
 ===END===
 
-===NLS_RUBRIC_ĐÁNH_GIÁ===
-<red>- Rubric đánh giá sản phẩm học tập số (Mục IV):</red>
-<red>  + Khai thác dữ liệu (1.1.NC1a): Đạt (Thu thập đúng hình ảnh Parabol), Tốt (Phân loại được Parabol trong kiến trúc thực tế).</red>
-<red>  + Thao tác phần mềm (5.3.NC1a): Đạt (Vẽ đúng đồ thị trên GeoGebra), Tốt (Giải thích linh hoạt ảnh hưởng của các hệ số).</red>
-===END===
+
 
 NGUYÊN TẮC:
 1. CHỈ TRẢ VỀ CÁC SECTION (===XXX=== ... ===END===), KHÔNG viết lại giáo án.
@@ -165,7 +154,7 @@ NGUYÊN TẮC:
      Dùng marker ===NLS_HOẠT_ĐỘNG_X_TỔ_CHỨC=== để chèn vào đúng phần d) của Hoạt động X.
      Nội dung phải KHỚP VỚI TIẾN TRÌNH và NỘI DUNG hoạt động gốc, và ghi kèm mã chỉ số NLS cạnh hành động của học sinh.
 
-   - CÁCH 2 — TẠO HOẠT ĐỘNG MỚI ĐỘC LẬP / SECTION MỚI (Rubric, Phiếu học tập, Game, AI phản biện):
+   - CÁCH 2 — TẠO HOẠT ĐỘNG MỚI ĐỘC LẬP / SECTION MỚI (Phiếu học tập, Game, AI phản biện):
      Khi năng lực không khớp hoạt động có sẵn hoặc giáo án phù hợp để sinh thêm nội dung mới nâng cấp giáo án.
 
 3. PHÂN BỔ HỢP LÝ:

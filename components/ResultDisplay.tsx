@@ -28,6 +28,7 @@ interface ResultDisplayProps {
   progress?: number;
   progressText?: string;
   bilingualMode?: BilingualMode;
+  includeMathKTD?: boolean;
 }
 
 // Interface cho các section NLS đã parse
@@ -39,7 +40,7 @@ interface NLSSection {
   anchorId?: string;
 }
 
-const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, originalDocx, progress = 0, progressText = '', bilingualMode = 'none' }) => {
+const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, originalDocx, progress = 0, progressText = '', bilingualMode = 'none', includeMathKTD = false }) => {
   const [showPreview, setShowPreview] = useState(false);
   const [isGeneratingDoc, setIsGeneratingDoc] = useState(false);
 
@@ -420,7 +421,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
         return new TextRun({ text: part.replace(/<\/?u>/g, ''), underline: { type: UnderlineType.SINGLE } });
       }
       if (part.startsWith('<red>') && part.endsWith('</red>')) {
-        return new TextRun({ text: part.replace(/<\/?red>/g, ''), color: "FF0000" });
+        return new TextRun({ text: part.replace(/<\/?red>/g, ''), color: "FF0000", font: includeMathKTD ? "Times New Roman" : undefined });
       }
       if (part.startsWith('<blue>') && part.endsWith('</blue>')) {
         return new TextRun({ text: part.replace(/<\/?blue>/g, ''), color: "0066CC" });
@@ -496,7 +497,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       } else if (isBlueContent) {
         xml += `<w:p><w:r><w:rPr><w:color w:val="0066CC"/></w:rPr><w:t>${content}</w:t></w:r></w:p>`;
       } else if (isRedContent) {
-        xml += `<w:p><w:r><w:rPr><w:color w:val="FF0000"/></w:rPr><w:t>${content}</w:t></w:r></w:p>`;
+        xml += `<w:p><w:r><w:rPr><w:color w:val="FF0000"/>${includeMathKTD ? '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>' : ''}</w:rPr><w:t>${content}</w:t></w:r></w:p>`;
       } else {
         xml += `<w:p><w:r><w:t>${content}</w:t></w:r></w:p>`;
       }
@@ -840,7 +841,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
             </p>
           )}
           <p className="text-red-600 font-medium mt-2 text-sm bg-red-50 p-2 rounded">
-            📌 Nội dung NLS: <span style={{ color: 'red' }}>màu đỏ</span> {result.includes('<blue>') && (<>• Năng lực AI: <span style={{ color: '#0066CC' }}>màu xanh lam</span></>)} • Phân bố vào: Mục tiêu + Các Hoạt động
+            📌 Nội dung NLS: <span style={{ color: 'red' }}>màu đỏ{includeMathKTD && ' (Times New Roman — Toán KTD)'}</span> {result.includes('<blue>') && (<>• Năng lực AI: <span style={{ color: '#0066CC' }}>màu xanh lam</span></>)} • Phân bố vào: {includeMathKTD ? 'Cột phải bảng d) Tổ chức thực hiện' : 'Mục tiêu + Các Hoạt động'}
           </p>
           {bilingualMode !== 'none' && (
             <p className="text-emerald-700 font-medium mt-2 text-sm bg-emerald-50 p-2 rounded">
