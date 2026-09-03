@@ -13,6 +13,8 @@ interface WordParagraphMatch {
   text: string;
   inTable: boolean;
   hasMathOrOle: boolean;
+  tableCellStart: number;  // Vị trí <w:tc mở gần nhất
+  tableRowStart: number;   // Vị trí <w:tr mở gần nhất
 }
 
 export interface DocxXmlAddition {
@@ -20,6 +22,7 @@ export interface DocxXmlAddition {
   contentXml: string;
   searchPatterns?: string[];
   anchorId?: string;
+  findNextTableCell?: boolean; // KTD mode: tìm ô bên phải (cột nội dung) trong cùng hàng bảng
 }
 
 export interface DocxInjectionResult {
@@ -82,6 +85,9 @@ const getWordParagraphs = (documentXml: string): WordParagraphMatch[] => {
     const xml = paragraphMatch[0];
     const lastTableCellOpen = documentXml.lastIndexOf('<w:tc', start);
     const lastTableCellClose = documentXml.lastIndexOf('</w:tc>', start);
+    const lastTableRowOpen = documentXml.lastIndexOf('<w:tr', start);
+    const lastTableRowClose = documentXml.lastIndexOf('</w:tr>', start);
+    const isInTable = lastTableCellOpen > lastTableCellClose;
 
     paragraphs.push({
       id: `DOCX_P_${String(paragraphIndex + 1).padStart(4, '0')}`,
@@ -90,8 +96,10 @@ const getWordParagraphs = (documentXml: string): WordParagraphMatch[] => {
       end: start + xml.length,
       xml,
       text: extractParagraphText(xml),
-      inTable: lastTableCellOpen > lastTableCellClose,
+      inTable: isInTable,
       hasMathOrOle: /<(?:m:oMath|m:oMathPara|w:object|o:OLEObject)\b/.test(xml),
+      tableCellStart: isInTable ? lastTableCellOpen : -1,
+      tableRowStart: (lastTableRowOpen > lastTableRowClose) ? lastTableRowOpen : -1,
     });
 
     paragraphIndex += 1;
@@ -144,7 +152,29 @@ const findParagraphForAddition = (
 
   for (const pattern of normalizedPatterns) {
     const paragraph = paragraphs.find((candidate) => normalizeText(candidate.text).includes(pattern));
-    if (paragraph) return paragraph;
+    if (!paragraph) continue;
+
+    // KTD mode: khi tìm thấy match trong bảng, nhảy sang ô kế tiếp (cột nội dung)
+    if (addition.findNextTableCell && paragraph.inTable) {
+      const currentCellStart = paragraph.tableCellStart;
+      const currentRowStart = paragraph.tableRowStart;
+
+      // Tìm paragraph CUỐI CÙNG trong ô kế tiếp (cùng <w:tr>)
+      // Ô kế tiếp = <w:tc> khác có cùng <w:tr>
+      const nextCellParagraphs = paragraphs.filter((p) =>
+        p.inTable &&
+        p.tableRowStart === currentRowStart &&
+        p.tableCellStart > currentCellStart &&
+        p.text.length > 0
+      );
+
+      if (nextCellParagraphs.length > 0) {
+        // Trả về paragraph CUỐI CÙNG trong ô nội dung → chèn vào cuối ô
+        return nextCellParagraphs[nextCellParagraphs.length - 1];
+      }
+    }
+
+    return paragraph;
   }
 
   return undefined;
