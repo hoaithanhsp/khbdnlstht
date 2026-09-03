@@ -33,7 +33,7 @@ interface ResultDisplayProps {
 
 // Interface cho các section NLS đã parse
 interface NLSSection {
-  prefix: 'NLS' | 'DC' | 'AI' | 'BI' | 'GDHN';
+  prefix: 'NLS' | 'DC' | 'AI' | 'BI' | 'GDHN' | 'NLNN';
   marker: string;  // Ví dụ: "HOẠT_ĐỘNG_1", "MỤC_TIÊU"
   content: string;
   searchPatterns: string[]; // Các pattern để tìm trong file gốc
@@ -50,7 +50,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
   const parseAllNLSSections = (content: string): NLSSection[] => {
     const sections: NLSSection[] = [];
 
-    const sectionRegex = /===(NLS|DC|AI|BI|GDHN)_([^=]+)===([\s\S]*?)===END===/g;
+    const sectionRegex = /===(NLS|DC|AI|BI|GDHN|NLNN)_([^=]+)===([\s\S]*?)===END===/g;
     let match;
 
     while ((match = sectionRegex.exec(content)) !== null) {
@@ -74,7 +74,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       }
 
       // ================== VIETNAMESE NLS MARKERS ==================
-      if (prefix === 'NLS' || prefix === 'AI' || prefix === 'GDHN') {
+      if (prefix === 'NLS' || prefix === 'AI' || prefix === 'GDHN' || prefix === 'NLNN') {
         if (marker === 'MỤC_TIÊU') {
           // Chèn SAU "2. Về năng lực" và TRƯỚC "3. Về phẩm chất"
           // Cấu trúc: I.MỤC TIÊU > 1. Về kiến thức > 2. Về năng lực > (CHÈN Ở ĐÂY) > 3. Về phẩm chất
@@ -148,12 +148,8 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
               '* Sản phẩm', '- Sản phẩm', 'SẢN PHẨM'
             ];
           } else if (subPart === 'TỔ_CHỨC') {
-            searchPatterns = [
-              ...actPatterns,
-              'd) Tổ chức thực hiện', 'd. Tổ chức thực hiện', 'd)Tổ chức',
-              'Tổ chức thực hiện', 'd) Tổ chức', 'd. Tổ chức',
-              '* Tổ chức', 'TỔ CHỨC THỰC HIỆN'
-            ];
+            searchPatterns = actPatterns;
+            cellLabelPatterns = ['Chuyển giao', 'Thực hiện', 'Giao nhiệm vụ', 'GV giao nhiệm vụ'];
           } else if (subPart === 'MỤC_TIÊU_HĐ') {
             searchPatterns = [
               ...actPatterns,
@@ -507,11 +503,7 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       // Loại bỏ "* Tích hợp NLS:" hoặc "Tích hợp NLS:"
       processedLine = processedLine.replace(/^\*?\s*Tích hợp NLS:\s*/i, '- ');
 
-      // Chế độ Toán KTD phải giữ nguyên chú thích mã NLS của PPCT ở cuối dòng.
-      if (!includeMathKTD) {
-        processedLine = processedLine.replace(/\s*\(\d+\.\d+\.?[A-Za-z]+\d*[a-z]?\)/g, '');
-        processedLine = processedLine.replace(/\s*\(\d+\.\d+[A-Za-z]+\d*[a-z]?\)/g, '');
-      }
+      // Giữ nguyên chú thích mã năng lực ngay sau hành động trong mọi chế độ.
 
       // Loại bỏ thẻ <u> và </u>
       processedLine = processedLine.replace(/<\/?u>/g, '');
@@ -859,6 +851,9 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       .replace(/===GDHN_HOẠT_ĐỘNG_(\d+)_TỔ_CHỨC===/g, '\n**♿️ HOẠT ĐỘNG $1 - GIÁO DỤC HÒA NHẬP (TỔ CHỨC THỰC HIỆN):**\n')
       .replace(/===GDHN_HOẠT_ĐỘNG_(\d+)_MỤC_TIÊU_HĐ===/g, '\n**♿️ HOẠT ĐỘNG $1 - GIÁO DỤC HÒA NHẬP (MỤC TIÊU):**\n')
       .replace(/===GDHN_HOẠT_ĐỘNG_(\d+)===/g, '\n**♿️ HOẠT ĐỘNG $1 - GIÁO DỤC HÒA NHẬP:**\n')
+      .replace(/===NLNN_MỤC_TIÊU===/g, '\n**🌐 MỤC TIÊU NĂNG LỰC NGOẠI NGỮ:**\n')
+      .replace(/===NLNN_HOẠT_ĐỘNG_(\d+)_TỔ_CHỨC===/g, '\n**🌐 HOẠT ĐỘNG $1 - NĂNG LỰC NGOẠI NGỮ (TỔ CHỨC):**\n')
+      .replace(/===NLNN_HOẠT_ĐỘNG_(\d+)===/g, '\n**🌐 HOẠT ĐỘNG $1 - NĂNG LỰC NGOẠI NGỮ:**\n')
 
       // ================== BILINGUAL XML ANCHORS ==================
       .replace(/===BI_(DOCX_P_\d+)===/g, '\n**🌐 BẢN DỊCH TIẾNG ANH ($1):**\n')

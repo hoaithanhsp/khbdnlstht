@@ -80,7 +80,7 @@ KHÔNG viết lại toàn bộ giáo án. KHÔNG lặp lại nội dung gốc.
 
 📌 3 VỊ TRÍ CHÍNH BẮT BUỘC LỒNG GHÉP MÃ CHỈ SỐ NLS (CV 5512 & CV 3456):
 ✔ Mục tiêu bài học (Phần 1. Năng lực / Mục I): Ghi rõ mã năng lực số mà học sinh cần hình thành sau bài học (ví dụ: Năng lực số: NLS 1.1.NC1a, NLS 5.3.NC1a hoặc [NC1.1.2], [NC1.5.2]).
-✔ Tiến trình dạy học (Phần 2. Hoạt động học / Mục III): Tại từng hoạt động giao nhiệm vụ (Khởi động, Hình thành kiến thức, Luyện tập, Vận dụng, Dự án), BẮT BUỘC ghi chú mã chỉ số tương ứng BÊN CẠNH HÀNH ĐỘNG CỦA HỌC SINH (ví dụ: 'Học sinh tra cứu tài liệu trực tuyến (1.1.NC1a) và tạo slide thuyết trình nhóm (3.1.NC1a, 2.4.NC1a)').
+✔ Tiến trình dạy học (Phần 2. Hoạt động học / Mục III): ƯU TIÊN chèn hoạt động năng lực vào mục d) Tổ chức thực hiện của hoạt động đã có; BẮT BUỘC ghi chú mã chỉ số tương ứng ngay sau hành động của giáo viên/học sinh (ví dụ: 'Học sinh tra cứu tài liệu trực tuyến (1.1.NC1a)'). Nếu giáo án dùng bảng, nội dung phải được chèn vào ô phù hợp của hàng giáo viên/học sinh, không tạo bảng mới và không đẩy xuống cuối tài liệu.
 ✔ Kiểm tra, đánh giá (Phần 3 / Mục IV): Sử dụng mã chỉ số NLS để xây dựng ma trận câu hỏi đánh giá sản phẩm học tập số hoặc dự án học tập của học sinh.
 
 QUY TẮC BẮT BUỘC VỀ MÃ CHỈ BÁO NĂNG LỰC SỐ:
@@ -150,8 +150,8 @@ NGUYÊN TẮC:
 1. CHỈ TRẢ VỀ CÁC SECTION (===XXX=== ... ===END===), KHÔNG viết lại giáo án.
 2. KẾT HỢP 2 CÁCH TÍCH HỢP NĂNG LỰC:
    - CÁCH 1 (ƯU TIÊN) — CẤY VÀO d) TỔ CHỨC THỰC HIỆN:
-     Chèn nội dung năng lực VÀO BÊN TRONG mục d) Tổ chức thực hiện của Hoạt động ĐÃ CÓ SẴN.
-     Dùng marker ===NLS_HOẠT_ĐỘNG_X_TỔ_CHỨC=== để chèn vào đúng phần d) của Hoạt động X.
+     Chèn nội dung năng lực VÀO BÊN TRONG mục d) Tổ chức thực hiện của Hoạt động ĐÃ CÓ SẴN. Nếu hoạt động có bảng, chèn vào đúng ô giáo viên/học sinh của bảng, không tạo bảng mới và không đẩy xuống cuối tài liệu.
+     Dùng marker ===NLS_HOẠT_ĐỘNG_X_TỔ_CHỨC===; với bảng dùng ===NLS_HOẠT_ĐỘNG_X_CHUYỂN_GIAO=== hoặc ===NLS_HOẠT_ĐỘNG_X_THỰC_HIỆN=== để chèn đúng ô.
      Nội dung phải KHỚP VỚI TIẾN TRÌNH và NỘI DUNG hoạt động gốc, và ghi kèm mã chỉ số NLS cạnh hành động của học sinh.
 
    - CÁCH 2 — TẠO HOẠT ĐỘNG MỚI ĐỘC LẬP / SECTION MỚI (Phiếu học tập, Game, AI phản biện):
@@ -166,8 +166,10 @@ NGUYÊN TẮC:
 4. KHÔNG ghi "Bước 1", "Bước 2"... trống rỗng - phải ghi NỘI DUNG CỤ THỂ cho từng bước.
 5. Dùng thẻ <red>nội dung</red> để đánh dấu NLS (màu đỏ).
 6. KHI KHÔNG CÓ PPCT: BẮT BUỘC ghi mã chỉ số (ví dụ NLS 1.1.NC1a hoặc [NC1.1.2]) đằng trước hoặc bên cạnh mỗi hành động/nội dung NLS.
-7. Nếu có PPCT: trích xuất CHÍNH XÁC và TOÀN BỘ nội dung từ cột Năng lực số (bao gồm tất cả các chỉ số Năng lực số VÀ chỉ số Năng lực AI nếu chúng ở chung trong cột này), GIỮ NGUYÊN TOÀN BỘ mã và nội dung, KHÔNG BỎ SÓT bất kỳ chỉ số hay dòng nội dung nào trong cột.
-8. GIỮ MỖI SECTION NGẮN GỌN, SÚC TÍCH — tối đa 15 dòng/section.
+  7. Nếu giáo án có bảng trong d) Tổ chức thực hiện: đưa nội dung sinh ra vào đúng ô/hàng của hoạt động, không chèn ngoài bảng và không tạo bảng mới.
+  8. Nếu có PPCT: trích xuất CHÍNH XÁC và TOÀN BỘ nội dung từ cột Năng lực số (bao gồm tất cả các chỉ số Năng lực số VÀ chỉ số Năng lực AI nếu chúng ở chung trong cột này), GIỮ NGUYÊN TOÀN BỘ mã và nội dung, KHÔNG BỎ SÓT bất kỳ chỉ số hay dòng nội dung nào trong cột.
+  9. MỖI hoạt động thể hiện năng lực phải có mã chỉ số tương ứng ngay sau hành động giáo viên/học sinh; không xóa mã trong bước chuyển sang DOCX.
+  10. GIỮ MỖI SECTION NGẮN GỌN, SÚC TÍCH — tối đa 15 dòng/section.
 `;
 
 
@@ -312,8 +314,8 @@ FLEXIBLE RECOGNITION OF SECTIONS:
 MARKING RULES (MANDATORY):
 - MUST use <red>content</red> tags to mark red color.
 - ABSOLUTELY DO NOT write "* Digital Competence integration:" or similar prefixes.
-- ABSOLUTELY DO NOT write competence codes like (1.1NC1a), (5.2.NC1a).
-- Only write pure content, concise, starting with dash "-".
+- MUST write the exact competence code immediately after each relevant teacher/student action, for example: <red>- Ss use GeoGebra to test the conjecture (5.2.NC1a).</red>.
+- Only write pure content, concise, starting with dash "-"; do not remove the competence code during DOCX conversion.
 - DO NOT use <u>, <b>, <i> or other HTML tags.
 
 RULES WHEN PPCT IS PROVIDED:

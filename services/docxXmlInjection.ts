@@ -293,7 +293,21 @@ const findTableCellInsertion = (
       console.warn(`[KTD] ${addition.marker}: không tìm thấy tiêu đề hoạt động.`);
       return undefined;
     }
-    // Gần đúng: chèn ngay sau bảng đầu tiên trong phạm vi, hoặc sau tiêu đề nếu không có bảng.
+
+    // Giáo án không dùng bảng: vẫn chèn ngay sau đúng mục d) Tổ chức thực hiện.
+    const organizationParagraph = paragraphs.find(
+      (p) =>
+        !p.inTable &&
+        p.start >= from &&
+        p.start < to &&
+        /^(?:d[.)]?\s*)?tổ chức thực hiện\b/.test(normalizeText(p.text))
+    );
+    if (organizationParagraph) {
+      console.warn(`[KTD] ${addition.marker}: không thấy ô bảng, chèn sau mục d) Tổ chức thực hiện.`);
+      return { position: organizationParagraph.end, contentXml: addition.contentXml, exact: false };
+    }
+
+    // Có bảng nhưng không có nhãn phù hợp: chèn sau bảng đầu tiên trong phạm vi.
     const tblStart = nextOpenTagAfter(xml, 'w:tbl', scope.start);
     if (tblStart >= 0 && tblStart < to) {
       const tblEnd = findClosingTag(xml, 'w:tbl', tblStart);
