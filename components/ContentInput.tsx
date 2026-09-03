@@ -49,7 +49,7 @@ const ContentInput: React.FC<ContentInputProps> = ({
       let text = "";
 
       if (file.type === "application/pdf" || file.name.endsWith(".pdf")) {
-        text = await extractTextFromPDF(arrayBuffer);
+        text = isLesson ? await extractTextFromPDF(arrayBuffer) : await extractPPCTFromPDF(arrayBuffer);
       } else if (
         file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
         file.name.endsWith(".docx")
@@ -123,6 +123,107 @@ const ContentInput: React.FC<ContentInputProps> = ({
       fullText += pageText + "\n\n";
     }
     return fullText;
+  };
+
+  /**
+   * Trích xuất bảng PPCT từ PDF bằng cách phân tích tọa độ text items.
+   * pdfjsLib trả về items có transform[4]=x, transform[5]=y.
+   * Nhóm theo y (hàng) → sắp theo x (cột) → phát hiện cột boundaries → pipe-delimited.
+   */
+  const extractPPCTFromPDF = async (arrayBuffer: ArrayBuffer): Promise<string> => {
+    if (typeof pdfjsLib === 'undefined') return '';
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    const allRows: string[][] = [];
+
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const textContent = await page.getTextContent();
+      const items: { str: string; x: number; y: number; w: number }[] = textContent.items
+        .filter((it: any) => it.str && it.str.trim())
+        .map((it: any) => ({
+          str: it.str,
+          x: Math.round(it.transform[4] * 10) / 10,
+          y: Math.round(it.transform[5] * 10) / 10,
+          w: it.width || 0,
+        }));
+
+      if (items.length === 0) continue;
+
+      // --- Bước 1: Nhóm text items theo hàng (cùng y ± tolerance) ---
+      const Y_TOLERANCE = 3; // px tolerance cho cùng một dòng
+      items.sort((a, b) => b.y - a.y || a.x - b.x); // trên-xuống, trái-phải
+
+      const rowGroups: typeof items[] = [];
+      let currentRow: typeof items = [items[0]];
+      for (let j = 1; j < items.length; j++) {
+        if (Math.abs(items[j].y - currentRow[0].y) <= Y_TOLERANCE) {
+          currentRow.push(items[j]);
+        } else {
+          rowGroups.push(currentRow);
+          currentRow = [items[j]];
+        }
+      }
+      rowGroups.push(currentRow);
+
+      // --- Bước 2: Phát hiện cột boundaries từ tất cả items ---
+      // Thu thập tất cả x-positions và tìm khoảng trống lớn giữa các cụm
+      const allXPositions = items.map(it => it.x).sort((a, b) => a - b);
+      const COL_GAP_THRESHOLD = 25; // khoảng cách x tối thiểu để coi là cột mới
+      const colBoundaries: number[] = [allXPositions[0] - 1]; // bắt đầu trước item đầu tiên
+
+      for (let j = 1; j < allXPositions.length; j++) {
+        const gap = allXPositions[j] - allXPositions[j - 1];
+        if (gap > COL_GAP_THRESHOLD) {
+          const boundary = (allXPositions[j - 1] + allXPositions[j]) / 2;
+          // Tránh trùng boundary
+          if (colBoundaries.length === 0 || boundary - colBoundaries[colBoundaries.length - 1] > COL_GAP_THRESHOLD / 2) {
+            colBoundaries.push(boundary);
+          }
+        }
+      }
+
+      // Nếu ít hơn 2 cột → không phải bảng, nhóm thành 1 cột
+      const hasTable = colBoundaries.length >= 2;
+
+      // --- Bước 3: Gom text vào ô theo cột ---
+      for (const rowItems of rowGroups) {
+        if (!hasTable) {
+          // Không phải bảng: nối tất cả text trên dòng
+          allRows.push([rowItems.map(it => it.str).join(' ')]);
+          continue;
+        }
+
+        const cells: string[] = new Array(colBoundaries.length).fill('');
+        for (const item of rowItems) {
+          // Tìm cột phù hợp: cột cuối cùng có boundary <= item.x
+          let colIdx = 0;
+          for (let c = colBoundaries.length - 1; c >= 0; c--) {
+            if (item.x >= colBoundaries[c] - 5) { // tolerance nhỏ
+              colIdx = c;
+              break;
+            }
+          }
+          cells[colIdx] = cells[colIdx] ? cells[colIdx] + ' ' + item.str : item.str;
+        }
+
+        const nonEmptyCells = cells.map(c => c.replace(/\s+/g, ' ').trim()).filter(Boolean);
+        if (nonEmptyCells.length > 0) {
+          allRows.push(nonEmptyCells);
+        }
+      }
+    }
+
+    // Nếu không có dữ liệu bảng, fallback về extractTextFromPDF thô
+    if (allRows.length === 0) return await extractTextFromPDF(arrayBuffer);
+
+    // Kiểm tra xem có dạng bảng (nhiều hàng có >= 2 cột)
+    const multiColRows = allRows.filter(r => r.length >= 2).length;
+    if (multiColRows < 3) {
+      // Quá ít hàng nhiều cột → không phải bảng, fallback
+      return await extractTextFromPDF(arrayBuffer);
+    }
+
+    return allRows.map(cells => cells.join(' | ')).join('\n');
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, isLesson: boolean) => {

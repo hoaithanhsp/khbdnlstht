@@ -373,8 +373,38 @@ export const generateNLSLessonPlan = async (
 
       - CÁCH 1 (ƯU TIÊN) — CẤY VÀO d) TỔ CHỨC THỰC HIỆN:
         Chèn nội dung năng lực VÀO BÊN TRONG mục d) Tổ chức thực hiện của Hoạt động ĐÃ CÓ SẴN.
-        Dùng marker ===NLS_HOẠT_ĐỘNG_X_TỔ_CHỨC=== để hệ thống chèn vào đúng phần d) của Hoạt động X.
-        Nội dung phải KHỚP VỚI TIẾN TRÌNH và NỘI DUNG hoạt động gốc (ví dụ: cấy vào Bước 1 & Bước 2, hoặc Bước 4).
+
+        🔍 PHÂN LOẠI CẤU TRÚC d) TỔ CHỨC THỰC HIỆN:
+
+        📌 TRƯỜNG HỢP A — d) có Bước 1, 2, 3, 4 (dạng văn bản, KHÔNG có bảng):
+          Khi giáo án gốc viết d) Tổ chức thực hiện theo dạng:
+            "Bước 1: Giao nhiệm vụ / Chuyển giao nhiệm vụ"
+            "Bước 2: Thực hiện nhiệm vụ"
+            "Bước 3: Báo cáo, thảo luận"
+            "Bước 4: Kết luận, nhận định"
+          → BẮT BUỘC dùng marker BƯỚC riêng cho từng bước:
+            ===NLS_HOẠT_ĐỘNG_X_BƯỚC_1=== (chèn SAU nội dung Bước 1)
+            ===NLS_HOẠT_ĐỘNG_X_BƯỚC_2=== (chèn SAU nội dung Bước 2)
+            ===NLS_HOẠT_ĐỘNG_X_BƯỚC_3=== (nếu cần, chèn SAU Bước 3)
+            ===NLS_HOẠT_ĐỘNG_X_BƯỚC_4=== (nếu cần, chèn SAU Bước 4)
+          → KHÔNG dồn tất cả nội dung vào 1 marker chung.
+          → Chỉ tạo marker Bước nào thực sự xuất hiện trong mục d) của hoạt động đó.
+          → Nội dung chèn vào mỗi Bước phải PHÙ HỢP với nội dung bước tương ứng.
+          → Ví dụ:
+            ===NLS_HOẠT_ĐỘNG_2_BƯỚC_1===
+            <red>- GV hướng dẫn HS sử dụng phần mềm GeoGebra để vẽ đồ thị hàm số (3.4NC1a).</red>
+            ===END===
+            ===NLS_HOẠT_ĐỘNG_2_BƯỚC_2===
+            <red>- HS thực hành thao tác trên GeoGebra, quan sát đồ thị và ghi nhận kết quả (3.4NC1a).</red>
+            ===END===
+
+        📌 TRƯỜNG HỢP B — d) có bảng 2 cột (Chuyển giao / Thực hiện):
+          → Dùng marker ===NLS_HOẠT_ĐỘNG_X_CHUYỂN_GIAO=== và ===NLS_HOẠT_ĐỘNG_X_THỰC_HIỆN===
+
+        📌 TRƯỜNG HỢP C — d) không chia bước, không có bảng:
+          → Dùng marker ===NLS_HOẠT_ĐỘNG_X_TỔ_CHỨC=== chung.
+
+        ⚠️ X là SỐ HOẠT ĐỘNG đúng như tiêu đề giáo án gốc. Với hoạt động hai cấp, thay dấu chấm bằng gạch dưới (ví dụ: 2_1 cho Hoạt động 2.1).
 
       - CÁCH 2 — TẠO HOẠT ĐỘNG MỚI ĐỘC LẬP:
         Khi năng lực không khớp với hoạt động có sẵn hoặc cần nhấn mạnh rõ nét hơn.
@@ -388,6 +418,7 @@ export const generateNLSLessonPlan = async (
       ${info.distributionContent}
       =========================================================
       `;
+
   }
 
   // Determine if the subject is English to use English instructions
@@ -566,14 +597,14 @@ ${usesSeparateFullBilingualPass
     ===END===
 
     📌 QUY TẮC BẮT BUỘC CHO CHẾ ĐỘ TOÁN KTD:
-    1. CHỈ chèn vào hàng "Chuyển giao" và "Thực hiện". KHÔNG chèn vào "Báo cáo thảo luận" hay "Đánh giá".
+    1. Với bảng 2 cột: CHỈ chèn vào hàng "Chuyển giao" và "Thực hiện". KHÔNG chèn vào "Báo cáo thảo luận" hay "Đánh giá".
     2. Mỗi nội dung NLS PHẢI kèm chú thích MỞ NGOẶC chỉ số NLS đã trích xuất từ PPCT.
        Ví dụ: <red>- Hướng dẫn HS sử dụng MTCT... (3.4NC1a).</red>
     3. Nội dung NLS phải PHÙ HỢP với nội dung hoạt động gốc, CƠ BẢN và THỰC TẾ.
     4. ĐÚNG, ĐỦ: chỉ sinh các NLS đã trích xuất từ PPCT, KHÔNG phát sinh NLS ngoài luồng.
     5. TẤT CẢ nội dung NLS phải nằm trong thẻ <red>...</red> (hiển thị MÀU ĐỎ, font Times New Roman).
     6. Phân bổ ĐỀU các chỉ số NLS vào các Hoạt động khác nhau — mỗi Hoạt động tích hợp 1-2 chỉ số.
-    7. KHÔNG tạo Hoạt động NLS riêng biệt — chỉ dùng marker CHUYỂN_GIAO và THỰC_HIỆN.
+    7. KHÔNG tạo Hoạt động NLS riêng biệt — chỉ dùng marker CHUYỂN_GIAO/THỰC_HIỆN (khi d) có bảng) hoặc BƯỚC_1..4 (khi d) có Bước dạng văn bản).
     8. VẪN sinh ===NLS_MỤC_TIÊU=== cho phần I. Mục tiêu như bình thường; khối này phải liệt kê ĐẦY ĐỦ, NGUYÊN VĂN toàn bộ NLS của đúng hàng PPCT, để làm danh mục đối chiếu cho các hoạt động.
     9. Bước 1-4 phải bám đúng nội dung từng bước trong giáo án; phân bổ nội dung vào bước phù hợp, không dồn toàn bộ lên đầu mục d).
     10. MỖI dòng NLS trong hoạt động phải kết thúc bằng chú thích trong ngoặc theo đúng mã NLS đã trích xuất từ PPCT, ví dụ: (3.4NC1a). Không dùng mã tự tạo, không bỏ chú thích.
