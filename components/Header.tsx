@@ -14,7 +14,7 @@ const Header: React.FC<HeaderProps> = ({ onOpenSettings }) => {
             <GraduationCap size={32} />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">SOẠN GIÁO ÁN NĂNG LỰC SỐ</h1>
+            <h1 className="text-2xl font-bold tracking-tight">KẾ HOẠCH BÀI DẠY NĂNG LỰC SỐ</h1>
             <p className="text-blue-100 text-sm">Hỗ trợ tích hợp Năng lực số toàn cấp bởi Trần Hoài Thanh</p>
           </div>
         </div>
