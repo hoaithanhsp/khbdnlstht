@@ -27,6 +27,7 @@ const App: React.FC = () => {
   // State for Options
   const [includeAICompetence, setIncludeAICompetence] = useState(false);
   const [includeInclusionCompetence, setIncludeInclusionCompetence] = useState(false);
+  const [includeDigitalCompetenceWithInclusion, setIncludeDigitalCompetenceWithInclusion] = useState(false);
   const [inclusionDisabilityTypes, setInclusionDisabilityTypes] = useState<DisabilityType[]>([]);
   const [inclusionOtherDescription, setInclusionOtherDescription] = useState('');
   const [includeForeignLanguage, setIncludeForeignLanguage] = useState(false);
@@ -156,6 +157,7 @@ const App: React.FC = () => {
           includeAICompetence,
           includeMathKTD,
           includeInclusionCompetence,
+          includeDigitalCompetenceWithInclusion: includeInclusionCompetence ? includeDigitalCompetenceWithInclusion : undefined,
           inclusionDisabilityTypes: includeInclusionCompetence ? inclusionDisabilityTypes : undefined,
           inclusionOtherDescription: includeInclusionCompetence && inclusionDisabilityTypes.includes('other') ? inclusionOtherDescription : undefined,
           includeForeignLanguage,
@@ -251,7 +253,7 @@ const App: React.FC = () => {
                   <input
                     type="checkbox"
                     checked={includeInclusionCompetence}
-                    onChange={(e) => { setIncludeInclusionCompetence(e.target.checked); if (!e.target.checked) { setInclusionDisabilityTypes([]); setInclusionOtherDescription(''); } }}
+                    onChange={(e) => { setIncludeInclusionCompetence(e.target.checked); if (!e.target.checked) { setIncludeDigitalCompetenceWithInclusion(false); setInclusionDisabilityTypes([]); setInclusionOtherDescription(''); } }}
                     className="w-5 h-5 mt-0.5 text-purple-600 rounded border-purple-400 focus:ring-purple-500"
                   />
                   <div className="flex-1">
@@ -265,6 +267,31 @@ const App: React.FC = () => {
 
                 {includeInclusionCompetence && (
                   <div className="ml-8 rounded-lg border border-purple-200 bg-white p-3 space-y-2">
+                    <div>
+                      <p className="text-sm font-medium text-purple-900 mb-2">Tích hợp năng lực số (NLS):</p>
+                      <div className="flex flex-wrap gap-4">
+                        <label className="flex items-center space-x-2 cursor-pointer text-sm text-purple-800">
+                          <input
+                            type="radio"
+                            name="inclusionDigitalCompetence"
+                            checked={includeDigitalCompetenceWithInclusion}
+                            onChange={() => setIncludeDigitalCompetenceWithInclusion(true)}
+                            className="w-4 h-4 text-purple-600 border-purple-300 focus:ring-purple-400"
+                          />
+                          <span>Có tích hợp NLS</span>
+                        </label>
+                        <label className="flex items-center space-x-2 cursor-pointer text-sm text-purple-800">
+                          <input
+                            type="radio"
+                            name="inclusionDigitalCompetence"
+                            checked={!includeDigitalCompetenceWithInclusion}
+                            onChange={() => setIncludeDigitalCompetenceWithInclusion(false)}
+                            className="w-4 h-4 text-purple-600 border-purple-300 focus:ring-purple-400"
+                          />
+                          <span>Không tích hợp NLS</span>
+                        </label>
+                      </div>
+                    </div>
                     <p className="text-sm font-medium text-purple-900 mb-2">Chọn loại khuyết tật của HSKT:</p>
                     {([
                       { value: 'visual' as DisabilityType, label: 'Khuyết tật nhìn (Thị giác)' },

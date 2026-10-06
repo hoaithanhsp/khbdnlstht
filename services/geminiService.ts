@@ -289,7 +289,7 @@ export const generateNLSLessonPlan = async (
       BƯỚC 2: Tìm ĐÚNG HÀNG của bài học đó trong bảng PPCT.
       BƯỚC 3: Trích xuất NGUYÊN VĂN, CHÍNH XÁC nội dung từ từng cột năng lực tương ứng đối với các năng lực được tích chọn:
 
-      ${!options.includeInclusionCompetence ? `
+      ${(!options.includeInclusionCompetence || options.includeDigitalCompetenceWithInclusion) ? `
       📌 1. TRÍCH XUẤT CỘT NĂNG LỰC SỐ (NLS - Mặc định luôn bật):
           - Với chế độ Toán KTD: bắt buộc tạo trước khối ===NLS_MỤC_TIÊU=== chứa TOÀN BỘ NLS nguyên văn của đúng hàng PPCT; sau đó chỉ phân bổ lại các mã trong danh mục này vào các khối hoạt động.
          - Tìm cột: "Năng lực số phát triển", "YCCĐ Năng lực số", "Năng lực số", "NLS", "Chỉ số NLS".
@@ -355,7 +355,7 @@ export const generateNLSLessonPlan = async (
       ` : ""}
 
       📋 MẪU TRÍCH XUẤT NGUYÊN VĂN TỪ CÁC CỘT TRONG BẢNG PPCT:
-      ${!options.includeInclusionCompetence ? `
+      ${(!options.includeInclusionCompetence || options.includeDigitalCompetenceWithInclusion) ? `
       * Trường hợp 1: Có các cột riêng biệt:
         | Tên bài | ... | Năng lực số | Năng lực AI | Giáo dục hòa nhập | Năng lực Ngoại ngữ |
         | Bài 17  | ... | 1.1NC1a: Tìm kiếm... | 11.C3.1: Sử dụng AI... | [GDHN.KT] Giao bài vừa sức... | [NLNN.A2] Vocabulary on environment... |
@@ -384,11 +384,11 @@ export const generateNLSLessonPlan = async (
       - CẤM DIỄN GIẢI (PARAPHRASE): Không được viết lại nội dung PPCT bằng lời khác dù nghĩa tương đương.
       - CẤM MỞ RỘNG: Không được thêm chi tiết, ví dụ, mô tả dài hơn so với nguyên bản PPCT.
       - CẤM THÊM MÃ PHỤ: Không được thêm mã năng lực khung tham chiếu (ví dụ [NC1.5.2], [NC1.1.1]) khi PPCT chỉ ghi mã ngắn (3.4NC1a, 1.1NC1b). Chỉ dùng ĐÚNG mã có trong PPCT.
-      ${!options.includeInclusionCompetence ? `- CẤM BỎ SÓT bất kỳ chỉ số hay nội dung nào trong cột "Năng lực số" của PPCT (cột Năng lực số trong PPCT thường bao gồm cả các chỉ số NLS và chỉ số AI - phải trích xuất đầy đủ toàn bộ, không xén bớt).` : ``}
+      ${(!options.includeInclusionCompetence || options.includeDigitalCompetenceWithInclusion) ? `- CẤM BỎ SÓT bất kỳ chỉ số hay nội dung nào trong cột "Năng lực số" của PPCT (cột Năng lực số trong PPCT thường bao gồm cả các chỉ số NLS và chỉ số AI - phải trích xuất đầy đủ toàn bộ, không xén bớt).` : ``}
       - CẤM thay đổi mã số hay chữ ngữ của các cột năng lực trong PPCT.
       - CẤM THÊM bất kỳ năng lực nào KHÔNG CÓ trong PPCT vào giáo án. Số lượng năng lực trong giáo án phải BẰNG ĐÚNG số lượng năng lực trích xuất từ PPCT.
       - Tiến trình dạy học (các Hoạt động): CHỈ thiết kế các hoạt động xoay quanh các năng lực đã trích xuất từ PPCT của bài học đó. Không thiết kế hoạt động cho các năng lực nằm ngoài PPCT.
-      ${!options.includeInclusionCompetence ? `- Khi đã có PPCT: tuyệt đối không dùng Khung tham chiếu để bù cho cột NLS của đúng hàng bài học. Nếu ô/cột NLS trống thì ghi rõ "Không có NLS theo PPCT" và không sinh hoạt động NLS thay thế. Chỉ dùng Khung tham chiếu khi không tải PPCT.
+      ${(!options.includeInclusionCompetence || options.includeDigitalCompetenceWithInclusion) ? `- Khi đã có PPCT: tuyệt đối không dùng Khung tham chiếu để bù cho cột NLS của đúng hàng bài học. Nếu ô/cột NLS trống thì ghi rõ "Không có NLS theo PPCT" và không sinh hoạt động NLS thay thế. Chỉ dùng Khung tham chiếu khi không tải PPCT.
       - CHỈ KHI KHÔNG CÓ PPCT mới được sáng tạo mô tả năng lực. Khi có PPCT, mọi nội dung NLS đều phải copy y hệt từ PPCT.` : `- CHẾ ĐỘ GDHN: KHÔNG trích xuất cột Năng lực số, KHÔNG sinh nội dung NLS. Chỉ tích hợp Giáo dục hòa nhập.`}
 
       📊 QUY TẮC KIỂM ĐỐI CHIẾU SỐ LƯỢNG (BẮT BUỘC):
@@ -695,6 +695,7 @@ ${usesSeparateFullBilingualPass
     - Có PPCT: ${info.distributionContent?.trim() ? 'Có (Phải trích xuất chính xác theo cột tương ứng trong PPCT đối với mọi năng lực được bật)' : 'Không'}
     - Tích hợp năng lực AI: ${options.includeAICompetence ? 'Có' : 'Không'}
     - Tích hợp Giáo dục hòa nhập (GDHN): ${options.includeInclusionCompetence ? 'Có' : 'Không'}
+    - Tích hợp NLS cùng GDHN: ${options.includeInclusionCompetence ? (options.includeDigitalCompetenceWithInclusion ? 'Có' : 'Không') : 'Không áp dụng'}
     - Tích hợp Năng lực Ngoại ngữ (NLNN): ${options.includeForeignLanguage ? `Có — Trình độ ${options.foreignLanguageLevel}` : 'Không'}
     - Chế độ Toán KTD (NLS vào cột phải bảng TCTH): ${options.includeMathKTD ? 'Có' : 'Không'}
     - Chế độ song ngữ: ${options.bilingualMode || 'none'}
@@ -702,7 +703,7 @@ ${usesSeparateFullBilingualPass
 
     Chỉ trả về một đối tượng JSON hợp lệ gồm các khóa:
     - lessonStructure: danh sách các phần/hoạt động hiện có.
-    ${!options.includeInclusionCompetence ? '- digitalCompetencePlacements: vị trí tích hợp năng lực số (trích xuất chính xác cột NLS từ PPCT nếu có PPCT).' : '- digitalCompetencePlacements: KHÔNG sử dụng (chế độ GDHN — không sinh NLS).'}
+    ${(!options.includeInclusionCompetence || options.includeDigitalCompetenceWithInclusion) ? '- digitalCompetencePlacements: vị trí tích hợp năng lực số (trích xuất chính xác cột NLS từ PPCT nếu có PPCT).' : '- digitalCompetencePlacements: KHÔNG sử dụng (chế độ GDHN — không sinh NLS).'}
     - aiCompetencePlacements: vị trí tích hợp năng lực AI nếu được bật (trích xuất chính xác cột AI/Trí tuệ nhân tạo từ PPCT nếu có PPCT).
     - inclusionCompetencePlacements: vị trí tích hợp GDHN nếu được bật (trích xuất chính xác cột GDHN/Hòa nhập từ PPCT nếu có PPCT).
     - foreignLanguagePlacements: vị trí tích hợp NLNN nếu được bật (trích xuất chính xác cột NLNN/Ngoại ngữ từ PPCT nếu có PPCT).
@@ -750,7 +751,7 @@ ${usesSeparateFullBilingualPass
 
   // User prompt - use English for English subject, Vietnamese for others
   const userPrompt = isEnglishSubject ? `
-    ${!options.includeInclusionCompetence ? `DIGITAL COMPETENCE FRAMEWORK REFERENCE DATA (Only use when NO PPCT file is provided or to understand competence codes in PPCT):
+    ${(!options.includeInclusionCompetence || options.includeDigitalCompetenceWithInclusion) ? `DIGITAL COMPETENCE FRAMEWORK REFERENCE DATA (Only use when NO PPCT file is provided or to understand competence codes in PPCT):
     ${frameworkData}` : `NOTE: INCLUSIVE EDUCATION MODE IS ACTIVE. Do NOT generate Digital Competence (NLS) content. Only generate Inclusive Education (GDHN) content.`}
 
     LESSON PLAN INPUT INFORMATION:
@@ -769,7 +770,7 @@ ${usesSeparateFullBilingualPass
     ${qualityControlContext}
 
     PROCESSING REQUIREMENTS:
-    ${options.analyzeOnly ? "- Analyze only and return only the required insertion sections." : (options.includeInclusionCompetence ? "- CREATE ONLY NEW INCLUSIVE EDUCATION (GDHN) INSERTIONS for suitable teaching activities; DO NOT create any Digital Competence (NLS) content; never rewrite the original lesson plan." : "- CREATE ONLY NEW DIGITAL-COMPETENCE INSERTIONS for suitable teaching activities; never rewrite the original lesson plan.")}
+    ${options.analyzeOnly ? "- Analyze only and return only the required insertion sections." : (options.includeInclusionCompetence ? (options.includeDigitalCompetenceWithInclusion ? "- CREATE NEW DIGITAL COMPETENCE (NLS) AND INCLUSIVE EDUCATION (GDHN) INSERTIONS for suitable teaching activities; never rewrite the original lesson plan." : "- CREATE ONLY NEW INCLUSIVE EDUCATION (GDHN) INSERTIONS for suitable teaching activities; DO NOT create any Digital Competence (NLS) content; never rewrite the original lesson plan.") : "- CREATE ONLY NEW DIGITAL-COMPETENCE INSERTIONS for suitable teaching activities; never rewrite the original lesson plan.")}
     ${options.detailedReport ? "- Include a detailed explanation table of selected competence codes at the end." : ""}
     ${options.includeAICompetence ? "- INTEGRATE AI COMPETENCE into the lesson plan using <blue>...</blue> tags for AI competence content (display in blue color)." : ""}
     ${options.includeInclusionCompetence ? "- INTEGRATE INCLUSIVE EDUCATION (GDHN) content into the lesson plan using <purple>...</purple> tags (display in purple color)." : ""}
@@ -777,14 +778,14 @@ ${usesSeparateFullBilingualPass
     
     FORMAT REQUIREMENTS (MANDATORY):
     1. ORIGINAL CONTENT: Do not repeat, edit, delete, summarize, or reorganize any original content.
-    2. XML INSERTION BLOCKS: Return only blocks whose markers start with ${usesSeparateFullBilingualPass ? (options.includeInclusionCompetence ? 'AI_, GDHN_, NLNN_ or' : 'NLS_, DC_, AI_, GDHN_, NLNN_ or') : (options.includeInclusionCompetence ? 'AI_, GDHN_, NLNN_, or BI_' : 'NLS_, DC_, AI_, GDHN_, NLNN_, or BI_')} and end with ===END===.
-    ${!options.includeInclusionCompetence ? '3. DC ADDITIONS: Use <red>...</red> tags to mark digital competence content in red.' : '3. INCLUSIVE EDUCATION MODE: Do NOT generate any NLS/DC blocks. Only generate GDHN blocks using <purple>...</purple> tags.'}
+    2. XML INSERTION BLOCKS: Return only blocks whose markers start with ${usesSeparateFullBilingualPass ? (options.includeInclusionCompetence && !options.includeDigitalCompetenceWithInclusion ? 'AI_, GDHN_, NLNN_ or' : 'NLS_, DC_, AI_, GDHN_, NLNN_ or') : (options.includeInclusionCompetence && !options.includeDigitalCompetenceWithInclusion ? 'AI_, GDHN_, NLNN_, or BI_' : 'NLS_, DC_, AI_, GDHN_, NLNN_, or BI_')} and end with ===END===.
+    ${!options.includeInclusionCompetence ? '3. DC ADDITIONS: Use <red>...</red> tags to mark digital competence content in red.' : options.includeDigitalCompetenceWithInclusion ? '3. INCLUSIVE EDUCATION WITH NLS MODE: Generate both NLS/DC blocks using <red>...</red> tags and GDHN blocks using <purple>...</purple> tags.' : '3. INCLUSIVE EDUCATION MODE: Do NOT generate any NLS/DC blocks. Only generate GDHN blocks using <purple>...</purple> tags.'}
     ${options.includeAICompetence ? "4. AI COMPETENCE: Use <blue>...</blue> tags to mark AI competence content in BLUE color." : ""}
     ${options.includeInclusionCompetence ? "5. INCLUSIVE EDUCATION (GDHN): Use <purple>...</purple> tags to mark inclusive education content in PURPLE color." : ""}
     ${options.includeForeignLanguage ? "6. FOREIGN LANGUAGE (NLNN): Use <green>...</green> tags to mark foreign language competence content in GREEN color." : ""}
     
     NOTE ON ACTIVITY INTEGRATION (WHEN PPCT IS PROVIDED):
-    - When PPCT is provided, teaching activities must use only the exact digital competencies copied from the matching PPCT row. If the matching NLS cell is empty, do not invent or substitute competencies from a framework.
+    ${(!options.includeInclusionCompetence || options.includeDigitalCompetenceWithInclusion) ? '- When PPCT is provided, teaching activities must use only the exact digital competencies copied from the matching PPCT row. If the matching NLS cell is empty, do not invent or substitute competencies from a framework.' : '- When PPCT is provided, teaching activities must use only the inclusive-education content copied from the matching GDHN row. Do not generate Digital Competence (NLS) content.'}
     
     OUTPUT FORMAT:
     - Return ONLY insertion sections. Never return the entire lesson plan.
@@ -792,7 +793,7 @@ ${usesSeparateFullBilingualPass
     ORIGINAL LESSON PLAN CONTENT:
     ${info.content}
   ` : `
-    ${!options.includeInclusionCompetence ? `DỮ LIỆU THAM CHIẾU KHUNG NĂNG LỰC SỐ (Chỉ sử dụng khi KHÔNG CÓ file PPCT hoặc để hiểu rõ mã năng lực trong PPCT):
+    ${(!options.includeInclusionCompetence || options.includeDigitalCompetenceWithInclusion) ? `DỮ LIỆU THAM CHIẾU KHUNG NĂNG LỰC SỐ (Chỉ sử dụng khi KHÔNG CÓ file PPCT hoặc để hiểu rõ mã năng lực trong PPCT):
     ${frameworkData}` : `⚠️ CHẾ ĐỘ GIÁO DỤC HÒA NHẬP ĐANG BẬT: KHÔNG sinh Năng lực số (NLS). Chỉ tập trung tạo nội dung Giáo dục hòa nhập (GDHN).`}
 
     THÔNG TIN GIÁO ÁN ĐẦU VÀO:
@@ -811,12 +812,12 @@ ${usesSeparateFullBilingualPass
     ${qualityControlContext}
 
     YÊU CẦU XỬ LÝ NỘI DUNG:
-    ${options.analyzeOnly ? "- Chỉ phân tích và trả về các section cần chèn." : (options.includeInclusionCompetence ? "- CHỈ TẠO NỘI DUNG GIÁO DỤC HÒA NHẬP (GDHN) MỚI để chèn vào hoạt động phù hợp; KHÔNG tạo nội dung Năng lực số (NLS); tuyệt đối không viết lại giáo án gốc." : "- CHỈ TẠO NỘI DUNG NĂNG LỰC SỐ MỚI để chèn vào hoạt động phù hợp; tuyệt đối không viết lại giáo án gốc.")}
+    ${options.analyzeOnly ? "- Chỉ phân tích và trả về các section cần chèn." : (options.includeInclusionCompetence ? (options.includeDigitalCompetenceWithInclusion ? "- TẠO CẢ NỘI DUNG NĂNG LỰC SỐ (NLS) VÀ GIÁO DỤC HÒA NHẬP (GDHN) MỚI để chèn vào hoạt động phù hợp; tuyệt đối không viết lại giáo án gốc." : "- CHỈ TẠO NỘI DUNG GIÁO DỤC HÒA NHẬP (GDHN) MỚI để chèn vào hoạt động phù hợp; KHÔNG tạo nội dung Năng lực số (NLS); tuyệt đối không viết lại giáo án gốc.") : "- CHỈ TẠO NỘI DUNG NĂNG LỰC SỐ MỚI để chèn vào hoạt động phù hợp; tuyệt đối không viết lại giáo án gốc.")}
     ${options.detailedReport ? "- Kèm theo bảng giải thích chi tiết mã năng lực đã chọn ở cuối bài." : ""}
     ${options.includeAICompetence ? "- TÍCH HỢP NĂNG LỰC TRÍ TUỆ NHÂN TẠO vào giáo án, dùng thẻ <blue>...</blue> để đánh dấu nội dung năng lực AI dạng [${info.grade}.C3.1] (hiển thị MÀU XANH LAM)." : ""}
     ${options.includeInclusionCompetence ? "- TÍCH HỢP GIÁO DỤC HÒA NHẬP (GDHN) cho học sinh khuyết tật, dùng thẻ <purple>...</purple> để đánh dấu nội dung GDHN (hiển thị MÀU TÍM)." : ""}
     ${options.includeForeignLanguage ? "- TÍCH HỢP NĂNG LỰC NGOẠI NGỮ (NLNN) vào giáo án, dùng thẻ <green>...</green> để đánh dấu nội dung NLNN dạng [NLNN." + (options.foreignLanguageLevel || 'A1') + "] (hiển thị MÀU XANH LỤC)." : ""}
-    ${!(info.distributionContent?.trim()) && !options.includeInclusionCompetence ? `
+    ${!(info.distributionContent?.trim()) && (!options.includeInclusionCompetence || options.includeDigitalCompetenceWithInclusion) ? `
     ⚠️ QUAN TRỌNG — KHÔNG CÓ PPCT:
     - BẮT BUỘC ghi mã chỉ số [KNS.x.x.Bx] đằng trước MỖI nội dung năng lực số.
     - Mã gồm: KNS + miền + năng lực thành phần + bậc. Bậc xác định theo bảng cấp học/khối lớp.
@@ -826,16 +827,16 @@ ${usesSeparateFullBilingualPass
     
     YÊU CẦU VỀ ĐỊNH DẠNG (BẮT BUỘC):
     1. NỘI DUNG GỐC: Không lặp lại, chỉnh sửa, xóa, tóm tắt hoặc sắp xếp lại bất kỳ nội dung gốc nào.
-    2. KHỐI XML INJECTION: Chỉ trả về các khối có marker bắt đầu bằng ${usesSeparateFullBilingualPass ? (options.includeInclusionCompetence ? 'AI_, GDHN_, NLNN_' : 'NLS_, DC_, AI_, GDHN_, NLNN_') : (options.includeInclusionCompetence ? 'AI_, GDHN_, NLNN_ hoặc BI_' : 'NLS_, DC_, AI_, GDHN_, NLNN_ hoặc BI_')} và kết thúc bằng ===END===.
+    2. KHỐI XML INJECTION: Chỉ trả về các khối có marker bắt đầu bằng ${usesSeparateFullBilingualPass ? (options.includeInclusionCompetence && !options.includeDigitalCompetenceWithInclusion ? 'AI_, GDHN_, NLNN_' : 'NLS_, DC_, AI_, GDHN_, NLNN_') : (options.includeInclusionCompetence && !options.includeDigitalCompetenceWithInclusion ? 'AI_, GDHN_, NLNN_ hoặc BI_' : 'NLS_, DC_, AI_, GDHN_, NLNN_ hoặc BI_')} và kết thúc bằng ===END===.
     - YÊU CẦU QUAN TRỌNG NHẤT: Mọi công thức Toán phải dùng LaTeX bọc trong $...$; ví dụ $x^2+2x+1=0$, $\frac{a+b}{c}$, $\sqrt{x^2+1}$, $\overrightarrow{AB}$, $\triangle ABC$, $\mathbb{R}$, $x\in[1;+\infty)$. Công thức giữa dòng phải giữ đúng vị trí trong câu.
     3. TOÁN HỌC BỔ SUNG: Công thức mới phải viết dạng LaTeX trong dấu $. Ví dụ: $x^2$. Không mô phỏng lại công thức MathType có sẵn.
-    ${!options.includeInclusionCompetence ? '4. NLS BỔ SUNG: Dùng thẻ <u>...</u> để gạch chân nội dung bạn thêm vào.' : '4. CHẾ ĐỘ GDHN: KHÔNG tạo khối NLS/DC. Chỉ tạo khối GDHN dùng thẻ <purple>...</purple>.'}
+    ${!options.includeInclusionCompetence ? '4. NLS BỔ SUNG: Dùng thẻ <u>...</u> để gạch chân nội dung bạn thêm vào.' : options.includeDigitalCompetenceWithInclusion ? '4. CHẾ ĐỘ GDHN CÓ TÍCH HỢP NLS: Tạo cả khối NLS/DC và khối GDHN. Dùng thẻ <u>...</u> để gạch chân NLS/DC; dùng thẻ <purple>...</purple> cho nội dung GDHN.' : '4. CHẾ ĐỘ GDHN KHÔNG TÍCH HỢP NLS: KHÔNG tạo khối NLS/DC. Chỉ tạo khối GDHN dùng thẻ <purple>...</purple>.'}
     ${options.includeAICompetence ? "5. NĂNG LỰC AI: Dùng thẻ <blue>...</blue> để đánh dấu nội dung năng lực AI dạng [" + info.grade + ".C3.1] - HIỂN THỊ MÀU XANH LAM." : ""}
     ${options.includeInclusionCompetence ? "6. GIÁO DỤC HÒA NHẬP (GDHN): Dùng thẻ <purple>...</purple> để đánh dấu nội dung Giáo dục hòa nhập cho HSKT - HIỂN THỊ MÀU TÍM." : ""}
     ${options.includeForeignLanguage ? "7. NĂNG LỰC NGOẠI NGỮ (NLNN): Dùng thẻ <green>...</green> để đánh dấu nội dung Năng lực Ngoại ngữ dạng [NLNN." + (options.foreignLanguageLevel || 'A1') + "] - HIỂN THỊ MÀU XANH LỤC." : ""}
     
     LƯU Ý VỀ TÍCH HỢP HOẠT ĐỘNG (KHI CÓ PPCT):
-    ${!options.includeInclusionCompetence ? '- Khi có PPCT, các hoạt động dạy học chỉ được thiết kế xoay quanh các năng lực số nguyên văn đã trích xuất từ đúng hàng PPCT; nếu ô NLS trống thì không sinh hoạt động NLS thay thế.' : '- CHẾ ĐỘ GDHN: Khi có PPCT, các hoạt động dạy học chỉ được thiết kế xoay quanh nội dung Giáo dục hòa nhập (GDHN) đã trích xuất từ cột GDHN của đúng hàng PPCT. KHÔNG sinh hoạt động NLS.'}
+    ${!options.includeInclusionCompetence ? '- Khi có PPCT, các hoạt động dạy học chỉ được thiết kế xoay quanh các năng lực số nguyên văn đã trích xuất từ đúng hàng PPCT; nếu ô NLS trống thì không sinh hoạt động NLS thay thế.' : options.includeDigitalCompetenceWithInclusion ? '- CHẾ ĐỘ GDHN CÓ TÍCH HỢP NLS: Khi có PPCT, tích hợp đồng thời NLS nguyên văn từ cột Năng lực số và nội dung GDHN từ cột Giáo dục hòa nhập của đúng hàng PPCT. Nếu ô NLS trống thì không tự sinh hoạt động NLS thay thế.' : '- CHẾ ĐỘ GDHN KHÔNG TÍCH HỢP NLS: Khi có PPCT, các hoạt động dạy học chỉ được thiết kế xoay quanh nội dung Giáo dục hòa nhập (GDHN) đã trích xuất từ cột GDHN của đúng hàng PPCT. KHÔNG sinh hoạt hoạt động NLS.'}
     
     ĐỊNH DẠNG ĐẦU RA:
     - CHỈ trả về các section nội dung mới cần chèn. Không trả về toàn bộ giáo án.

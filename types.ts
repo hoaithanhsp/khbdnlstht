@@ -62,6 +62,7 @@ export interface ProcessingOptions {
   comparisonExport: boolean;
   includeAICompetence?: boolean;  // Thêm năng lực trí tuệ nhân tạo vào giáo án
   includeInclusionCompetence?: boolean; // Thêm năng lực cho giáo án giáo dục hòa nhập (HSKT)
+  includeDigitalCompetenceWithInclusion?: boolean; // Sinh thêm năng lực số khi tích hợp giáo dục hòa nhập
   inclusionDisabilityTypes?: DisabilityType[]; // Các loại khuyết tật được chọn
   inclusionOtherDescription?: string; // Mô tả khuyết tật khác (khi chọn 'other')
   includeForeignLanguage?: boolean; // Tích hợp năng lực ngoại ngữ
