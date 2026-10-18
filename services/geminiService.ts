@@ -30,7 +30,7 @@ const createGeminiConfig = ({
   };
 
   if (model.startsWith("gemini-3")) {
-    config.thinkingConfig = { thinkingLevel: thinkingLevel || ThinkingLevel.HIGH };
+    config.thinkingConfig = { thinkingLevel: thinkingLevel || ThinkingLevel.MEDIUM };
   } else {
     config.temperature = 0.1;
   }
@@ -718,34 +718,43 @@ ${usesSeparateFullBilingualPass
   `;
 
   options.onStageChange?.('planning');
-  const planningResult = await runWithGeminiModelFallback({
-    selectedModel: options.selectedModel,
-    onFallback: options.onModelFallback,
-    execute: async (model) => {
-      const response = await ai.models.generateContent({
-        model,
-        config: createGeminiConfig({
+  let activeModel = options.selectedModel;
+  let contentMapContext = '';
+
+  try {
+    const planningResult = await runWithGeminiModelFallback({
+      selectedModel: options.selectedModel,
+      onFallback: options.onModelFallback,
+      execute: async (model) => {
+        const response = await ai.models.generateContent({
           model,
-          systemInstruction: 'Bạn là chuyên gia lập bản đồ nội dung giáo án. Chỉ trả về JSON đúng cấu trúc được yêu cầu.',
-          maxOutputTokens: 12288,
-          responseMimeType: 'application/json',
-        }),
-        contents: planningPrompt,
-      });
+          config: createGeminiConfig({
+            model,
+            systemInstruction: 'Bạn là chuyên gia lập bản đồ nội dung giáo án. Chỉ trả về JSON đúng cấu trúc được yêu cầu.',
+            maxOutputTokens: 8192,
+            responseMimeType: 'application/json',
+            thinkingLevel: ThinkingLevel.LOW,
+          }),
+          contents: planningPrompt,
+        });
 
-      if (!response.text) {
-        throw new Error('API trả về bản đồ nội dung rỗng (Empty Planning Response).');
-      }
+        if (!response.text) {
+          throw new Error('API trả về bản đồ nội dung rỗng (Empty Planning Response).');
+        }
 
-      return response.text;
-    },
-  });
+        return response.text;
+      },
+    });
 
-  const contentMapContext = `
+    activeModel = planningResult.model;
+    contentMapContext = `
     =========================================================
     BẢN ĐỒ NỘI DUNG ĐÃ LẬP (DÙNG ĐỂ VIẾT, KHÔNG SAO CHÉP JSON VÀO KẾT QUẢ):
     ${planningResult.data}
     =========================================================`;
+  } catch (planningError) {
+    console.warn('Bước lập bản đồ nội dung gặp sự cố, chuyển thẳng sang bước tạo giáo án chính:', planningError);
+  }
 
   options.onStageChange?.('generation');
 
@@ -778,7 +787,7 @@ ${usesSeparateFullBilingualPass
     
     FORMAT REQUIREMENTS (MANDATORY):
     1. ORIGINAL CONTENT: Do not repeat, edit, delete, summarize, or reorganize any original content.
-    2. XML INSERTION BLOCKS: Return only blocks whose markers start with ${usesSeparateFullBilingualPass ? (options.includeInclusionCompetence && !options.includeDigitalCompetenceWithInclusion ? 'AI_, GDHN_, NLNN_ or' : 'NLS_, DC_, AI_, GDHN_, NLNN_ or') : (options.includeInclusionCompetence && !options.includeDigitalCompetenceWithInclusion ? 'AI_, GDHN_, NLNN_, or BI_' : 'NLS_, DC_, AI_, GDHN_, NLNN_, or BI_')} and end with ===END===.
+    2. XML INSERTION BLOCKS: Return only blocks whose markers start with ${usesSeparateFullBilingualPass ? (options.includeInclusionCompetence && !options.includeDigitalCompetenceWithInclusion ? 'AI_, GDHN_, or NLNN_' : 'NLS_, DC_, AI_, GDHN_, or NLNN_') : (options.includeInclusionCompetence && !options.includeDigitalCompetenceWithInclusion ? 'AI_, GDHN_, NLNN_, or BI_' : 'NLS_, DC_, AI_, GDHN_, NLNN_, or BI_')} and end with ===END===.
     ${!options.includeInclusionCompetence ? '3. DC ADDITIONS: Use <red>...</red> tags to mark digital competence content in red.' : options.includeDigitalCompetenceWithInclusion ? '3. INCLUSIVE EDUCATION WITH NLS MODE: Generate both NLS/DC blocks using <red>...</red> tags and GDHN blocks using <purple>...</purple> tags.' : '3. INCLUSIVE EDUCATION MODE: Do NOT generate any NLS/DC blocks. Only generate GDHN blocks using <purple>...</purple> tags.'}
     ${options.includeAICompetence ? "4. AI COMPETENCE: Use <blue>...</blue> tags to mark AI competence content in BLUE color." : ""}
     ${options.includeInclusionCompetence ? "5. INCLUSIVE EDUCATION (GDHN): Use <purple>...</purple> tags to mark inclusive education content in PURPLE color." : ""}
@@ -846,7 +855,7 @@ ${usesSeparateFullBilingualPass
   `;
 
   const generationResult = await runWithGeminiModelFallback({
-    selectedModel: planningResult.model,
+    selectedModel: activeModel,
     onFallback: options.onModelFallback,
     execute: async (model) => {
       const response = await ai.models.generateContent({
@@ -871,7 +880,7 @@ ${usesSeparateFullBilingualPass
     ? removeBilingualBlocks(generationResult.data)
     : generationResult.data;
 
-  if (!/===(?:NLS|DC|AI|GDHN)_[^=]+===[\s\S]*?===END===/.test(generatedText)) {
+  if (!/===(?:NLS|DC|AI|GDHN|NLNN|BI)_[^=]+===[\s\S]*?===END===/.test(generatedText)) {
     throw new Error('AI trả về sai cấu trúc XML Injection. Không có nội dung nào được ghi vào file gốc; vui lòng thử lại.');
   }
 

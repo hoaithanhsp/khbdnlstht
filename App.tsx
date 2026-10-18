@@ -9,7 +9,9 @@ import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake, Glob
 import ApiKeyModal from './components/ApiKeyModal';
 import {
   DEFAULT_GEMINI_MODEL,
+  GEMINI_MODEL_STORAGE_KEY,
   GOOGLE_AI_API_KEY_STORAGE_KEY,
+  LEGACY_GEMINI_MODEL_STORAGE_KEY,
   LEGACY_GOOGLE_AI_API_KEY_STORAGE_KEY,
   isSupportedGeminiModel,
   isValidGoogleAiApiKey,
@@ -54,7 +56,7 @@ const App: React.FC = () => {
     const currentStoredKey = localStorage.getItem(GOOGLE_AI_API_KEY_STORAGE_KEY);
     const legacyStoredKey = localStorage.getItem(LEGACY_GOOGLE_AI_API_KEY_STORAGE_KEY);
     const storedKey = currentStoredKey || legacyStoredKey;
-    const storedModel = localStorage.getItem('GEMINI_MODEL_ID');
+    const storedModel = localStorage.getItem(GEMINI_MODEL_STORAGE_KEY);
 
     if (!currentStoredKey && legacyStoredKey) {
       localStorage.setItem(GOOGLE_AI_API_KEY_STORAGE_KEY, legacyStoredKey);
@@ -63,6 +65,10 @@ const App: React.FC = () => {
 
     if (storedModel && isSupportedGeminiModel(storedModel)) {
       setSelectedModel(storedModel);
+    } else {
+      localStorage.setItem(GEMINI_MODEL_STORAGE_KEY, DEFAULT_GEMINI_MODEL);
+      localStorage.removeItem(LEGACY_GEMINI_MODEL_STORAGE_KEY);
+      setSelectedModel(DEFAULT_GEMINI_MODEL);
     }
 
     if (storedKey) {
@@ -77,7 +83,8 @@ const App: React.FC = () => {
 
     localStorage.setItem(GOOGLE_AI_API_KEY_STORAGE_KEY, key);
     localStorage.removeItem(LEGACY_GOOGLE_AI_API_KEY_STORAGE_KEY);
-    localStorage.setItem('GEMINI_MODEL_ID', modelToSave);
+    localStorage.setItem(GEMINI_MODEL_STORAGE_KEY, modelToSave);
+    localStorage.removeItem(LEGACY_GEMINI_MODEL_STORAGE_KEY);
     setApiKey(key);
     setSelectedModel(modelToSave);
     setShowApiKeyModal(false);
@@ -185,7 +192,7 @@ const App: React.FC = () => {
             setProgressText(`Đang tạo song ngữ toàn bộ: ${completed}/${total} đoạn...`);
           },
           onModelFallback: ({ fromModel, toModel, message }) => {
-            setFallbackNotice(`Model ${fromModel} gặp sự cố (${message}); app đang tự động chuyển sang ${toModel}.`);
+            setFallbackNotice(`Model ${fromModel} đang bận (${message}); hệ thống đang tự động chuyển sang ${toModel} để tiếp tục xử lý mượt mà.`);
           },
         }
       );
@@ -194,6 +201,7 @@ const App: React.FC = () => {
         throw new Error("AI trả về kết quả rỗng. Vui lòng thử lại với file giáo án rõ ràng hơn.");
       }
 
+      setFallbackNotice(null);
       setProgress(100);
       setProgressText('Hoàn thành!');
       setResult(generatedText);

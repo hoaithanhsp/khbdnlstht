@@ -770,15 +770,17 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
       .replace(/===NLS_PHIẾU_HỌC_TẬP===/g, '\n**📄 PHIẾU HỌC TẬP & HỌC LIỆU TƯƠNG TÁC SỐ:**\n')
       .replace(/===NLS_KỊCH_BẢN_TRÒ_CHƠI===/g, '\n**🎮 KỊCH BẢN TRÒ CHƠI SỐ KHỞI ĐỘNG:**\n')
       .replace(/===(?:NLS_THÁCH_THỨC_AI|NLS_BÀI_TẬP_AI_PHẢN_BIỆN)===/g, '\n**🤖 THÁCH THỨC AI PHẢN BIỆN & STEM:**\n')
-      // Markers với VỊ_TRÍ đầy đủ: HOẠT_ĐỘNG_X_VỊ_TRÍ
-      .replace(/===NLS_HOẠT_ĐỘNG_(\d+)_NỘI_DUNG===/g, '\n**📌 HOẠT ĐỘNG $1 - NỘI DUNG NLS:**\n')
-      .replace(/===NLS_HOẠT_ĐỘNG_(\d+)_SẢN_PHẨM===/g, '\n**📌 HOẠT ĐỘNG $1 - SẢN PHẨM NLS:**\n')
-      .replace(/===NLS_HOẠT_ĐỘNG_(\d+)_TỔ_CHỨC===/g, '\n**📌 HOẠT ĐỘNG $1 - TỔ CHỨC NLS:**\n')
-      .replace(/===NLS_HOẠT_ĐỘNG_(\d+)_MỤC_TIÊU_HĐ===/g, '\n**📌 HOẠT ĐỘNG $1 - MỤC TIÊU NLS:**\n')
-      .replace(/===NLS_HOẠT_ĐỘNG_(\d+)_BƯỚC_(\d+)===/g, '\n**📌 HOẠT ĐỘNG $1 - BƯỚC $2 NLS:**\n')
-      .replace(/===NLS_HOẠT_ĐỘNG_(\d+)_KẾT_LUẬN===/g, '\n**📌 HOẠT ĐỘNG $1 - KẾT LUẬN NLS:**\n')
+      // Markers với VỊ_TRÍ đầy đủ: HOẠT_ĐỘNG_X_VỊ_TRÍ (hỗ trợ cả hoạt động 2 cấp như 2_1)
+      .replace(/===NLS_HOẠT_ĐỘNG_(\d+(?:[._]\d+)*)_CHUYỂN_GIAO===/g, '\n**📌 HOẠT ĐỘNG $1 - CHUYỂN GIAO NHIỆM VỤ (NLS):**\n')
+      .replace(/===NLS_HOẠT_ĐỘNG_(\d+(?:[._]\d+)*)_THỰC_HIỆN===/g, '\n**📌 HOẠT ĐỘNG $1 - THỰC HIỆN NHIỆM VỤ (NLS):**\n')
+      .replace(/===NLS_HOẠT_ĐỘNG_(\d+(?:[._]\d+)*)_NỘI_DUNG===/g, '\n**📌 HOẠT ĐỘNG $1 - NỘI DUNG NLS:**\n')
+      .replace(/===NLS_HOẠT_ĐỘNG_(\d+(?:[._]\d+)*)_SẢN_PHẨM===/g, '\n**📌 HOẠT ĐỘNG $1 - SẢN PHẨM NLS:**\n')
+      .replace(/===NLS_HOẠT_ĐỘNG_(\d+(?:[._]\d+)*)_TỔ_CHỨC===/g, '\n**📌 HOẠT ĐỘNG $1 - TỔ CHỨC NLS:**\n')
+      .replace(/===NLS_HOẠT_ĐỘNG_(\d+(?:[._]\d+)*)_MỤC_TIÊU_HĐ===/g, '\n**📌 HOẠT ĐỘNG $1 - MỤC TIÊU NLS:**\n')
+      .replace(/===NLS_HOẠT_ĐỘNG_(\d+(?:[._]\d+)*)_BƯỚC_(\d+)===/g, '\n**📌 HOẠT ĐỘNG $1 - BƯỚC $2 NLS:**\n')
+      .replace(/===NLS_HOẠT_ĐỘNG_(\d+(?:[._]\d+)*)_KẾT_LUẬN===/g, '\n**📌 HOẠT ĐỘNG $1 - KẾT LUẬN NLS:**\n')
       // Fallback cho markers đơn giản: HOẠT_ĐỘNG_X
-      .replace(/===NLS_HOẠT_ĐỘNG_(\d+)===/g, '\n**📌 HOẠT ĐỘNG $1 - NLS:**\n')
+      .replace(/===NLS_HOẠT_ĐỘNG_(\d+(?:[._]\d+)*)===/g, '\n**📌 HOẠT ĐỘNG $1 - NLS:**\n')
       .replace(/===NLS_CỦNG_CỐ===/g, '\n**📌 CỦNG CỐ - TÍCH HỢP NLS:**\n')
 
       // ================== ENGLISH DC MARKERS ==================

@@ -1,5 +1,7 @@
 export const GOOGLE_AI_API_KEY_STORAGE_KEY = "gemini_api_key";
 export const LEGACY_GOOGLE_AI_API_KEY_STORAGE_KEY = "GEMINI_API_KEY";
+export const GEMINI_MODEL_STORAGE_KEY = "gemini_model_id_v38";
+export const LEGACY_GEMINI_MODEL_STORAGE_KEY = "GEMINI_MODEL_ID";
 
 export const GOOGLE_AI_API_KEY_PATTERN = /^(?:AIzaSy|AQ)\S{8,}$/;
 
@@ -9,19 +11,29 @@ export const isValidGoogleAiApiKey = (key: string): boolean => {
 
 export const GEMINI_MODEL_OPTIONS = [
   {
-    id: "gemini-3.6-flash",
-    name: "Gemini 3.6 Flash",
-    desc: "Mặc định, GA, mạnh cho tác vụ đa bước",
+    id: "gemini-3.8-flash",
+    name: "Gemini 3.8 Flash",
+    desc: "Mặc định mới nhất (GA), thông minh và ổn định nhất cho tác vụ đa bước",
   },
   {
-    id: "gemini-3.5-flash",
-    name: "Gemini 3.5 Flash",
-    desc: "GA, dự phòng chất lượng cao",
+    id: "gemini-3.7-flash",
+    name: "Gemini 3.7 Flash",
+    desc: "GA, tốc độ cao, thực thi đa bước đáng tin cậy",
   },
   {
     id: "gemini-3.5-flash-lite",
     name: "Gemini 3.5 Flash-Lite",
-    desc: "GA, nhanh và tiết kiệm chi phí",
+    desc: "GA, siêu nhanh, chịu tải cao và tiết kiệm chi phí",
+  },
+  {
+    id: "gemini-3.6-flash",
+    name: "Gemini 3.6 Flash",
+    desc: "GA, cân bằng tốc độ và đa phương thức",
+  },
+  {
+    id: "gemini-3.5-flash",
+    name: "Gemini 3.5 Flash",
+    desc: "GA, dự phòng ổn định",
   },
   {
     id: "gemini-3.1-flash-lite",
@@ -35,12 +47,14 @@ export const GEMINI_MODEL_OPTIONS = [
   },
 ] as const;
 
-export const DEFAULT_GEMINI_MODEL = "gemini-3.6-flash";
+export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
 
 export const FALLBACK_GEMINI_MODELS = [
   DEFAULT_GEMINI_MODEL,
-  "gemini-3.5-flash",
+  "gemini-3.7-flash",
   "gemini-3.5-flash-lite",
+  "gemini-3.6-flash",
+  "gemini-3.5-flash",
   "gemini-3.1-flash-lite",
   "gemini-2.5-flash",
 ] as const;
@@ -167,9 +181,16 @@ export const parseGeminiApiError = (error: any): GeminiApiErrorType => {
 
   if (
     status === 500 ||
+    status === 502 ||
     status === 504 ||
     combined.includes("internal") ||
-    combined.includes("deadline_exceeded")
+    combined.includes("deadline_exceeded") ||
+    combined.includes("bad gateway") ||
+    combined.includes("fetch failed") ||
+    combined.includes("failed to fetch") ||
+    combined.includes("networkerror") ||
+    combined.includes("econnreset") ||
+    combined.includes("etimedout")
   ) {
     return "TRANSIENT_SERVER_ERROR";
   }
