@@ -5,7 +5,7 @@ import ContentInput from './components/ContentInput';
 import ResultDisplay from './components/ResultDisplay';
 import { Subject, OriginalDocxFile, BilingualMode, CEFRLevel, DisabilityType } from './types';
 import { generateNLSLessonPlan } from './services/geminiService';
-import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake, Globe, Calculator, Download } from 'lucide-react';
+import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake, Globe, Calculator, Download, Play } from 'lucide-react';
 import ApiKeyModal from './components/ApiKeyModal';
 import {
   DEFAULT_GEMINI_MODEL,
@@ -220,6 +220,45 @@ const App: React.FC = () => {
       <Header onOpenSettings={() => setShowApiKeyModal(true)} />
 
       <main className="max-w-5xl mx-auto px-4 mt-8">
+        {/* Thông báo nổi bật: Cổng WebGame Giáo Dục 3D */}
+        <div className="mb-6 no-print">
+          <a
+            href="https://fullgame3dvip.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block group relative cursor-pointer overflow-hidden rounded-2xl bg-gradient-to-br from-teal-400 via-teal-600 to-cyan-600 p-[1.5px] shadow-xl shadow-teal-700/15 transition-all duration-300 hover:shadow-2xl hover:-translate-y-0.5"
+          >
+            <div className="relative overflow-hidden rounded-[14.5px] bg-gradient-to-br from-[#0D9488] via-[#10A39B] to-[#0891B2] px-6 py-5 md:px-7 md:py-6 text-white">
+              {/* Hiệu ứng ánh sáng xanh ngọc tươi sáng */}
+              <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-white/20 blur-3xl" />
+              <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-teal-200/25 blur-3xl" />
+
+              <div className="relative flex flex-col gap-2.5">
+                <h2 className="text-lg sm:text-xl lg:text-[24px] font-black tracking-tight leading-snug">
+                  <span className="text-white">CỔNG WEBGAME GIÁO DỤC 3D — </span>
+                  <span className="text-[#FDE047]">BỘ 10 GAME TƯƠNG TÁC LỚP HỌC</span>
+                </h2>
+
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
+                  <p className="text-white/95 text-sm md:text-[15px] leading-relaxed font-medium max-w-2xl">
+                    Biến mọi tiết ôn tập Toán, Vật lí, Hóa học, KHTN, Tiểu học – THCS – THPT thành đấu trường 3D cực kỳ sôi động! Dùng chung 1 ngân hàng câu hỏi Word{' '}
+                    <span className="font-bold text-amber-200">(.docx)</span>{' '}
+                    cho cả 10 game, chơi mượt trực tiếp online trên web hoặc tải bản chạy offline ngay trên laptop của bạn.
+                  </p>
+
+                  <div className="shrink-0">
+                    <span className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#FCD34D] via-[#FBBF24] to-[#F97316] px-5 py-3 text-sm md:text-[15px] font-black text-slate-950 border border-amber-200/80 shadow-lg shadow-slate-900/20 transition-all group-hover:scale-105 group-hover:brightness-105 whitespace-nowrap">
+                      <Play className="w-4 h-4 fill-current shrink-0" />
+                      <span>VÀO CỔNG GAME 3D ONLINE</span>
+                      <ExternalLink className="w-4 h-4 shrink-0" />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </a>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
           {/* Left Column: Inputs */}
