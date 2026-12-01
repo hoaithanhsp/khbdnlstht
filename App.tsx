@@ -7,6 +7,7 @@ import { Subject, OriginalDocxFile, BilingualMode, CEFRLevel, DisabilityType } f
 import { generateNLSLessonPlan } from './services/geminiService';
 import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake, Globe, Calculator, Download, Play } from 'lucide-react';
 import ApiKeyModal from './components/ApiKeyModal';
+import SkknAppsPromo from './components/SkknAppsPromo';
 import {
   DEFAULT_GEMINI_MODEL,
   GEMINI_MODEL_STORAGE_KEY,
@@ -539,8 +540,8 @@ const App: React.FC = () => {
           </div>
 
           {/* Right Column: Info */}
-          <div className="hidden lg:block space-y-6">
-            <div className="bg-blue-800 text-white p-6 rounded-xl shadow-md">
+          <div className="hidden lg:flex lg:flex-col gap-6">
+            <div className="bg-blue-800 text-white p-6 rounded-xl shadow-md shrink-0">
               <h3 className="font-bold text-lg mb-4">Hướng dẫn nhanh</h3>
               <ul className="space-y-3 text-blue-100 text-sm">
                 <li className="flex items-start">
@@ -558,7 +559,7 @@ const App: React.FC = () => {
               </ul>
             </div>
 
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-blue-100">
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-blue-100 shrink-0">
               <h3 className="font-bold text-blue-900 mb-2">Miền năng lực số</h3>
               <div className="space-y-2">
                 {[
@@ -576,6 +577,8 @@ const App: React.FC = () => {
                 ))}
               </div>
             </div>
+
+            <SkknAppsPromo />
           </div>
         </div>
 
