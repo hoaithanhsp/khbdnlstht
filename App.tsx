@@ -260,15 +260,37 @@ const App: React.FC = () => {
           </a>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-          {/* Left Column: Inputs */}
-          <div className="lg:col-span-2 space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+          {/* Hàng 1: Thông tin Kế hoạch bài dạy ↔ Hướng dẫn nhanh */}
+          <div className="lg:col-span-2">
             <LessonForm
               subject={subject} setSubject={setSubject}
               grade={grade} setGrade={setGrade}
             />
+          </div>
 
+          <div className="hidden lg:block">
+            <div className="h-full bg-blue-800 text-white p-5 rounded-xl shadow-md flex flex-col justify-center">
+              <h3 className="font-bold text-base mb-3">Hướng dẫn nhanh</h3>
+              <ul className="space-y-2.5 text-blue-100 text-[13px] leading-snug">
+                <li className="flex items-start gap-2">
+                  <span className="bg-blue-600 rounded-full w-5 h-5 shrink-0 flex items-center justify-center text-xs font-semibold mt-0.5">1</span>
+                  <span>Chọn môn học và khối lớp.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="bg-blue-600 rounded-full w-5 h-5 shrink-0 flex items-center justify-center text-xs font-semibold mt-0.5">2</span>
+                  <span><b className="text-white">Bắt buộc:</b> Tải lên file giáo án (.docx hoặc .pdf).</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="bg-blue-500/60 rounded-full w-5 h-5 shrink-0 flex items-center justify-center text-xs font-semibold mt-0.5">3</span>
+                  <span><i className="text-blue-50">Tùy chọn:</i> Tải file PPCT nếu muốn AI tham khảo năng lực cụ thể của trường.</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Hàng 2: Tài liệu đầu vào ↔ Miền năng lực số */}
+          <div className="lg:col-span-2">
             <ContentInput
               lessonContent={lessonContent}
               setLessonContent={setLessonContent}
@@ -276,14 +298,43 @@ const App: React.FC = () => {
               setDistributionContent={setDistributionContent}
               onOriginalDocxLoaded={setOriginalDocx}
             />
+          </div>
 
+          <div className="hidden lg:block">
+            <div className="h-full bg-white p-6 rounded-xl shadow-sm border border-blue-100 flex flex-col">
+              <div className="flex items-center mb-4">
+                <div className="h-7 w-1 bg-blue-600 rounded-full mr-3"></div>
+                <h3 className="font-semibold text-lg text-blue-900">Miền năng lực số</h3>
+              </div>
+              <div className="flex-1 flex flex-col justify-between gap-2">
+                {[
+                  "Khai thác dữ liệu và thông tin",
+                  "Giao tiếp và Hợp tác",
+                  "Sáng tạo nội dung số",
+                  "An toàn số",
+                  "Giải quyết vấn đề",
+                  "Ứng dụng AI"
+                ].map((item, idx) => (
+                  <div key={idx} className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-blue-50/60 border border-blue-100/80 text-sm text-slate-700 font-medium">
+                    <span className="w-5 h-5 rounded-full bg-blue-600/10 text-blue-700 text-xs font-bold flex items-center justify-center shrink-0">
+                      {idx + 1}
+                    </span>
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Hàng 3: Tùy chọn nâng cao + Nút bắt đầu ↔ 7 App SKKN / KHKT / GVG */}
+          <div className="lg:col-span-2 flex flex-col gap-5">
             {/* Options Panel */}
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-sky-200">
+            <div className="flex-1 bg-white p-6 rounded-xl shadow-sm border border-sky-200 flex flex-col">
               <div className="flex items-center mb-4">
                 <Settings2 className="text-sky-600 mr-2" size={20} />
                 <h3 className="font-semibold text-sky-900">Tùy chọn nâng cao</h3>
               </div>
-              <div className="flex flex-col space-y-2">
+              <div className="flex-1 flex flex-col justify-between gap-2.5">
                 <label className="flex items-center space-x-3 cursor-pointer p-3 bg-sky-50 rounded-lg hover:bg-sky-100 transition-colors border border-sky-200">
                   <input
                     type="checkbox"
@@ -492,92 +543,56 @@ const App: React.FC = () => {
               </div>
             </div>
 
-            {/* API Key Config Button */}
-            <div className="flex justify-end items-center space-x-3">
-              {!apiKey && (
-                <span className="text-sm text-orange-600 font-medium animate-pulse">
-                  ⚠️ Vui lòng lấy API KEY trước khi sử dụng app
-                </span>
+            <div className="space-y-3">
+              {/* API Key Config Button */}
+              <div className="flex justify-end items-center space-x-3">
+                {!apiKey && (
+                  <span className="text-sm text-orange-600 font-medium animate-pulse">
+                    ⚠️ Vui lòng lấy API KEY trước khi sử dụng app
+                  </span>
+                )}
+                <button
+                  onClick={() => setShowApiKeyModal(true)}
+                  className="text-sm text-blue-600 hover:text-blue-800 flex items-center space-x-1"
+                >
+                  <Key size={16} />
+                  <span>Cấu hình API Key</span>
+                </button>
+              </div>
+
+              {error && (
+                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-center">
+                  <span className="font-medium mr-2">Lỗi:</span> {error}
+                </div>
               )}
+
+              {fallbackNotice && (
+                <div className="bg-amber-50 border border-amber-300 text-amber-800 px-4 py-3 rounded-lg text-sm" role="status">
+                  <span className="font-semibold">Fallback tự động:</span> {fallbackNotice}
+                </div>
+              )}
+
               <button
-                onClick={() => setShowApiKeyModal(true)}
-                className="text-sm text-blue-600 hover:text-blue-800 flex items-center space-x-1"
+                onClick={handleProcess}
+                disabled={loading}
+                className={`w-full py-4 rounded-xl shadow-lg flex items-center justify-center space-x-2 text-white font-bold text-lg transition-all transform hover:-translate-y-1 ${loading
+                  ? 'bg-slate-400 cursor-not-allowed'
+                  : 'bg-gradient-to-r from-blue-600 to-blue-800 hover:shadow-blue-500/30'
+                  }`}
               >
-                <Key size={16} />
-                <span>Cấu hình API Key</span>
+                {loading ? (
+                  <span>Đang xử lý...</span>
+                ) : (
+                  <>
+                    <Sparkles size={24} />
+                    <span>BẮT ĐẦU SOẠN GIÁO ÁN</span>
+                  </>
+                )}
               </button>
             </div>
-
-            {error && (
-              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg flex items-center">
-                <span className="font-medium mr-2">Lỗi:</span> {error}
-              </div>
-            )}
-
-            {fallbackNotice && (
-              <div className="bg-amber-50 border border-amber-300 text-amber-800 px-4 py-3 rounded-lg text-sm" role="status">
-                <span className="font-semibold">Fallback tự động:</span> {fallbackNotice}
-              </div>
-            )}
-
-            <button
-              onClick={handleProcess}
-              disabled={loading}
-              className={`w-full py-4 rounded-xl shadow-lg flex items-center justify-center space-x-2 text-white font-bold text-lg transition-all transform hover:-translate-y-1 ${loading
-                ? 'bg-slate-400 cursor-not-allowed'
-                : 'bg-gradient-to-r from-blue-600 to-blue-800 hover:shadow-blue-500/30'
-                }`}
-            >
-              {loading ? (
-                <span>Đang xử lý...</span>
-              ) : (
-                <>
-                  <Sparkles size={24} />
-                  <span>BẮT ĐẦU SOẠN GIÁO ÁN</span>
-                </>
-              )}
-            </button>
           </div>
 
-          {/* Right Column: Info */}
-          <div className="hidden lg:flex lg:flex-col gap-6">
-            <div className="bg-blue-800 text-white p-6 rounded-xl shadow-md shrink-0">
-              <h3 className="font-bold text-lg mb-4">Hướng dẫn nhanh</h3>
-              <ul className="space-y-3 text-blue-100 text-sm">
-                <li className="flex items-start">
-                  <span className="bg-blue-600 rounded-full w-5 h-5 flex items-center justify-center text-xs mr-2 mt-0.5">1</span>
-                  Chọn môn học và khối lớp.
-                </li>
-                <li className="flex items-start">
-                  <span className="bg-blue-600 rounded-full w-5 h-5 flex items-center justify-center text-xs mr-2 mt-0.5">2</span>
-                  <b>Bắt buộc:</b> Tải lên file giáo án (.docx hoặc .pdf).
-                </li>
-                <li className="flex items-start">
-                  <span className="bg-blue-500/50 rounded-full w-5 h-5 flex items-center justify-center text-xs mr-2 mt-0.5">3</span>
-                  <i>Tùy chọn:</i> Tải file PPCT nếu muốn AI tham khảo năng lực cụ thể của trường.
-                </li>
-              </ul>
-            </div>
-
-            <div className="bg-white p-6 rounded-xl shadow-sm border border-blue-100 shrink-0">
-              <h3 className="font-bold text-blue-900 mb-2">Miền năng lực số</h3>
-              <div className="space-y-2">
-                {[
-                  "Khai thác dữ liệu và thông tin",
-                  "Giao tiếp và Hợp tác",
-                  "Sáng tạo nội dung số",
-                  "An toàn số",
-                  "Giải quyết vấn đề",
-                  "Ứng dụng AI"
-                ].map((item, idx) => (
-                  <div key={idx} className="flex items-center text-sm text-slate-600">
-                    <div className="w-1.5 h-1.5 bg-blue-400 rounded-full mr-2"></div>
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </div>
-
+          <div className="hidden lg:block">
             <SkknAppsPromo />
           </div>
         </div>

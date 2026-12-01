@@ -79,8 +79,8 @@ const SKKN_APPS: SkknAppItem[] = [
 
 const SkknAppsPromo: React.FC = () => {
   return (
-    <div className="flex-1 flex flex-col bg-white rounded-xl shadow-sm border border-blue-100 overflow-hidden no-print">
-      <div className="shrink-0 bg-gradient-to-r from-blue-800 to-blue-700 px-4 py-3 text-white">
+    <div className="h-full flex flex-col bg-white rounded-xl shadow-sm border border-blue-100 overflow-hidden no-print">
+      <div className="shrink-0 bg-gradient-to-r from-blue-800 to-blue-700 px-4 py-2.5 text-white">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <Award className="w-4 h-4 text-amber-300 shrink-0" />
@@ -92,21 +92,21 @@ const SkknAppsPromo: React.FC = () => {
             7 App AI
           </span>
         </div>
-        <p className="text-[11px] text-blue-100/90 mt-1">
+        <p className="text-[11px] text-blue-100/90 mt-0.5">
           Viết SKKN, đề tài KHKT, chuyên đề &amp; biện pháp GVG
         </p>
       </div>
 
-      <div className="flex-1 p-3 flex flex-col justify-between gap-2">
+      <div className="flex-1 p-2.5 flex flex-col justify-between gap-1.5">
         {SKKN_APPS.map((app) => (
           <a
             key={app.id}
             href={app.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="group flex items-center gap-2.5 p-2 rounded-lg border border-blue-100/90 bg-slate-50/70 hover:bg-blue-50/90 hover:border-blue-300 hover:shadow-sm transition-all duration-200"
+            className="group flex items-center gap-2.5 px-2 py-1.5 rounded-lg border border-blue-100/90 bg-slate-50/70 hover:bg-blue-50/90 hover:border-blue-300 hover:shadow-sm transition-all duration-200"
           >
-            <div className="w-[68px] h-[50px] rounded-md overflow-hidden border border-slate-200/90 bg-white shrink-0">
+            <div className="w-[62px] h-[44px] rounded-md overflow-hidden border border-slate-200/90 bg-white shrink-0">
               <img
                 src={app.image}
                 alt={app.title}
@@ -122,10 +122,10 @@ const SkknAppsPromo: React.FC = () => {
                 </span>
                 <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-blue-600 shrink-0 transition-colors" />
               </div>
-              <h4 className="mt-1 text-[12px] font-bold text-blue-950 group-hover:text-blue-700 leading-snug">
+              <h4 className="mt-0.5 text-[12px] font-bold text-blue-950 group-hover:text-blue-700 leading-tight">
                 {app.title}
               </h4>
-              <p className="mt-0.5 text-[11px] text-slate-600 leading-tight">
+              <p className="mt-0.5 text-[10.5px] text-slate-600 leading-snug">
                 {app.description}
               </p>
             </div>
@@ -133,7 +133,7 @@ const SkknAppsPromo: React.FC = () => {
         ))}
       </div>
 
-      <div className="shrink-0 border-t border-blue-100 bg-blue-50/70 px-3 py-2.5">
+      <div className="shrink-0 border-t border-blue-100 bg-blue-50/70 px-3 py-2">
         <a
           href="https://giaovienai.vercel.app/"
           target="_blank"

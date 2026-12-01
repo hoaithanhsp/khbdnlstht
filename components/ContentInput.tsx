@@ -291,7 +291,7 @@ const ContentInput: React.FC<ContentInputProps> = ({
   );
 
   return (
-    <div className="bg-white p-6 rounded-xl shadow-sm border border-blue-100 mb-6">
+    <div className="h-full bg-white p-6 rounded-xl shadow-sm border border-blue-100 flex flex-col justify-between">
       <div className="flex items-center mb-6">
         <div className="h-8 w-1 bg-blue-600 rounded-full mr-3"></div>
         <h2 className="text-lg font-semibold text-blue-900">Tài liệu đầu vào</h2>
