@@ -5,7 +5,7 @@ import ContentInput from './components/ContentInput';
 import ResultDisplay from './components/ResultDisplay';
 import { Subject, OriginalDocxFile, BilingualMode, CEFRLevel, DisabilityType } from './types';
 import { generateNLSLessonPlan } from './services/geminiService';
-import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake, Globe, Calculator } from 'lucide-react';
+import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake, Globe, Calculator, Download } from 'lucide-react';
 import ApiKeyModal from './components/ApiKeyModal';
 import {
   DEFAULT_GEMINI_MODEL,
@@ -538,6 +538,50 @@ const App: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Thông báo nổi bật: Trợ lý AI tích hợp trực tiếp trong Word, Excel, PowerPoint */}
+        <div className="mt-6 no-print">
+          <a
+            href="https://drive.google.com/file/d/1MLg9oHUubRbfGmPDD9e0K2ca69u6OLA3/view?usp=sharing"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block group relative cursor-pointer overflow-hidden rounded-3xl bg-[#002795] p-[2px] shadow-xl shadow-[#002795]/15 transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
+          >
+            <div className="relative rounded-[22px] bg-[#FFD154] p-6 md:p-8 flex flex-col gap-2 text-[#002795]">
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#002795]/10 px-3.5 py-1 text-xs font-extrabold text-[#002795] border border-[#002795]/25 mb-3">
+                  <Sparkles className="w-4 h-4 text-[#002795]" />
+                  THÔNG BÁO • TRỢ LÝ AI TÍCH HỢP OFFICE
+                </div>
+                <h3 className="text-xl sm:text-2xl lg:text-[25px] font-black text-[#002795] leading-snug">
+                  TRỢ LÝ AI TÍCH HỢP TRỰC TIẾP TRONG WORD, EXCEL, POWERPOINT
+                </h3>
+              </div>
+
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 md:gap-6">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[#002795] text-sm md:text-base font-medium max-w-3xl leading-relaxed">
+                    Tải trợ lý AI tích hợp trực tiếp trong Word, Excel, PowerPoint giúp biên soạn giáo án, đề thi, chuyển PDF to Word; trộn đề; phân tích công văn và sinh kế hoạch tương ứng...
+                  </p>
+                  <p className="mt-2.5 text-xs sm:text-sm text-[#002795] break-all">
+                    <span className="font-bold">Link tải:</span>{' '}
+                    <span className="font-semibold underline decoration-[#002795]/70 underline-offset-4">
+                      https://drive.google.com/file/d/1MLg9oHUubRbfGmPDD9e0K2ca69u6OLA3/view?usp=sharing
+                    </span>
+                  </p>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 md:self-end">
+                  <span className="inline-flex items-center gap-2 rounded-xl bg-[#002795] px-6 py-3.5 text-base font-extrabold text-[#FFD154] shadow-lg shadow-[#002795]/25 transition-all group-hover:scale-105 group-hover:bg-[#001d70] whitespace-nowrap">
+                    <Download className="w-5 h-5" />
+                    Tải ngay (v1.4.5)
+                    <ExternalLink className="w-4 h-4" />
+                  </span>
+                </div>
+              </div>
+            </div>
+          </a>
         </div>
 
         {/* Result Section */}
