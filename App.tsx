@@ -9,12 +9,16 @@ import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake, Glob
 import ApiKeyModal from './components/ApiKeyModal';
 import SkknAppsPromo from './components/SkknAppsPromo';
 import {
+  AGENT_PLATFORM_MODEL_OPTIONS,
+  AiProvider,
+  DEFAULT_AGENT_PLATFORM_MODEL,
   DEFAULT_GEMINI_MODEL,
+  GEMINI_MODEL_OPTIONS,
   GEMINI_MODEL_STORAGE_KEY,
-  GOOGLE_AI_API_KEY_STORAGE_KEY,
-  LEGACY_GEMINI_MODEL_STORAGE_KEY,
-  LEGACY_GOOGLE_AI_API_KEY_STORAGE_KEY,
-  isSupportedGeminiModel,
+  LEGACY_GEMINI_MODEL_STORAGE_KEYS,
+  apiKeyManager,
+  checkServerProxyAvailable,
+  getServerProxyStatus,
   isValidGoogleAiApiKey,
 } from './services/googleAiApi';
 
@@ -45,48 +49,87 @@ const App: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
 
-  // API Key State
+  // API Key & Multi-Key Rotation State (api.md v5.0)
+  const [provider, setProvider] = useState<AiProvider>(() => apiKeyManager.getProvider());
   const [apiKey, setApiKey] = useState<string>('');
+  const [keyPoolCount, setKeyPoolCount] = useState<number>(() => apiKeyManager.getKeyStats().total);
+  const [serverProxyAvailable, setServerProxyAvailable] = useState<boolean>(() => getServerProxyStatus().available);
   const [selectedModel, setSelectedModel] = useState<string>(DEFAULT_GEMINI_MODEL);
   const [showApiKeyModal, setShowApiKeyModal] = useState<boolean>(false);
 
   // State lưu trữ file DOCX gốc cho XML Injection
   const [originalDocx, setOriginalDocx] = useState<OriginalDocxFile | null>(null);
 
+  const syncKeyState = (nextProvider?: AiProvider) => {
+    const activeProv = nextProvider || apiKeyManager.getProvider();
+    setProvider(activeProv);
+    setKeyPoolCount(apiKeyManager.getKeyStats().total);
+    const activeKey =
+      activeProv === 'agent-platform'
+        ? apiKeyManager.getAgentPlatformKey()
+        : apiKeyManager.getActiveKey() || '';
+    setApiKey(activeKey);
+    return { activeProv, activeKey };
+  };
+
   useEffect(() => {
-    const currentStoredKey = localStorage.getItem(GOOGLE_AI_API_KEY_STORAGE_KEY);
-    const legacyStoredKey = localStorage.getItem(LEGACY_GOOGLE_AI_API_KEY_STORAGE_KEY);
-    const storedKey = currentStoredKey || legacyStoredKey;
+    LEGACY_GEMINI_MODEL_STORAGE_KEYS.forEach((k) => localStorage.removeItem(k));
+
+    const { activeProv, activeKey } = syncKeyState();
     const storedModel = localStorage.getItem(GEMINI_MODEL_STORAGE_KEY);
+    const validOptions =
+      activeProv === 'agent-platform' ? AGENT_PLATFORM_MODEL_OPTIONS : GEMINI_MODEL_OPTIONS;
+    const defaultModel =
+      activeProv === 'agent-platform' ? DEFAULT_AGENT_PLATFORM_MODEL : DEFAULT_GEMINI_MODEL;
 
-    if (!currentStoredKey && legacyStoredKey) {
-      localStorage.setItem(GOOGLE_AI_API_KEY_STORAGE_KEY, legacyStoredKey);
-      localStorage.removeItem(LEGACY_GOOGLE_AI_API_KEY_STORAGE_KEY);
-    }
-
-    if (storedModel && isSupportedGeminiModel(storedModel)) {
+    if (storedModel && validOptions.some((m) => m.id === storedModel)) {
       setSelectedModel(storedModel);
     } else {
-      localStorage.setItem(GEMINI_MODEL_STORAGE_KEY, DEFAULT_GEMINI_MODEL);
-      localStorage.removeItem(LEGACY_GEMINI_MODEL_STORAGE_KEY);
-      setSelectedModel(DEFAULT_GEMINI_MODEL);
+      localStorage.setItem(GEMINI_MODEL_STORAGE_KEY, defaultModel);
+      setSelectedModel(defaultModel);
     }
 
-    if (storedKey) {
-      setApiKey(storedKey);
-    } else {
-      setShowApiKeyModal(true);
-    }
+    const stats = apiKeyManager.getKeyStats();
+    const hasUserKey =
+      activeProv === 'agent-platform'
+        ? isValidGoogleAiApiKey(activeKey)
+        : stats.total - stats.error > 0;
+
+    let cancelled = false;
+    checkServerProxyAvailable().then((proxyStatus) => {
+      if (cancelled) return;
+      setServerProxyAvailable(proxyStatus.available);
+      if (!hasUserKey && !(activeProv === 'gemini' && proxyStatus.available)) {
+        setShowApiKeyModal(true);
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const handleSaveApiKey = (key: string, model = DEFAULT_GEMINI_MODEL) => {
-    const modelToSave = isSupportedGeminiModel(model) ? model : DEFAULT_GEMINI_MODEL;
+  const handleSaveApiKey = (
+    key: string,
+    model = DEFAULT_GEMINI_MODEL,
+    nextProvider?: AiProvider
+  ) => {
+    const activeProv = nextProvider || apiKeyManager.getProvider();
+    apiKeyManager.setProvider(activeProv);
 
-    localStorage.setItem(GOOGLE_AI_API_KEY_STORAGE_KEY, key);
-    localStorage.removeItem(LEGACY_GOOGLE_AI_API_KEY_STORAGE_KEY);
+    const validOptions =
+      activeProv === 'agent-platform' ? AGENT_PLATFORM_MODEL_OPTIONS : GEMINI_MODEL_OPTIONS;
+    const defaultModel =
+      activeProv === 'agent-platform' ? DEFAULT_AGENT_PLATFORM_MODEL : DEFAULT_GEMINI_MODEL;
+    const modelToSave = validOptions.some((m) => m.id === model) ? model : defaultModel;
+
     localStorage.setItem(GEMINI_MODEL_STORAGE_KEY, modelToSave);
-    localStorage.removeItem(LEGACY_GEMINI_MODEL_STORAGE_KEY);
-    setApiKey(key);
+    LEGACY_GEMINI_MODEL_STORAGE_KEYS.forEach((k) => localStorage.removeItem(k));
+
+    const { activeKey } = syncKeyState(activeProv);
+    if (!activeKey && key) {
+      setApiKey(key);
+    }
     setSelectedModel(modelToSave);
     setShowApiKeyModal(false);
   };
@@ -116,8 +159,21 @@ const App: React.FC = () => {
       return;
     }
 
-    if (!isValidGoogleAiApiKey(apiKey)) {
-      setError("Vui lòng nhập Gemini API Key hợp lệ (bắt đầu bằng AIzaSy hoặc AQ).");
+    const activeProvider = apiKeyManager.getProvider();
+    const stats = apiKeyManager.getKeyStats();
+    const canUseServerProxy =
+      activeProvider === 'gemini' && (serverProxyAvailable || getServerProxyStatus().available);
+    const hasConfiguredKey =
+      activeProvider === 'agent-platform'
+        ? isValidGoogleAiApiKey(apiKeyManager.getAgentPlatformKey() || apiKey)
+        : stats.total - stats.error > 0 || isValidGoogleAiApiKey(apiKey) || canUseServerProxy;
+
+    if (!hasConfiguredKey) {
+      setError(
+        activeProvider === 'agent-platform'
+          ? "Vui lòng nhập Agent Platform API Key hợp lệ (bắt đầu bằng AQ hoặc AIza)."
+          : "Vui lòng nhập ít nhất 1 Gemini API Key hợp lệ (bắt đầu bằng AIzaSy hoặc AQ) để hệ thống tự động xoay vòng."
+      );
       setShowApiKeyModal(true);
       return;
     }
@@ -173,7 +229,11 @@ const App: React.FC = () => {
           bilingualMode,
           bilingualSection: bilingualSection.trim(),
           docxAnchors: originalDocx?.anchors,
-          apiKey,
+          apiKey:
+            activeProvider === 'agent-platform'
+              ? apiKeyManager.getAgentPlatformKey() || apiKey
+              : apiKeyManager.getActiveKey() || apiKey,
+          provider: activeProvider,
           selectedModel,
           onStageChange: (stage) => {
             if (stage === 'planning') {
@@ -191,6 +251,13 @@ const App: React.FC = () => {
             const percent = total > 0 ? 60 + Math.round((completed / total) * 38) : 60;
             setProgress((current) => Math.max(current, percent));
             setProgressText(`Đang tạo song ngữ toàn bộ: ${completed}/${total} đoạn...`);
+          },
+          onNotice: (noticeMessage) => {
+            setFallbackNotice(noticeMessage);
+          },
+          onKeyChanged: (nextKey) => {
+            setApiKey(nextKey);
+            setKeyPoolCount(apiKeyManager.getKeyStats().total);
           },
           onModelFallback: ({ fromModel, toModel, message }) => {
             setFallbackNotice(`Model ${fromModel} đang bận (${message}); hệ thống đang tự động chuyển sang ${toModel} để tiếp tục xử lý mượt mà.`);
@@ -545,15 +612,34 @@ const App: React.FC = () => {
 
             <div className="space-y-3">
               {/* API Key Config Button */}
-              <div className="flex justify-end items-center space-x-3">
-                {!apiKey && (
+              <div className="flex flex-wrap justify-end items-center gap-2.5">
+                {!(
+                  provider === 'agent-platform'
+                    ? isValidGoogleAiApiKey(apiKey)
+                    : keyPoolCount > 0 || isValidGoogleAiApiKey(apiKey) || serverProxyAvailable
+                ) ? (
                   <span className="text-sm text-orange-600 font-medium animate-pulse">
                     ⚠️ Vui lòng lấy API KEY trước khi sử dụng app
+                  </span>
+                ) : provider === 'agent-platform' ? (
+                  <span className="text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-full">
+                    Agent Platform • {selectedModel}
+                  </span>
+                ) : keyPoolCount > 0 ? (
+                  <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                    {keyPoolCount > 1
+                      ? `${keyPoolCount} API key xoay vòng tự động`
+                      : '1 API key sẵn sàng'}{' '}
+                    • {selectedModel}
+                  </span>
+                ) : (
+                  <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                    Server Proxy sẵn sàng • {selectedModel}
                   </span>
                 )}
                 <button
                   onClick={() => setShowApiKeyModal(true)}
-                  className="text-sm text-blue-600 hover:text-blue-800 flex items-center space-x-1"
+                  className="text-sm text-blue-600 hover:text-blue-800 flex items-center space-x-1 font-medium"
                 >
                   <Key size={16} />
                   <span>Cấu hình API Key</span>
@@ -698,9 +784,13 @@ const App: React.FC = () => {
       <ApiKeyModal
         isOpen={showApiKeyModal}
         onSave={handleSaveApiKey}
-        onClose={() => setShowApiKeyModal(false)}
+        onClose={() => {
+          syncKeyState();
+          setShowApiKeyModal(false);
+        }}
         initialKey={apiKey}
         initialModel={selectedModel}
+        initialProvider={provider}
       />
     </div>
   );

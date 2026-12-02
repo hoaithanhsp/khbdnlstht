@@ -1,7 +1,13 @@
-import { GoogleGenAI, ThinkingLevel, type GenerateContentConfig } from "@google/genai";
+import { ThinkingLevel, type GenerateContentConfig } from "@google/genai";
 import { BilingualMode, LessonInfo, ProcessingOptions, Subject, type DocxTextAnchor } from "../types";
 import {
-  runWithGeminiModelFallback,
+  apiKeyManager,
+  checkServerProxyAvailable,
+  getServerProxyStatus,
+  isGemini3Or4,
+  isLiteModel,
+  runWithGeminiResilience,
+  type AiProvider,
 } from "./googleAiApi";
 import {
   formatBilingualAnchorCatalog,
@@ -12,16 +18,20 @@ import {
 
 const createGeminiConfig = ({
   model,
+  provider = 'gemini',
   systemInstruction,
   maxOutputTokens,
   responseMimeType,
   thinkingLevel,
+  omitThinkingConfig = false,
 }: {
   model: string;
+  provider?: AiProvider;
   systemInstruction: string;
   maxOutputTokens: number;
   responseMimeType?: string;
   thinkingLevel?: ThinkingLevel;
+  omitThinkingConfig?: boolean;
 }): GenerateContentConfig => {
   const config: GenerateContentConfig = {
     systemInstruction,
@@ -29,8 +39,13 @@ const createGeminiConfig = ({
     ...(responseMimeType ? { responseMimeType } : {}),
   };
 
-  if (model.startsWith("gemini-3")) {
-    config.thinkingConfig = { thinkingLevel: thinkingLevel || ThinkingLevel.MEDIUM };
+  if (isGemini3Or4(model)) {
+    // Gemini 4.x & 3.x: TUYỆT ĐỐI không gửi temperature/topP/topK/thinkingBudget
+    if (provider === 'gemini' && !isLiteModel(model) && !omitThinkingConfig) {
+      const requested = thinkingLevel || ThinkingLevel.MEDIUM;
+      const safeLevel = requested === ThinkingLevel.MINIMAL ? ThinkingLevel.LOW : requested;
+      config.thinkingConfig = { thinkingLevel: safeLevel };
+    }
   } else {
     config.temperature = 0.1;
   }
@@ -268,14 +283,25 @@ export const generateNLSLessonPlan = async (
   options: ProcessingOptions
 ): Promise<string> => {
 
-  // Initialize inside function to avoid top-level execution issues
-  // Prioritize API Key from options (user input), then environment variable
-  const apiKey = options.apiKey || process.env.API_KEY;
-  if (!apiKey) {
-    throw new Error("Missing API_KEY. Vui lòng nhập API Key trong phần cài đặt.");
+  const provider: AiProvider = options.provider || apiKeyManager.getProvider();
+  if (provider === 'gemini' && !getServerProxyStatus().checked) {
+    await checkServerProxyAvailable();
   }
 
-  const ai = new GoogleGenAI({ apiKey: apiKey });
+  const preferredKey =
+    options.apiKey ||
+    (provider === 'agent-platform'
+      ? apiKeyManager.getAgentPlatformKey()
+      : apiKeyManager.getActiveKey(options.selectedModel) || '') ||
+    (typeof process !== 'undefined' ? process.env?.API_KEY || '' : '');
+
+  const hasAnyKeyAccess =
+    Boolean(preferredKey) ||
+    (provider === 'gemini' && (apiKeyManager.getAllKeys().length > 0 || getServerProxyStatus().available));
+
+  if (!hasAnyKeyAccess) {
+    throw new Error("Missing API_KEY. Vui lòng nhập API Key trong phần cài đặt.");
+  }
 
   let distributionContext = "";
   if (info.distributionContent && info.distributionContent.trim().length > 0) {
@@ -722,18 +748,24 @@ ${usesSeparateFullBilingualPass
   let contentMapContext = '';
 
   try {
-    const planningResult = await runWithGeminiModelFallback({
+    const planningResult = await runWithGeminiResilience({
       selectedModel: options.selectedModel,
+      provider,
+      preferredKey,
       onFallback: options.onModelFallback,
-      execute: async (model) => {
+      onNotice: options.onNotice,
+      onKeyChanged: options.onKeyChanged,
+      execute: async ({ ai, model, omitThinkingConfig }) => {
         const response = await ai.models.generateContent({
           model,
           config: createGeminiConfig({
             model,
+            provider,
             systemInstruction: 'Bạn là chuyên gia lập bản đồ nội dung giáo án. Chỉ trả về JSON đúng cấu trúc được yêu cầu.',
             maxOutputTokens: 8192,
             responseMimeType: 'application/json',
             thinkingLevel: ThinkingLevel.LOW,
+            omitThinkingConfig,
           }),
           contents: planningPrompt,
         });
@@ -854,16 +886,23 @@ ${usesSeparateFullBilingualPass
     ${info.content}
   `;
 
-  const generationResult = await runWithGeminiModelFallback({
+  const generationResult = await runWithGeminiResilience({
     selectedModel: activeModel,
+    provider,
+    preferredKey,
     onFallback: options.onModelFallback,
-    execute: async (model) => {
+    onNotice: options.onNotice,
+    onKeyChanged: options.onKeyChanged,
+    execute: async ({ ai, model, omitThinkingConfig }) => {
       const response = await ai.models.generateContent({
         model,
         config: createGeminiConfig({
           model,
+          provider,
           systemInstruction,
-          maxOutputTokens: 32768,
+          maxOutputTokens: 65536,
+          thinkingLevel: ThinkingLevel.MEDIUM,
+          omitThinkingConfig,
         }),
         contents: userPrompt,
       });
@@ -894,17 +933,23 @@ ${usesSeparateFullBilingualPass
       anchors,
       onProgress: options.onBilingualProgress,
       translateBatch: async (batch) => {
-        const batchResult = await runWithGeminiModelFallback({
+        const batchResult = await runWithGeminiResilience({
           selectedModel: translationModel,
+          provider,
+          preferredKey,
           onFallback: options.onModelFallback,
-          execute: async (model) => {
+          onNotice: options.onNotice,
+          onKeyChanged: options.onKeyChanged,
+          execute: async ({ ai, model, omitThinkingConfig }) => {
             const response = await ai.models.generateContent({
               model,
               config: createGeminiConfig({
                 model,
+                provider,
                 systemInstruction: FULL_BILINGUAL_SYSTEM_INSTRUCTION,
                 maxOutputTokens: 16384,
                 thinkingLevel: ThinkingLevel.LOW,
+                omitThinkingConfig,
               }),
               contents: createFullBilingualBatchPrompt(info, batch),
             });

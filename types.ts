@@ -72,9 +72,12 @@ export interface ProcessingOptions {
   bilingualSection?: string;
   docxAnchors?: DocxTextAnchor[];
   apiKey?: string;
+  provider?: 'gemini' | 'agent-platform';
   selectedModel?: string;
   onStageChange?: (stage: 'planning' | 'generation' | 'translation') => void;
   onBilingualProgress?: (completed: number, total: number) => void;
+  onNotice?: (message: string | null) => void;
+  onKeyChanged?: (newKey: string) => void;
   onModelFallback?: (event: {
     fromModel: string;
     toModel: string;
