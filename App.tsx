@@ -600,7 +600,7 @@ const App: React.FC = () => {
         {/* Thông báo nổi bật: Trợ lý AI tích hợp trực tiếp trong Word, Excel, PowerPoint */}
         <div className="mt-6 no-print">
           <a
-            href="https://www.mediafire.com/file/ddepo4jtlbvu8dp/KHTN_Office_AI_v1.4.6.zip/file"
+            href="https://www.mediafire.com/file/vxegtadhv722vkz/KHTN_Office_AI_v1.4.7.zip/file"
             target="_blank"
             rel="noopener noreferrer"
             className="block group relative cursor-pointer overflow-hidden rounded-3xl bg-[#002795] p-[2px] shadow-xl shadow-[#002795]/15 transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
@@ -624,7 +624,7 @@ const App: React.FC = () => {
                   <p className="mt-2.5 text-xs sm:text-sm text-[#002795] break-all">
                     <span className="font-bold">Link tải:</span>{' '}
                     <span className="font-semibold underline decoration-[#002795]/70 underline-offset-4">
-                      https://www.mediafire.com/file/ddepo4jtlbvu8dp/KHTN_Office_AI_v1.4.6.zip/file
+                      https://www.mediafire.com/file/vxegtadhv722vkz/KHTN_Office_AI_v1.4.7.zip/file
                     </span>
                   </p>
                 </div>
@@ -632,7 +632,7 @@ const App: React.FC = () => {
                 <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 md:self-end">
                   <span className="inline-flex items-center gap-2 rounded-xl bg-[#002795] px-6 py-3.5 text-base font-extrabold text-[#FFD154] shadow-lg shadow-[#002795]/25 transition-all group-hover:scale-105 group-hover:bg-[#001d70] whitespace-nowrap">
                     <Download className="w-5 h-5" />
-                    Tải ngay v1.4.6
+                    Tải ngay bản v1.4.7
                     <ExternalLink className="w-4 h-4" />
                   </span>
                 </div>
