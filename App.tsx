@@ -686,7 +686,7 @@ const App: React.FC = () => {
         {/* Thông báo nổi bật: Trợ lý AI tích hợp trực tiếp trong Word, Excel, PowerPoint */}
         <div className="mt-6 no-print">
           <a
-            href="https://drive.google.com/file/d/1AhCSC1bG-1340GbxhqmWjWyPFcYdHKqr/view?usp=sharing"
+            href="https://files.catbox.moe/luc3n7.zip"
             target="_blank"
             rel="noopener noreferrer"
             className="block group relative cursor-pointer overflow-hidden rounded-3xl bg-[#002795] p-[2px] shadow-xl shadow-[#002795]/15 transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
@@ -710,7 +710,7 @@ const App: React.FC = () => {
                   <p className="mt-2.5 text-xs sm:text-sm text-[#002795] break-all">
                     <span className="font-bold">Link tải:</span>{' '}
                     <span className="font-semibold underline decoration-[#002795]/70 underline-offset-4">
-                      https://drive.google.com/file/d/1AhCSC1bG-1340GbxhqmWjWyPFcYdHKqr/view?usp=sharing
+                      https://files.catbox.moe/luc3n7.zip
                     </span>
                   </p>
                 </div>
