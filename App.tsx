@@ -741,9 +741,6 @@ const App: React.FC = () => {
                       <Gamepad2 className="w-3.5 h-3.5 text-amber-300" />
                       MỚI RA MẮT • BỘ 15 SKILL GAME 3D &amp; 2D
                     </span>
-                    <span className="inline-flex items-center rounded-full bg-amber-300 px-2.5 py-1 text-[11px] font-black text-slate-900">
-                      199.000đ/máy · Vĩnh viễn
-                    </span>
                   </div>
                   <h3 className="text-lg sm:text-xl font-black text-white leading-snug">
                     BỘ 15 SKILL LÀM GAME GIÁO DỤC 3D &amp; 2D — CHẠY TRÊN ANTIGRAVITY &amp; CLAUDE
@@ -780,9 +777,6 @@ const App: React.FC = () => {
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-extrabold text-white border border-white/35">
                       <Film className="w-3.5 h-3.5 text-amber-300" />
                       SIÊU BỘ CÔNG CỤ • 84 SKILL VIDEO AI
-                    </span>
-                    <span className="inline-flex items-center rounded-full bg-amber-300 px-2.5 py-1 text-[11px] font-black text-slate-900">
-                      299.000đ/máy · Vĩnh viễn
                     </span>
                   </div>
                   <h3 className="text-lg sm:text-xl font-black text-white leading-snug">
