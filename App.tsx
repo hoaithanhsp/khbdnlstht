@@ -5,7 +5,7 @@ import ContentInput from './components/ContentInput';
 import ResultDisplay from './components/ResultDisplay';
 import { Subject, OriginalDocxFile, BilingualMode, CEFRLevel, DisabilityType } from './types';
 import { generateNLSLessonPlan } from './services/geminiService';
-import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake, Globe, Calculator, Download, Play, Gamepad2, Film } from 'lucide-react';
+import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake, Globe, Calculator, Download, Play, Gamepad2, Film, Eye } from 'lucide-react';
 import ApiKeyModal from './components/ApiKeyModal';
 import SkknAppsPromo from './components/SkknAppsPromo';
 import {
@@ -726,81 +726,97 @@ const App: React.FC = () => {
             </div>
           </a>
 
-          {/* Quảng cáo 2 Bộ Skill AI: Bộ 15 Skill Làm Game 3D & Bộ 84 Skill Làm Video AI */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <a
-              href="https://files.catbox.moe/vqmlj8.zip"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block group relative cursor-pointer overflow-hidden rounded-3xl bg-gradient-to-br from-sky-400 via-cyan-500 to-blue-700 p-[2px] shadow-xl shadow-sky-900/15 transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
-            >
-              <div className="relative h-full rounded-[22px] bg-gradient-to-br from-[#0c4a6e] via-[#0369a1] to-[#0284c7] p-6 flex flex-col justify-between gap-4 text-white">
+          {/* Quảng cáo gọn nhẹ 2 Bộ Skill AI */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+            <div className="rounded-2xl bg-gradient-to-br from-sky-400 via-cyan-500 to-blue-700 p-[1.5px] shadow-md shadow-sky-900/15 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5">
+              <div className="h-full rounded-[15px] bg-gradient-to-br from-[#0c4a6e] via-[#0369a1] to-[#0284c7] p-4 flex flex-col justify-between gap-2.5 text-white">
                 <div>
-                  <div className="flex flex-wrap items-center gap-2 mb-3">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-extrabold text-white border border-white/35">
-                      <Gamepad2 className="w-3.5 h-3.5 text-amber-300" />
-                      MỚI RA MẮT • BỘ 15 SKILL GAME 3D &amp; 2D
+                  <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[10.5px] font-extrabold text-white border border-white/35">
+                      <Gamepad2 className="w-3 h-3 text-amber-300" />
+                      BỘ 15 SKILL GAME 3D &amp; 2D
+                    </span>
+                    <span className="inline-flex items-center rounded-full bg-slate-950/30 px-2.5 py-0.5 text-[10.5px] font-bold text-amber-200 border border-amber-200/40">
+                      🔑 Bản quyền theo máy · Cập nhật miễn phí
                     </span>
                   </div>
-                  <h3 className="text-lg sm:text-xl font-black text-white leading-snug">
-                    BỘ 15 SKILL LÀM GAME GIÁO DỤC 3D &amp; 2D — CHẠY TRÊN ANTIGRAVITY &amp; CLAUDE
+                  <h3 className="text-[15.5px] sm:text-base font-black text-white leading-snug">
+                    Tự tạo Game 3D &amp; 2D — Chạy trên Antigravity &amp; Claude
                   </h3>
-                  <p className="mt-2 text-sky-50/95 text-sm leading-relaxed">
-                    Tự tạo game giáo dục 3D/2D chạy 100% offline không cần biết code: nạp đề Word (.docx) MathType/KaTeX &amp; tải đề mẫu, chế độ Solo Đối Kháng 2 đội, 42 tư thế Mixamo + 4 nhân vật KayKit + 197 cảnh vật 3D, tạo nhân vật Blender gắn 22 xương, bài giảng 3D, phòng thí nghiệm ảo, giọng đọc TTSForFree + sổ tay 15 lệnh gọi skill &amp; cập nhật tự động.
+                  <p className="mt-1 text-sky-50/95 text-xs sm:text-[13px] leading-relaxed">
+                    Game 3D/2D chạy 100% offline: nạp đề Word/KaTeX &amp; tải đề mẫu, Solo Đối Kháng 2 đội, dựng nhân vật Blender gắn 22 xương, bài giảng 3D, phòng thí nghiệm ảo, giọng đọc TTSForFree...
                   </p>
-                  <p className="mt-2.5 text-xs text-sky-100 break-all">
-                    <span className="font-bold">Link tải:</span>{' '}
-                    <span className="font-semibold text-amber-200 underline underline-offset-4">
-                      https://files.catbox.moe/vqmlj8.zip
-                    </span>
+                  <p className="mt-1.5 text-[11.5px] text-sky-100/90">
+                    Mở bộ cài xem tính năng &amp; kích hoạt bản quyền tự động 24/7 khi sẵn sàng · Zalo 0348.296.773
                   </p>
                 </div>
-                <div>
-                  <span className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-300 to-amber-400 px-5 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-slate-950/25 transition-all group-hover:scale-105 whitespace-nowrap">
-                    <Download className="w-4 h-4" />
-                    Tải ngay Bộ 15 Skill Game 3D
-                    <ExternalLink className="w-4 h-4" />
-                  </span>
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  <a
+                    href="https://files.catbox.moe/vqmlj8.zip"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-300 to-amber-400 px-3.5 py-2 text-xs sm:text-[13px] font-extrabold text-slate-950 shadow transition-all hover:brightness-105"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Tải bộ cài (.exe)
+                  </a>
+                  <a
+                    href="https://fullgame3dvip.vercel.app/bo-skill-game/danh-sach-15-skill.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-3 py-2 text-xs sm:text-[13px] font-bold text-white border border-white/40 transition-all hover:bg-white/25"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    Xem skill tiêu biểu
+                  </a>
                 </div>
               </div>
-            </a>
+            </div>
 
-            <a
-              href="https://files.catbox.moe/lfxt8f.zip"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block group relative cursor-pointer overflow-hidden rounded-3xl bg-gradient-to-br from-violet-400 via-purple-500 to-fuchsia-600 p-[2px] shadow-xl shadow-purple-900/15 transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
-            >
-              <div className="relative h-full rounded-[22px] bg-gradient-to-br from-[#3b0764] via-[#5b21b6] to-[#7c3aed] p-6 flex flex-col justify-between gap-4 text-white">
+            <div className="rounded-2xl bg-gradient-to-br from-violet-400 via-purple-500 to-fuchsia-600 p-[1.5px] shadow-md shadow-purple-900/15 transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5">
+              <div className="h-full rounded-[15px] bg-gradient-to-br from-[#3b0764] via-[#5b21b6] to-[#7c3aed] p-4 flex flex-col justify-between gap-2.5 text-white">
                 <div>
-                  <div className="flex flex-wrap items-center gap-2 mb-3">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-extrabold text-white border border-white/35">
-                      <Film className="w-3.5 h-3.5 text-amber-300" />
-                      SIÊU BỘ CÔNG CỤ • 84 SKILL VIDEO AI
+                  <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-[10.5px] font-extrabold text-white border border-white/35">
+                      <Film className="w-3 h-3 text-amber-300" />
+                      BỘ 84 SKILL VIDEO AI
+                    </span>
+                    <span className="inline-flex items-center rounded-full bg-slate-950/30 px-2.5 py-0.5 text-[10.5px] font-bold text-amber-200 border border-amber-200/40">
+                      🔑 Bản quyền theo máy · Cập nhật miễn phí
                     </span>
                   </div>
-                  <h3 className="text-lg sm:text-xl font-black text-white leading-snug">
-                    BỘ 84 SKILL LÀM VIDEO AI TỪ A–Z — CHẠY TRÊN ANTIGRAVITY &amp; CLAUDE
+                  <h3 className="text-[15.5px] sm:text-base font-black text-white leading-snug">
+                    Sản xuất &amp; Edit Video AI từ A–Z — Antigravity &amp; Claude
                   </h3>
-                  <p className="mt-2 text-purple-50/95 text-sm leading-relaxed">
-                    Trọn bộ 84 skill sản xuất &amp; edit video chuyên sâu: dẫn đường từ ảnh/giáo án/đề toán, video Toán hình neon &amp; Manim 3Blue1Brown, cắt bài giảng thành hàng loạt Short 9:16, dựng YouTube 16:9, hoạt hình người que / giấy cắt dán / VOX / màu nước, đạo diễn prompt Veo 3 &amp; Dola AI, sáng tác nhạc Suno AI, xử lý âm thanh/phụ đề FFmpeg + sổ tay 84 lệnh gọi skill &amp; cập nhật tự động.
+                  <p className="mt-1 text-purple-50/95 text-xs sm:text-[13px] leading-relaxed">
+                    Dẫn đường từ ảnh/giáo án/đề toán, Toán hình neon &amp; Bảng kính 4K, cắt hàng loạt Short 9:16, YouTube 16:9, hoạt hình người que, kiểm chứng lịch sử, đạo diễn Veo 3/Dola AI, nhạc Suno AI...
                   </p>
-                  <p className="mt-2.5 text-xs text-purple-100 break-all">
-                    <span className="font-bold">Link tải:</span>{' '}
-                    <span className="font-semibold text-amber-200 underline underline-offset-4">
-                      https://files.catbox.moe/lfxt8f.zip
-                    </span>
+                  <p className="mt-1.5 text-[11.5px] text-purple-100/90">
+                    Mở bộ cài xem tính năng &amp; kích hoạt bản quyền tự động 24/7 khi sẵn sàng · Zalo 0348.296.773
                   </p>
                 </div>
-                <div>
-                  <span className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-300 to-amber-400 px-5 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-slate-950/25 transition-all group-hover:scale-105 whitespace-nowrap">
-                    <Download className="w-4 h-4" />
-                    Tải ngay Bộ 84 Skill Video AI
-                    <ExternalLink className="w-4 h-4" />
-                  </span>
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  <a
+                    href="https://files.catbox.moe/lfxt8f.zip"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-300 to-amber-400 px-3.5 py-2 text-xs sm:text-[13px] font-extrabold text-slate-950 shadow transition-all hover:brightness-105"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Tải bộ cài (.exe)
+                  </a>
+                  <a
+                    href="https://fullgame3dvip.vercel.app/bo-skill-video/danh-sach-84-skill.html"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-3 py-2 text-xs sm:text-[13px] font-bold text-white border border-white/40 transition-all hover:bg-white/25"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    Xem skill tiêu biểu
+                  </a>
                 </div>
               </div>
-            </a>
+            </div>
           </div>
         </div>
 
