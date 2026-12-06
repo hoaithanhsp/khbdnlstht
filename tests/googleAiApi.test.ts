@@ -3,6 +3,9 @@ import {
   DEFAULT_GEMINI_MODEL,
   FALLBACK_GEMINI_MODELS,
   apiKeyManager,
+  consumeGeminiStream,
+  createAbortError,
+  createTimeoutError,
   getOrderedGeminiModels,
   isGemini3Or4,
   isValidGoogleAiApiKey,
@@ -102,5 +105,98 @@ assert.deepEqual(trace, [
 assert.equal(multiKeyResult.model, 'gemini-3.8-flash');
 assert.equal(multiKeyResult.data, 'success-on-fallback-model');
 
+// 6. Phân loại lỗi Timeout và Aborted
+assert.equal(parseGeminiApiError(createTimeoutError()), 'REQUEST_TIMEOUT');
+assert.equal(parseGeminiApiError(createAbortError()), 'ABORTED');
+
+// 7. Model đầu bị treo (timeout) -> tự ngắt kết nối và fallback ngay sang model thứ 2 mà KHÔNG phạt key
 apiKeyManager.clearAllUserKeys();
-console.log('All v5.0 multi-key rotation, fallback, and API-key assertions passed.');
+apiKeyManager.addKey('AIzaSyTimeoutKey00001');
+const timeoutAttempts: string[] = [];
+const timeoutFallbacks: Array<{ fromModel: string; toModel: string; reason: string }> = [];
+let firstAttemptSignalAborted = false;
+
+const timeoutRecovery = await runWithGeminiResilience({
+  selectedModel: 'gemini-4-hydrogen',
+  provider: 'gemini',
+  timeoutMs: 60,
+  onFallback: ({ fromModel, toModel, reason }) =>
+    timeoutFallbacks.push({ fromModel, toModel, reason }),
+  execute: async ({ model, signal }) => {
+    timeoutAttempts.push(model);
+    if (model === 'gemini-4-hydrogen') {
+      return await new Promise<string>((_resolve, reject) => {
+        signal.addEventListener('abort', () => {
+          firstAttemptSignalAborted = true;
+          reject(signal.reason || createTimeoutError());
+        }, { once: true });
+      });
+    }
+    return 'recovered-from-hang';
+  },
+});
+
+assert.equal(firstAttemptSignalAborted, true);
+assert.deepEqual(timeoutAttempts, ['gemini-4-hydrogen', 'gemini-3.8-flash']);
+assert.equal(timeoutRecovery.model, 'gemini-3.8-flash');
+assert.equal(timeoutRecovery.data, 'recovered-from-hang');
+assert.deepEqual(timeoutFallbacks, [
+  { fromModel: 'gemini-4-hydrogen', toModel: 'gemini-3.8-flash', reason: 'REQUEST_TIMEOUT' },
+]);
+assert.equal(apiKeyManager.isKeyModelAvailable('AIzaSyTimeoutKey00001', 'gemini-4-hydrogen'), true);
+
+// 8. Người dùng bấm Dừng (AbortController) -> dừng ngay, KHÔNG fallback sang model tiếp theo
+const userController = new AbortController();
+const abortAttempts: string[] = [];
+setTimeout(() => userController.abort(), 30);
+
+await assert.rejects(
+  runWithGeminiResilience({
+    selectedModel: 'gemini-4-hydrogen',
+    provider: 'gemini',
+    signal: userController.signal,
+    timeoutMs: 5000,
+    execute: async ({ model, signal }) => {
+      abortAttempts.push(model);
+      return await new Promise<string>((_resolve, reject) => {
+        signal.addEventListener('abort', () => reject(createAbortError()), { once: true });
+      });
+    },
+  }),
+  /Đã dừng quá trình soạn giáo án/
+);
+assert.deepEqual(abortAttempts, ['gemini-4-hydrogen']);
+
+// 9. consumeGeminiStream: gộp chunk bình thường (bỏ qua chunk thought rỗng) và bắt treo giữa chừng
+const normalChunks: string[] = [];
+const streamedText = await consumeGeminiStream({
+  stream: (async function* () {
+    yield { text: '' }; // thought-only chunk
+    yield { text: '===NLS_MỤC_TIÊU===\n' };
+    yield { text: '<red>Test</red>\n===END===' };
+  })(),
+  firstEventTimeoutMs: 500,
+  firstTextTimeoutMs: 500,
+  chunkIdleTimeoutMs: 500,
+  totalTimeoutMs: 1000,
+  onTextDelta: (delta) => normalChunks.push(delta),
+});
+assert.equal(streamedText, '===NLS_MỤC_TIÊU===\n<red>Test</red>\n===END===');
+assert.equal(normalChunks.length, 2);
+
+await assert.rejects(
+  consumeGeminiStream({
+    stream: (async function* () {
+      yield { text: '===NLS_MỤC_TIÊU===' };
+      await new Promise(() => {}); // treo giữa chừng
+    })(),
+    firstEventTimeoutMs: 500,
+    firstTextTimeoutMs: 500,
+    chunkIdleTimeoutMs: 60,
+    totalTimeoutMs: 1000,
+  }),
+  (err: any) => parseGeminiApiError(err) === 'REQUEST_TIMEOUT'
+);
+
+apiKeyManager.clearAllUserKeys();
+console.log('All v5.0 multi-key rotation, fallback, timeout, abort, stream, and API-key assertions passed.');

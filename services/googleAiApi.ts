@@ -187,7 +187,44 @@ export type GeminiApiErrorType =
   | 'MODEL_OVERLOADED'
   | 'MODEL_NOT_AVAILABLE'
   | 'TRANSIENT_SERVER_ERROR'
+  | 'REQUEST_TIMEOUT'
+  | 'ABORTED'
   | 'UNKNOWN';
+
+export const createAbortError = (message = 'Đã dừng theo yêu cầu của người dùng.'): Error & { isAborted: true } => {
+  const err = new Error(message) as Error & { isAborted: true };
+  err.name = 'AbortError';
+  err.isAborted = true;
+  return err;
+};
+
+export const createTimeoutError = (
+  message = 'Yêu cầu tới AI vượt quá thời gian chờ (timeout).'
+): Error & { isTimeout: true } => {
+  const err = new Error(message) as Error & { isTimeout: true };
+  err.name = 'TimeoutError';
+  err.isTimeout = true;
+  return err;
+};
+
+export const isAbortError = (error: any): boolean => {
+  if (!error || error?.isTimeout) return false;
+  if (error?.isAborted) return true;
+  if (error?.name === 'AbortError') return true;
+  const msg = String(error?.message || '').toLowerCase();
+  return msg.includes('đã dừng theo yêu cầu') || msg.includes('user aborted');
+};
+
+export const isTimeoutError = (error: any): boolean => {
+  if (!error) return false;
+  if (error?.isTimeout || error?.name === 'TimeoutError') return true;
+  const msg = String(error?.message || '').toLowerCase();
+  return (
+    msg.includes('vượt quá thời gian chờ') ||
+    msg.includes('request timeout') ||
+    msg.includes('timed out')
+  );
+};
 
 export interface GeminiFallbackEvent {
   fromModel: string;
@@ -267,6 +304,13 @@ export const isThinkingConfigError = (error: any): boolean => {
 };
 
 export const parseGeminiApiError = (error: any): GeminiApiErrorType => {
+  if (isAbortError(error)) {
+    return 'ABORTED';
+  }
+  if (isTimeoutError(error)) {
+    return 'REQUEST_TIMEOUT';
+  }
+
   const message = getCleanGeminiErrorMessage(error);
   const serialized = serializeError(error);
   const combined = `${message} ${serialized}`.toLowerCase();
@@ -353,7 +397,8 @@ export const isGeminiFallbackError = (errorType: GeminiApiErrorType, provider: A
   if (
     errorType === 'MODEL_OVERLOADED' ||
     errorType === 'MODEL_NOT_AVAILABLE' ||
-    errorType === 'TRANSIENT_SERVER_ERROR'
+    errorType === 'TRANSIENT_SERVER_ERROR' ||
+    errorType === 'REQUEST_TIMEOUT'
   ) {
     return true;
   }
@@ -366,6 +411,7 @@ export const isGeminiFallbackError = (errorType: GeminiApiErrorType, provider: A
 export const getGeminiFallbackReason = (errorType: GeminiApiErrorType): string => {
   if (errorType === 'MODEL_OVERLOADED') return 'model đang quá tải hoặc tạm thời không sẵn sàng';
   if (errorType === 'MODEL_NOT_AVAILABLE') return 'model hoặc endpoint không còn khả dụng';
+  if (errorType === 'REQUEST_TIMEOUT') return 'model phản hồi quá lâu (quá thời gian chờ)';
   if (errorType === 'QUOTA_EXCEEDED' || errorType === 'RATE_LIMIT') return 'hết hạn mức lượt gọi trên model này';
   if (errorType === 'PERMISSION_DENIED') return 'không có quyền gọi model này';
   return 'dịch vụ Gemini gặp lỗi máy chủ tạm thời';
@@ -374,6 +420,12 @@ export const getGeminiFallbackReason = (errorType: GeminiApiErrorType): string =
 export const getFriendlyGeminiErrorMessage = (error: any, errorType: GeminiApiErrorType): string => {
   const stats = apiKeyManager.getKeyStats();
 
+  if (errorType === 'ABORTED') {
+    return 'Đã dừng quá trình soạn giáo án theo yêu cầu.';
+  }
+  if (errorType === 'REQUEST_TIMEOUT') {
+    return 'Các model AI phản hồi quá chậm và đã vượt quá thời gian chờ. Vui lòng thử lại hoặc chọn model siêu nhanh (Gemini 3.5 Flash-Lite / Gemini 3.8 Flash) trong Cài đặt API Key.';
+  }
   if (errorType === 'INVALID_API_KEY') {
     return 'API Key không hợp lệ hoặc đã hết hạn. Vui lòng kiểm tra lại trong Cài đặt API Key.';
   }
@@ -849,7 +901,13 @@ class ApiKeyManager {
     info.lastError = errorType;
     if (model) info.lastErrorModel = model;
 
-    if (errorType === 'MODEL_OVERLOADED' || errorType === 'TRANSIENT_SERVER_ERROR' || errorType === 'MODEL_NOT_AVAILABLE') {
+    if (
+      errorType === 'MODEL_OVERLOADED' ||
+      errorType === 'TRANSIENT_SERVER_ERROR' ||
+      errorType === 'MODEL_NOT_AVAILABLE' ||
+      errorType === 'REQUEST_TIMEOUT' ||
+      errorType === 'ABORTED'
+    ) {
       return;
     }
     if (errorType === 'QUOTA_EXCEEDED' || errorType === 'RATE_LIMIT') {
@@ -1049,20 +1107,29 @@ const extractTextFromRestPayload = (data: any): string => {
 };
 
 export const createServerProxyClient = (): GoogleGenAI => {
+  const buildRequestBody = (params: { model: string; contents: any; config?: any }, stream: boolean) => {
+    const { systemInstruction, abortSignal, ...generationConfig } = params.config || {};
+    return {
+      abortSignal: abortSignal as AbortSignal | undefined,
+      body: JSON.stringify({
+        model: params.model,
+        contents: normalizeContentsForRest(params.contents),
+        ...(systemInstruction ? { systemInstruction } : {}),
+        ...(Object.keys(generationConfig).length > 0 ? { generationConfig } : {}),
+        stream,
+      }),
+    };
+  };
+
   const proxyClient = {
     models: {
       generateContent: async (params: { model: string; contents: any; config?: any }) => {
-        const { systemInstruction, ...generationConfig } = params.config || {};
+        const { abortSignal, body } = buildRequestBody(params, false);
         const res = await fetch('/api/gemini', {
           method: 'POST',
+          signal: abortSignal,
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            model: params.model,
-            contents: normalizeContentsForRest(params.contents),
-            ...(systemInstruction ? { systemInstruction } : {}),
-            ...(Object.keys(generationConfig).length > 0 ? { generationConfig } : {}),
-            stream: false,
-          }),
+          body,
         });
         if (!res.ok) {
           const raw = await res.text().catch(() => '');
@@ -1073,20 +1140,296 @@ export const createServerProxyClient = (): GoogleGenAI => {
         const data = await res.json();
         return { text: extractTextFromRestPayload(data) };
       },
+      generateContentStream: async (params: { model: string; contents: any; config?: any }) => {
+        const { abortSignal, body } = buildRequestBody(params, true);
+        const res = await fetch('/api/gemini', {
+          method: 'POST',
+          signal: abortSignal,
+          headers: { 'Content-Type': 'application/json' },
+          body,
+        });
+        if (!res.ok) {
+          const raw = await res.text().catch(() => '');
+          const err: any = new Error(raw || `HTTP ${res.status}`);
+          err.status = res.status;
+          throw err;
+        }
+        const contentType = res.headers.get('content-type') || '';
+        if (!contentType.includes('text/event-stream') || !res.body) {
+          const data = await res.json();
+          const text = extractTextFromRestPayload(data);
+          return (async function* () {
+            if (text) yield { text };
+          })();
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        return (async function* () {
+          let buffer = '';
+          try {
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split('\n');
+              buffer = lines.pop() || '';
+              for (const rawLine of lines) {
+                const line = rawLine.trim();
+                if (!line.startsWith('data:')) continue;
+                const payload = line.slice(5).trim();
+                if (!payload || payload === '[DONE]') continue;
+                try {
+                  const parsed = JSON.parse(payload);
+                  const text = extractTextFromRestPayload(parsed);
+                  yield { text };
+                } catch {
+                  // Bỏ qua mảnh SSE JSON chưa hoàn chỉnh
+                }
+              }
+            }
+            if (buffer.trim().startsWith('data:')) {
+              const payload = buffer.trim().slice(5).trim();
+              if (payload && payload !== '[DONE]') {
+                try {
+                  const parsed = JSON.parse(payload);
+                  const text = extractTextFromRestPayload(parsed);
+                  if (text) yield { text };
+                } catch {
+                  // Bỏ qua phần dư cuối không phải JSON
+                }
+              }
+            }
+          } finally {
+            reader.releaseLock();
+          }
+        })();
+      },
     },
   };
   return proxyClient as unknown as GoogleGenAI;
 };
 
-// ═══════════ RESILIENT 2-TIER EXECUTION (MULTI-KEY × 6 FREE MODELS + PROXY + RPM WAIT) ═══════════
-const MAX_AUTO_WAIT_RPM_MS = 35_000;
-const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+// ═══════════ TIMEOUT & STREAM HELPERS ═══════════
+const MAX_AUTO_WAIT_RPM_MS = 20_000;
+const DEFAULT_ATTEMPT_TIMEOUT_MS = 120_000;
 
+const delay = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(createAbortError());
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(createAbortError());
+    };
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+
+const raceWithTimeoutAndAbort = <T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  signal?: AbortSignal,
+  timeoutMessage?: string
+): Promise<T> => {
+  if (signal?.aborted) {
+    return Promise.reject(createAbortError());
+  }
+
+  return new Promise<T>((resolve, reject) => {
+    let settled = false;
+    const cleanup = () => {
+      if (timer) clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+    };
+
+    const onAbort = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      const reason = signal?.reason;
+      reject(isTimeoutError(reason) ? reason : createAbortError());
+    };
+
+    signal?.addEventListener('abort', onAbort, { once: true });
+
+    const timer =
+      timeoutMs > 0
+        ? setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            reject(createTimeoutError(timeoutMessage));
+          }, timeoutMs)
+        : undefined;
+
+    promise.then(
+      (value) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve(value);
+      },
+      (err) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject(err);
+      }
+    );
+  });
+};
+
+export const runWithAttemptTimeout = async <T>(
+  factory: (attemptSignal: AbortSignal) => Promise<T>,
+  timeoutMs: number,
+  externalSignal?: AbortSignal,
+  timeoutMessage?: string
+): Promise<T> => {
+  if (externalSignal?.aborted) {
+    throw createAbortError();
+  }
+
+  const attemptController = new AbortController();
+  let timedOut = false;
+
+  const onExternalAbort = () => {
+    attemptController.abort(createAbortError());
+  };
+  externalSignal?.addEventListener('abort', onExternalAbort, { once: true });
+
+  const timer =
+    timeoutMs > 0
+      ? setTimeout(() => {
+          timedOut = true;
+          attemptController.abort(createTimeoutError(timeoutMessage));
+        }, timeoutMs)
+      : undefined;
+
+  try {
+    return await raceWithTimeoutAndAbort(
+      factory(attemptController.signal),
+      timeoutMs,
+      attemptController.signal,
+      timeoutMessage
+    );
+  } catch (err) {
+    if (externalSignal?.aborted) {
+      throw createAbortError();
+    }
+    if (timedOut || isTimeoutError(err) || isTimeoutError(attemptController.signal.reason)) {
+      throw createTimeoutError(timeoutMessage);
+    }
+    throw err;
+  } finally {
+    if (timer) clearTimeout(timer);
+    externalSignal?.removeEventListener('abort', onExternalAbort);
+  }
+};
+
+export const consumeGeminiStream = async ({
+  stream,
+  signal,
+  firstEventTimeoutMs = 35_000,
+  firstTextTimeoutMs = 55_000,
+  chunkIdleTimeoutMs = 30_000,
+  totalTimeoutMs = 150_000,
+  onTextDelta,
+}: {
+  stream: AsyncIterable<{ text?: string }>;
+  signal?: AbortSignal;
+  firstEventTimeoutMs?: number;
+  firstTextTimeoutMs?: number;
+  chunkIdleTimeoutMs?: number;
+  totalTimeoutMs?: number;
+  onTextDelta?: (delta: string, fullText: string) => void;
+}): Promise<string> => {
+  const iterator = stream[Symbol.asyncIterator]();
+  const startedAt = Date.now();
+  let receivedAnyEvent = false;
+  let receivedAnyText = false;
+  let fullText = '';
+
+  try {
+    while (true) {
+      if (signal?.aborted) {
+        throw isTimeoutError(signal.reason) ? signal.reason : createAbortError();
+      }
+
+      const elapsed = Date.now() - startedAt;
+      const remainingTotal = totalTimeoutMs - elapsed;
+      if (remainingTotal <= 0) {
+        throw createTimeoutError('Quá thời gian xử lý tối đa cho một lượt gọi AI (timeout).');
+      }
+
+      let stepTimeoutMs = Math.min(chunkIdleTimeoutMs, remainingTotal);
+      let timeoutMsg = 'Kết nối streaming AI bị gián đoạn quá lâu (timeout).';
+
+      if (!receivedAnyText) {
+        const remainingFirstText = firstTextTimeoutMs - elapsed;
+        if (remainingFirstText <= 0) {
+          throw createTimeoutError('AI suy luận quá lâu chưa xuất nội dung đầu tiên (timeout).');
+        }
+        stepTimeoutMs = Math.min(
+          receivedAnyEvent ? chunkIdleTimeoutMs : firstEventTimeoutMs,
+          remainingFirstText,
+          remainingTotal
+        );
+        timeoutMsg = receivedAnyEvent
+          ? 'AI suy luận quá lâu chưa trả nội dung (timeout).'
+          : 'Máy chủ AI không phản hồi trong thời gian chờ (timeout).';
+      }
+
+      const nextResult = await raceWithTimeoutAndAbort(
+        iterator.next(),
+        stepTimeoutMs,
+        signal,
+        timeoutMsg
+      );
+
+      if (nextResult.done) break;
+      receivedAnyEvent = true;
+
+      const delta = typeof nextResult.value?.text === 'string' ? nextResult.value.text : '';
+      if (delta.length > 0) {
+        receivedAnyText = true;
+        fullText += delta;
+        onTextDelta?.(delta, fullText);
+      }
+    }
+
+    return fullText;
+  } catch (err) {
+    // KHÔNG await iterator.return() vì nếu async generator đang treo trong .next(),
+    // .return() sẽ bị xếp hàng chờ .next() vĩnh viễn và chặn không cho throw timeout!
+    try {
+      const closing = iterator.return?.();
+      if (closing && typeof (closing as Promise<unknown>).catch === 'function') {
+        (closing as Promise<unknown>).catch(() => {});
+      }
+    } catch {
+      // Bỏ qua lỗi đồng bộ khi đóng stream
+    }
+    throw err;
+  }
+};
+
+// ═══════════ RESILIENT 2-TIER EXECUTION (MULTI-KEY × 6 FREE MODELS + PROXY + RPM WAIT) ═══════════
 export const runWithGeminiResilience = async <T>({
   selectedModel,
   provider = 'gemini',
   preferredKey,
+  signal,
+  timeoutMs = DEFAULT_ATTEMPT_TIMEOUT_MS,
+  allowRpmWait = true,
+  maxModels,
   execute,
+  onModelStart,
   onFallback,
   onNotice,
   onKeyChanged,
@@ -1094,22 +1437,46 @@ export const runWithGeminiResilience = async <T>({
   selectedModel?: string;
   provider?: AiProvider;
   preferredKey?: string;
-  execute: (ctx: { ai: GoogleGenAI; model: string; apiKey: string; omitThinkingConfig: boolean; isProxy: boolean }) => Promise<T>;
+  signal?: AbortSignal;
+  timeoutMs?: number;
+  allowRpmWait?: boolean;
+  maxModels?: number;
+  execute: (ctx: {
+    ai: GoogleGenAI;
+    model: string;
+    apiKey: string;
+    omitThinkingConfig: boolean;
+    isProxy: boolean;
+    signal: AbortSignal;
+  }) => Promise<T>;
+  onModelStart?: (info: { model: string; attemptIndex: number; totalModels: number; isProxy: boolean }) => void;
   onFallback?: (event: GeminiFallbackEvent) => void;
   onNotice?: (message: string | null) => void;
   onKeyChanged?: (newKey: string) => void;
 }): Promise<GeminiModelResult<T>> => {
+  if (signal?.aborted) {
+    throw new Error(getFriendlyGeminiErrorMessage(createAbortError(), 'ABORTED'));
+  }
+
   if (provider === 'gemini' && !serverProxyStatus.checked) {
     await checkServerProxyAvailable();
   }
 
   const executePass = async (): Promise<GeminiModelResult<T>> => {
-    const models = getOrderedGeminiModels(selectedModel, provider);
+    const allModels = getOrderedGeminiModels(selectedModel, provider);
+    const models = typeof maxModels === 'number' && maxModels > 0 ? allModels.slice(0, maxModels) : allModels;
     let lastError: any = null;
     let lastErrorType: GeminiApiErrorType = 'UNKNOWN';
     let activePrefKey = preferredKey || (provider === 'agent-platform' ? apiKeyManager.getAgentPlatformKey() : apiKeyManager.getActiveKey(models[0]) || '');
 
     for (let mIdx = 0; mIdx < models.length; mIdx++) {
+      if (signal?.aborted) {
+        throw Object.assign(new Error(getFriendlyGeminiErrorMessage(createAbortError(), 'ABORTED')), {
+          geminiErrorType: 'ABORTED' as GeminiApiErrorType,
+          isAborted: true,
+        });
+      }
+
       const model = models[mIdx];
       let modelFailedByAvailability = false;
 
@@ -1124,13 +1491,34 @@ export const runWithGeminiResilience = async <T>({
 
       // Tầng 1: Xoay vòng tất cả API key khả dụng trên CÙNG model
       for (let kIdx = 0; kIdx < candidateKeys.length; kIdx++) {
+        if (signal?.aborted) {
+          throw Object.assign(new Error(getFriendlyGeminiErrorMessage(createAbortError(), 'ABORTED')), {
+            geminiErrorType: 'ABORTED' as GeminiApiErrorType,
+            isAborted: true,
+          });
+        }
+
         const keyToUse = candidateKeys[kIdx];
         let retriedWithoutThinking = false;
 
         while (true) {
           try {
+            onModelStart?.({ model, attemptIndex: mIdx + 1, totalModels: models.length, isProxy: false });
             const ai = createGoogleAiClient(keyToUse, provider);
-            const data = await execute({ ai, model, apiKey: keyToUse, omitThinkingConfig: retriedWithoutThinking, isProxy: false });
+            const data = await runWithAttemptTimeout(
+              (attemptSignal) =>
+                execute({
+                  ai,
+                  model,
+                  apiKey: keyToUse,
+                  omitThinkingConfig: retriedWithoutThinking,
+                  isProxy: false,
+                  signal: attemptSignal,
+                }),
+              timeoutMs,
+              signal,
+              `Model ${model} phản hồi quá lâu (vượt quá ${Math.round(timeoutMs / 1000)}s).`
+            );
             if (provider === 'gemini' && keyToUse !== preferredKey) {
               onKeyChanged?.(keyToUse);
             }
@@ -1141,13 +1529,21 @@ export const runWithGeminiResilience = async <T>({
             lastError = error;
             lastErrorType = errorType;
 
+            if (errorType === 'ABORTED') {
+              onNotice?.(null);
+              throw Object.assign(new Error(getFriendlyGeminiErrorMessage(error, 'ABORTED')), {
+                geminiErrorType: 'ABORTED' as GeminiApiErrorType,
+                isAborted: true,
+              });
+            }
+
             // 400 liên quan thinkingConfig → thử lại đúng (key, model) không kèm thinkingConfig
             if (errorType === 'INVALID_ARGUMENT' && isThinkingConfigError(error) && !retriedWithoutThinking) {
               retriedWithoutThinking = true;
               continue;
             }
 
-            // Lỗi model quá tải / 5xx / 404 → KHÔNG phạt key, chuyển ngay model dự phòng kế tiếp
+            // Lỗi model quá tải / timeout / 5xx / 404 → KHÔNG phạt key, chuyển ngay model dự phòng kế tiếp
             if (isGeminiFallbackError(errorType, provider)) {
               modelFailedByAvailability = true;
               break;
@@ -1185,16 +1581,37 @@ export const runWithGeminiResilience = async <T>({
       }
 
       // Tầng 3: Fallback sang Server Proxy (/api/gemini) nếu server có GEMINI_API_KEYS
-      if (!modelFailedByAvailability && provider === 'gemini' && serverProxyStatus.available) {
+      if (!modelFailedByAvailability && !signal?.aborted && provider === 'gemini' && serverProxyStatus.available) {
         try {
+          onModelStart?.({ model, attemptIndex: mIdx + 1, totalModels: models.length, isProxy: true });
           onNotice?.(`Đang dùng kho key dự phòng bảo mật trên máy chủ (${model})...`);
           const proxyAi = createServerProxyClient();
-          const data = await execute({ ai: proxyAi, model, apiKey: '', omitThinkingConfig: false, isProxy: true });
+          const data = await runWithAttemptTimeout(
+            (attemptSignal) =>
+              execute({
+                ai: proxyAi,
+                model,
+                apiKey: '',
+                omitThinkingConfig: false,
+                isProxy: true,
+                signal: attemptSignal,
+              }),
+            timeoutMs,
+            signal,
+            `Server Proxy (${model}) phản hồi quá lâu (timeout).`
+          );
           onNotice?.(null);
           return { data, model };
         } catch (proxyErr: any) {
           lastError = proxyErr;
           lastErrorType = parseGeminiApiError(proxyErr);
+          if (lastErrorType === 'ABORTED') {
+            onNotice?.(null);
+            throw Object.assign(new Error(getFriendlyGeminiErrorMessage(proxyErr, 'ABORTED')), {
+              geminiErrorType: 'ABORTED' as GeminiApiErrorType,
+              isAborted: true,
+            });
+          }
         }
       }
 
@@ -1221,12 +1638,16 @@ export const runWithGeminiResilience = async <T>({
     return await executePass();
   } catch (firstErr: any) {
     const errType: GeminiApiErrorType = firstErr?.geminiErrorType || parseGeminiApiError(firstErr);
-    if (provider === 'gemini' && (errType === 'RATE_LIMIT' || errType === 'QUOTA_EXCEEDED')) {
+    if (errType === 'ABORTED' || signal?.aborted) {
+      onNotice?.(null);
+      throw new Error(getFriendlyGeminiErrorMessage(firstErr, 'ABORTED'));
+    }
+    if (allowRpmWait && provider === 'gemini' && (errType === 'RATE_LIMIT' || errType === 'QUOTA_EXCEEDED')) {
       const soonestMs = apiKeyManager.getSoonestCooldownMs(selectedModel || DEFAULT_GEMINI_MODEL);
       if (soonestMs !== null && soonestMs > 0 && soonestMs <= MAX_AUTO_WAIT_RPM_MS) {
         const waitSec = Math.ceil(soonestMs / 1000);
         onNotice?.(`Đang chờ ${waitSec}s để giới hạn tốc độ (RPM) hồi phục rồi tự động thử lại...`);
-        await delay(soonestMs + 1000);
+        await delay(soonestMs + 1000, signal);
         return await executePass();
       }
     }
@@ -1311,15 +1732,25 @@ export const testApiKey = async (
   let omitThinking = false;
   while (true) {
     try {
-      const config: Record<string, any> = { maxOutputTokens: 32 };
-      if (provider === 'gemini' && isGemini3Or4(model) && !isLiteModel(model) && !omitThinking) {
-        config.thinkingConfig = { thinkingLevel: ThinkingLevel.LOW };
-      }
-      await ai.models.generateContent({
-        model,
-        contents: 'Trả lời đúng 1 từ: OK',
-        config,
-      });
+      await runWithAttemptTimeout(
+        async (attemptSignal) => {
+          const config: Record<string, any> = {
+            maxOutputTokens: 32,
+            abortSignal: attemptSignal,
+          };
+          if (provider === 'gemini' && isGemini3Or4(model) && !isLiteModel(model) && !omitThinking) {
+            config.thinkingConfig = { thinkingLevel: ThinkingLevel.LOW };
+          }
+          await ai.models.generateContent({
+            model,
+            contents: 'Trả lời đúng 1 từ: OK',
+            config,
+          });
+        },
+        15_000,
+        undefined,
+        `Kiểm tra key với ${model} vượt quá 15 giây (timeout).`
+      );
       return {
         ok: true,
         title: 'Hoạt động tốt',
@@ -1343,7 +1774,9 @@ export const testApiKey = async (
                 ? 'Thiếu quyền (403)'
                 : errType === 'MODEL_OVERLOADED'
                   ? 'Model quá tải (503)'
-                  : 'Kiểm tra thất bại',
+                  : errType === 'REQUEST_TIMEOUT'
+                    ? 'Hết thời gian chờ (Timeout)'
+                    : 'Kiểm tra thất bại',
         message: getFriendlyGeminiErrorMessage(err, errType),
         errorType: errType,
       };

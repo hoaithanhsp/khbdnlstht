@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, CheckCircle, FileText, ChevronDown, ChevronUp } from 'lucide-react';
+import { Download, CheckCircle, FileText, ChevronDown, ChevronUp, Square, Clock, Cpu } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import {
@@ -27,6 +27,11 @@ interface ResultDisplayProps {
   originalDocx?: OriginalDocxFile | null;
   progress?: number;
   progressText?: string;
+  progressDetail?: string;
+  activeModel?: string;
+  elapsedSeconds?: number;
+  fallbackNotice?: string | null;
+  onCancel?: () => void;
   bilingualMode?: BilingualMode;
   includeMathKTD?: boolean;
 }
@@ -43,7 +48,20 @@ interface NLSSection {
   findNextTableCell?: boolean; // KTD: tìm ô nội dung bên phải
 }
 
-const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, originalDocx, progress = 0, progressText = '', bilingualMode = 'none', includeMathKTD = false }) => {
+const ResultDisplay: React.FC<ResultDisplayProps> = ({
+  result,
+  loading,
+  originalDocx,
+  progress = 0,
+  progressText = '',
+  progressDetail = '',
+  activeModel = '',
+  elapsedSeconds = 0,
+  fallbackNotice = null,
+  onCancel,
+  bilingualMode = 'none',
+  includeMathKTD = false,
+}) => {
   const [showPreview, setShowPreview] = useState(false);
   const [isGeneratingDoc, setIsGeneratingDoc] = useState(false);
 
@@ -691,10 +709,14 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
   };
 
   if (loading) {
+    const minutes = Math.floor(elapsedSeconds / 60);
+    const seconds = elapsedSeconds % 60;
+    const formattedElapsed = minutes > 0 ? `${minutes}p ${String(seconds).padStart(2, '0')}s` : `${seconds}s`;
+
     return (
-      <div className="bg-white p-8 rounded-xl shadow-sm border border-blue-100 flex flex-col items-center justify-center min-h-[300px]">
+      <div className="bg-white p-8 rounded-xl shadow-sm border border-blue-100 flex flex-col items-center justify-center min-h-[320px]">
         {/* Progress Circle */}
-        <div className="relative w-24 h-24 mb-6">
+        <div className="relative w-24 h-24 mb-5">
           <svg className="w-full h-full transform -rotate-90">
             <circle
               cx="48" cy="48" r="40"
@@ -725,13 +747,53 @@ const ResultDisplay: React.FC<ResultDisplayProps> = ({ result, loading, original
         </div>
 
         {/* Status Text */}
-        <h3 className="text-lg font-semibold text-blue-900">{progressText || 'Đang xử lý...'}</h3>
-        <p className="text-slate-400 mt-2 text-sm text-center max-w-md">
-          Powered by Gemini AI
-        </p>
+        <h3 className="text-lg font-semibold text-blue-900 text-center">
+          {progressText || 'Đang xử lý...'}
+        </h3>
+        {progressDetail && (
+          <p className="text-slate-600 mt-1.5 text-sm text-center max-w-lg">
+            {progressDetail}
+          </p>
+        )}
 
-        <div className="mt-4 text-xs text-slate-400 text-center">
-          <p className="text-amber-500 font-medium">💡 Vui lòng không đóng trang này</p>
+        {/* Live telemetry: active model + elapsed timer */}
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-600">
+          {activeModel && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200 px-3 py-1 font-medium text-blue-800">
+              <Cpu size={13} className="text-blue-600" />
+              <span>{activeModel}</span>
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 border border-slate-200 px-3 py-1 font-medium text-slate-700">
+            <Clock size={13} className="text-slate-500" />
+            <span>Đã chạy: {formattedElapsed}</span>
+          </span>
+        </div>
+
+        {/* Fallback / Rotation notice shown right inside the loading panel */}
+        {fallbackNotice && (
+          <div
+            className="mt-4 w-full max-w-lg bg-amber-50 border border-amber-300 text-amber-800 px-4 py-2.5 rounded-lg text-xs sm:text-sm text-center"
+            role="status"
+          >
+            <span className="font-semibold">Tự động chuyển đổi:</span> {fallbackNotice}
+          </div>
+        )}
+
+        <div className="mt-5 flex flex-col items-center gap-3">
+          {onCancel && (
+            <button
+              type="button"
+              onClick={onCancel}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-xs sm:text-sm font-semibold text-red-700 hover:bg-red-100 transition-colors"
+            >
+              <Square size={13} className="fill-current" />
+              <span>Dừng xử lý</span>
+            </button>
+          )}
+          <p className="text-xs text-amber-600 font-medium text-center">
+            💡 Vui lòng giữ trang này mở — hệ thống tự động chuyển model nếu máy chủ AI phản hồi chậm
+          </p>
         </div>
       </div>
     );

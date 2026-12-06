@@ -77,6 +77,7 @@ export default async function handler(req: Request): Promise<Response> {
     return jsonResponse({ error: { code: 400, message: 'Invalid model ID' } }, 400);
   }
 
+  const stream = Boolean(payload?.stream);
   const googleBody: Record<string, any> = {
     contents: payload.contents,
   };
@@ -87,19 +88,35 @@ export default async function handler(req: Request): Promise<Response> {
         : payload.systemInstruction;
   }
   if (payload.generationConfig && typeof payload.generationConfig === 'object') {
-    googleBody.generationConfig = payload.generationConfig;
+    const { abortSignal: _ignoredAbortSignal, ...cleanGenConfig } = payload.generationConfig;
+    if (Object.keys(cleanGenConfig).length > 0) {
+      googleBody.generationConfig = cleanGenConfig;
+    }
   }
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const endpoint = stream
+    ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`
+    : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const startOffset = Math.floor(Math.random() * keys.length);
   let lastStatus = 502;
   let lastErrorText = JSON.stringify({ error: { message: 'Không thể kết nối Google AI.' } });
 
   for (let i = 0; i < keys.length; i++) {
+    if (req.signal?.aborted) {
+      return jsonResponse({ error: { code: 499, message: 'Client aborted request' } }, 499);
+    }
+
     const key = keys[(startOffset + i) % keys.length];
+    const controller = new AbortController();
+    const timeoutMs = stream ? 24_000 : 55_000;
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const onReqAbort = () => controller.abort();
+    req.signal?.addEventListener('abort', onReqAbort, { once: true });
+
     try {
       const upstream = await fetch(endpoint, {
         method: 'POST',
+        signal: controller.signal,
         headers: {
           'Content-Type': 'application/json',
           'x-goog-api-key': key,
@@ -107,7 +124,18 @@ export default async function handler(req: Request): Promise<Response> {
         body: JSON.stringify(googleBody),
       });
 
+      clearTimeout(timer);
+
       if (upstream.ok) {
+        if (stream) {
+          return new Response(upstream.body, {
+            status: 200,
+            headers: {
+              'Content-Type': 'text/event-stream; charset=utf-8',
+              'Cache-Control': 'no-cache, no-transform',
+            },
+          });
+        }
         const text = await upstream.text();
         return new Response(text, {
           status: 200,
@@ -130,10 +158,24 @@ export default async function handler(req: Request): Promise<Response> {
         headers: { 'Content-Type': 'application/json; charset=utf-8' },
       });
     } catch (err: any) {
-      lastStatus = 502;
+      clearTimeout(timer);
+      const isTimeout = !req.signal?.aborted && (err?.name === 'AbortError' || controller.signal.aborted);
+      lastStatus = isTimeout ? 504 : 502;
       lastErrorText = JSON.stringify({
-        error: { code: 502, message: err?.message || 'Upstream fetch failed' },
+        error: {
+          code: lastStatus,
+          message: isTimeout ? 'Upstream Google AI timeout' : (err?.message || 'Upstream fetch failed'),
+        },
       });
+      if (isTimeout) {
+        return new Response(lastErrorText, {
+          status: 504,
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        });
+      }
+    } finally {
+      clearTimeout(timer);
+      req.signal?.removeEventListener('abort', onReqAbort);
     }
   }
 

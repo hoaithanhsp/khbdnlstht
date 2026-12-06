@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Header from './components/Header';
 import LessonForm from './components/LessonForm';
 import ContentInput from './components/ContentInput';
@@ -134,9 +134,25 @@ const App: React.FC = () => {
     setShowApiKeyModal(false);
   };
 
-  // Progress state for simulated progress bar
+  // Progress state driven by real streaming/model events (không khóa giả ở 95%)
   const [progress, setProgress] = useState<number>(0);
   const [progressText, setProgressText] = useState<string>('');
+  const [progressDetail, setProgressDetail] = useState<string>('');
+  const [activeRunningModel, setActiveRunningModel] = useState<string>('');
+  const [elapsedSeconds, setElapsedSeconds] = useState<number>(0);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const resultSectionRef = useRef<HTMLDivElement | null>(null);
+  const hasStreamingStartedRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
+
+  const handleCancelProcess = () => {
+    abortControllerRef.current?.abort();
+  };
 
   const handleProcess = async () => {
     if (!subject || (typeof subject === 'string' && subject.trim() === 'Môn học khác')) {
@@ -178,32 +194,44 @@ const App: React.FC = () => {
       return;
     }
 
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    hasStreamingStartedRef.current = false;
+
     setLoading(true);
     setError(null);
     setFallbackNotice(null);
     setResult(null);
-    setProgress(0);
-    setProgressText('Đang chuẩn bị...');
+    setProgress(8);
+    setElapsedSeconds(0);
+    setActiveRunningModel(selectedModel);
+    setProgressText('Đang kết nối AI và phân tích cấu trúc giáo án...');
+    setProgressDetail('Đang gửi yêu cầu 1 lượt streaming để rút ngắn tối đa thời gian chờ...');
 
-    // Simulated progress timer - increases progress over time to show activity
-    const progressSteps = [
-      { percent: 10, text: 'Đang phân tích cấu trúc giáo án...', delay: 1000 },
-      { percent: 25, text: 'Đang xác định các hoạt động dạy học...', delay: 3000 },
-      { percent: 40, text: 'Đang tích hợp năng lực số...', delay: 6000 },
-      { percent: 55, text: 'Đang lựa chọn vị trí chèn NLS...', delay: 10000 },
-      { percent: 70, text: 'Đang tạo nội dung NLS chi tiết...', delay: 15000 },
-      { percent: 85, text: 'Đang hoàn thiện giáo án...', delay: 25000 },
-      { percent: 95, text: 'Sắp hoàn thành...', delay: 40000 },
-    ];
+    setTimeout(() => {
+      resultSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 100);
 
-    const timers: NodeJS.Timeout[] = [];
-    progressSteps.forEach(step => {
-      const timer = setTimeout(() => {
-        setProgress(step.percent);
-        setProgressText(step.text);
-      }, step.delay);
-      timers.push(timer);
-    });
+    const startedAt = Date.now();
+    const ticker = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+      setElapsedSeconds(elapsed);
+
+      // Trong pha AI suy luận (chưa xuất chunk đầu tiên), chỉ nhích mượt tối đa tới 54% — KHÔNG nhảy giả lên 95%
+      if (!hasStreamingStartedRef.current) {
+        const thinkingPercent = Math.min(54, Math.round(10 + 44 * (1 - Math.exp(-elapsed / 18))));
+        setProgress((current) => Math.max(current, thinkingPercent));
+        if (elapsed >= 25) {
+          setProgressText('AI đang hoàn tất bước suy luận sâu...');
+          setProgressDetail('Nếu model phản hồi quá chậm, hệ thống sẽ tự động chuyển sang model nhanh hơn.');
+        } else if (elapsed >= 12) {
+          setProgressText('AI đang xác định hoạt động & phương án tích hợp năng lực...');
+        } else if (elapsed >= 4) {
+          setProgressText('AI đang phân tích giáo án và đối chiếu yêu cầu...');
+        }
+      }
+    }, 1000);
 
     try {
       // Pass both contents to service
@@ -235,22 +263,55 @@ const App: React.FC = () => {
               : apiKeyManager.getActiveKey() || apiKey,
           provider: activeProvider,
           selectedModel,
+          signal: controller.signal,
+          onModelStart: ({ model, attemptIndex, isProxy }) => {
+            setActiveRunningModel(isProxy ? `${model} (Server Proxy)` : model);
+            if (attemptIndex > 1) {
+              hasStreamingStartedRef.current = false;
+              setProgressText(`Đang xử lý lại bằng model dự phòng ${model}...`);
+              setProgressDetail('Hệ thống tự động chuyển đổi để tránh chậm hoặc quá tải.');
+            }
+          },
           onStageChange: (stage) => {
-            if (stage === 'planning') {
+            if (stage === 'planning' || stage === 'connecting') {
               setProgress((current) => Math.max(current, 10));
-              setProgressText('Đang lập bản đồ nội dung giáo án...');
+              setProgressText('Đang phân tích cấu trúc giáo án...');
             } else if (stage === 'generation') {
-              setProgress((current) => Math.max(current, 45));
-              setProgressText('Đang viết và kiểm định giáo án...');
+              setProgress((current) => Math.max(current, 15));
+              setProgressText('AI đang phân tích giáo án và lên phương án tích hợp...');
+            } else if (stage === 'streaming') {
+              hasStreamingStartedRef.current = true;
+              setProgress((current) => Math.max(current, 58));
+              setProgressText('AI đang viết các phần nội dung tích hợp...');
+              setProgressDetail('Đã bắt đầu nhận dữ liệu trực tiếp từ AI...');
             } else {
-              setProgress((current) => Math.max(current, 60));
+              hasStreamingStartedRef.current = true;
+              setProgress((current) => Math.max(current, 72));
               setProgressText('Đang dịch toàn bộ giáo án theo từng phần...');
             }
           },
+          onStreamProgress: ({ model, charsReceived, completedSections, currentSectionLabel }) => {
+            hasStreamingStartedRef.current = true;
+            setActiveRunningModel(model);
+            const bySections = completedSections * 6;
+            const byChars = Math.min(28, Math.round((charsReceived / 3500) * 28));
+            const realPercent = Math.min(96, 58 + Math.max(bySections, byChars));
+            setProgress((current) => Math.max(current, realPercent));
+            setProgressText(
+              currentSectionLabel
+                ? `Đang soạn: ${currentSectionLabel}`
+                : 'AI đang viết nội dung tích hợp...'
+            );
+            setProgressDetail(
+              `Đã hoàn thành ${completedSections} phần • ${charsReceived.toLocaleString('vi-VN')} ký tự`
+            );
+          },
           onBilingualProgress: (completed, total) => {
-            const percent = total > 0 ? 60 + Math.round((completed / total) * 38) : 60;
+            hasStreamingStartedRef.current = true;
+            const percent = total > 0 ? 72 + Math.round((completed / total) * 26) : 72;
             setProgress((current) => Math.max(current, percent));
             setProgressText(`Đang tạo song ngữ toàn bộ: ${completed}/${total} đoạn...`);
+            setProgressDetail(`Tiến độ dịch thuật: ${completed}/${total} đoạn XML`);
           },
           onNotice: (noticeMessage) => {
             setFallbackNotice(noticeMessage);
@@ -272,13 +333,21 @@ const App: React.FC = () => {
       setFallbackNotice(null);
       setProgress(100);
       setProgressText('Hoàn thành!');
+      setProgressDetail('Đã sẵn sàng xem trước và tải về file .docx');
       setResult(generatedText);
     } catch (err: any) {
-      console.error("Process Error:", err);
-      setError(err.message || "Đã xảy ra lỗi không xác định khi kết nối với AI.");
+      if (controller.signal.aborted) {
+        setFallbackNotice(null);
+        setError('Đã dừng quá trình soạn giáo án theo yêu cầu.');
+      } else {
+        console.error("Process Error:", err);
+        setError(err.message || "Đã xảy ra lỗi không xác định khi kết nối với AI.");
+      }
     } finally {
-      // Clear all timers
-      timers.forEach(timer => clearTimeout(timer));
+      clearInterval(ticker);
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
       setLoading(false);
     }
   };
@@ -667,7 +736,7 @@ const App: React.FC = () => {
                   }`}
               >
                 {loading ? (
-                  <span>Đang xử lý...</span>
+                  <span>Đang soạn giáo án... ({elapsedSeconds}s)</span>
                 ) : (
                   <>
                     <Sparkles size={24} />
@@ -821,8 +890,21 @@ const App: React.FC = () => {
         </div>
 
         {/* Result Section */}
-        <div className="mt-8">
-          <ResultDisplay result={result} loading={loading} originalDocx={originalDocx} progress={progress} progressText={progressText} bilingualMode={bilingualMode} includeMathKTD={includeMathKTD} />
+        <div className="mt-8" ref={resultSectionRef}>
+          <ResultDisplay
+            result={result}
+            loading={loading}
+            originalDocx={originalDocx}
+            progress={progress}
+            progressText={progressText}
+            progressDetail={progressDetail}
+            activeModel={activeRunningModel}
+            elapsedSeconds={elapsedSeconds}
+            fallbackNotice={fallbackNotice}
+            onCancel={handleCancelProcess}
+            bilingualMode={bilingualMode}
+            includeMathKTD={includeMathKTD}
+          />
         </div>
       </main>
 

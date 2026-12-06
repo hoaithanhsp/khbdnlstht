@@ -3,6 +3,7 @@ import { BilingualMode, LessonInfo, ProcessingOptions, Subject, type DocxTextAnc
 import {
   apiKeyManager,
   checkServerProxyAvailable,
+  consumeGeminiStream,
   getServerProxyStatus,
   isGemini3Or4,
   isLiteModel,
@@ -16,6 +17,82 @@ import {
   removeBilingualBlocks,
 } from './bilingualBatching';
 
+const compactWhitespaceForPrompt = (raw?: string): string => {
+  if (!raw) return '';
+  return raw
+    .replace(/\r\n/g, '\n')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+};
+
+const formatStreamingSectionLabel = (prefix: string, rawMarker: string): string => {
+  const marker = rawMarker.trim();
+  const groupName =
+    prefix === 'AI'
+      ? 'Năng lực AI'
+      : prefix === 'GDHN'
+        ? 'Giáo dục hòa nhập'
+        : prefix === 'NLNN'
+          ? 'Năng lực Ngoại ngữ'
+          : prefix === 'BI'
+            ? 'Song ngữ Việt - Anh'
+            : 'Năng lực số';
+
+  if (prefix === 'BI') return `${groupName} (${marker})`;
+  if (marker === 'MỤC_TIÊU' || marker === 'OBJECTIVES') return `Mục tiêu ${groupName}`;
+  if (marker.includes('THIẾT_BỊ')) return `Thiết bị & Học liệu (${groupName})`;
+  if (marker.includes('PHIẾU_HỌC_TẬP')) return `Phiếu học tập số`;
+  if (marker.includes('TRÒ_CHƠI')) return `Kịch bản trò chơi khởi động`;
+  if (marker.includes('RUBRIC') || marker.includes('ĐÁNH_GIÁ')) return `Kiểm tra, đánh giá (${groupName})`;
+  if (marker.includes('THÁCH_THỨC_AI') || marker.includes('STEM')) return `Thách thức AI / STEM`;
+
+  const actMatch = marker.match(/^(?:HOẠT_ĐỘNG|ACTIVITY)_(\d+(?:[._]\d+)*)(?:_(.+))?$/);
+  if (actMatch) {
+    const actNum = actMatch[1].replace(/_/g, '.');
+    const sub = actMatch[2] || '';
+    const subLabel =
+      sub === 'CHUYỂN_GIAO'
+        ? 'Chuyển giao nhiệm vụ'
+        : sub === 'THỰC_HIỆN'
+          ? 'Thực hiện nhiệm vụ'
+          : sub === 'TỔ_CHỨC' || sub === 'ORGANIZATION'
+            ? 'Tổ chức thực hiện'
+            : sub === 'NỘI_DUNG' || sub === 'CONTENT'
+              ? 'Nội dung'
+              : sub === 'SẢN_PHẨM' || sub === 'OUTCOMES'
+                ? 'Sản phẩm'
+                : sub.startsWith('BƯỚC_')
+                  ? `Bước ${sub.replace('BƯỚC_', '')}`
+                  : '';
+    return subLabel ? `Hoạt động ${actNum} — ${subLabel} (${groupName})` : `Hoạt động ${actNum} (${groupName})`;
+  }
+
+  return `${groupName}: ${marker.replace(/_/g, ' ')}`;
+};
+
+const extractStreamProgressSnapshot = (fullText: string) => {
+  const completedMatches = fullText.match(/===END===/g);
+  const completedSections = completedMatches ? completedMatches.length : 0;
+
+  const markerRegex = /===(NLS|DC|AI|GDHN|NLNN|BI)_([^=\r\n]+)===/g;
+  let lastMatch: RegExpExecArray | null = null;
+  let current: RegExpExecArray | null;
+  while ((current = markerRegex.exec(fullText)) !== null) {
+    lastMatch = current;
+  }
+
+  const currentSectionLabel = lastMatch
+    ? formatStreamingSectionLabel(lastMatch[1], lastMatch[2])
+    : undefined;
+
+  return {
+    charsReceived: fullText.length,
+    completedSections,
+    currentSectionLabel,
+  };
+};
+
 const createGeminiConfig = ({
   model,
   provider = 'gemini',
@@ -24,6 +101,7 @@ const createGeminiConfig = ({
   responseMimeType,
   thinkingLevel,
   omitThinkingConfig = false,
+  abortSignal,
 }: {
   model: string;
   provider?: AiProvider;
@@ -32,11 +110,13 @@ const createGeminiConfig = ({
   responseMimeType?: string;
   thinkingLevel?: ThinkingLevel;
   omitThinkingConfig?: boolean;
+  abortSignal?: AbortSignal;
 }): GenerateContentConfig => {
   const config: GenerateContentConfig = {
     systemInstruction,
     maxOutputTokens,
     ...(responseMimeType ? { responseMimeType } : {}),
+    ...(abortSignal ? { abortSignal } : {}),
   };
 
   if (isGemini3Or4(model)) {
@@ -303,8 +383,11 @@ export const generateNLSLessonPlan = async (
     throw new Error("Missing API_KEY. Vui lòng nhập API Key trong phần cài đặt.");
   }
 
+  const cleanLessonContent = compactWhitespaceForPrompt(info.content);
+  const cleanDistributionContent = compactWhitespaceForPrompt(info.distributionContent);
+
   let distributionContext = "";
-  if (info.distributionContent && info.distributionContent.trim().length > 0) {
+  if (cleanDistributionContent.length > 0) {
     distributionContext = `
       =========================================================
       🚨 QUY TẮC TỐI THƯỢNG (KHI CÓ PPCT - STRICT MODE):
@@ -479,7 +562,7 @@ export const generateNLSLessonPlan = async (
       - SỐ LƯỢNG SECTION LINH HOẠT. GIỮ MỖI SECTION NGẮN GỌN: tối đa 15 dòng/section.
 
       NỘI DUNG PHÂN PHỐI CHƯƠNG TRÌNH (PPCT):
-      ${info.distributionContent}
+      ${cleanDistributionContent}
       =========================================================
       `;
 
@@ -712,81 +795,15 @@ ${usesSeparateFullBilingualPass
     - Không lặp lại nội dung giữa các section.
     =========================================================`;
 
-  const planningPrompt = `
-    Hãy lập bản đồ vị trí cần chèn nội dung trước khi tạo các khối bổ sung cho giáo án.
-
-    THÔNG TIN:
-    - Môn: ${info.subject}
-    - Lớp: ${info.grade}
-    - Có PPCT: ${info.distributionContent?.trim() ? 'Có (Phải trích xuất chính xác theo cột tương ứng trong PPCT đối với mọi năng lực được bật)' : 'Không'}
-    - Tích hợp năng lực AI: ${options.includeAICompetence ? 'Có' : 'Không'}
-    - Tích hợp Giáo dục hòa nhập (GDHN): ${options.includeInclusionCompetence ? 'Có' : 'Không'}
-    - Tích hợp NLS cùng GDHN: ${options.includeInclusionCompetence ? (options.includeDigitalCompetenceWithInclusion ? 'Có' : 'Không') : 'Không áp dụng'}
-    - Tích hợp Năng lực Ngoại ngữ (NLNN): ${options.includeForeignLanguage ? `Có — Trình độ ${options.foreignLanguageLevel}` : 'Không'}
-    - Chế độ Toán KTD (NLS vào cột phải bảng TCTH): ${options.includeMathKTD ? 'Có' : 'Không'}
-    - Chế độ song ngữ: ${options.bilingualMode || 'none'}
-    - Phần song ngữ giáo viên chỉ định: ${options.bilingualSection?.trim() || 'Không chỉ định; AI tự chọn nếu dùng chế độ một phần'}
-
-    Chỉ trả về một đối tượng JSON hợp lệ gồm các khóa:
-    - lessonStructure: danh sách các phần/hoạt động hiện có.
-    ${(!options.includeInclusionCompetence || options.includeDigitalCompetenceWithInclusion) ? '- digitalCompetencePlacements: vị trí tích hợp năng lực số (trích xuất chính xác cột NLS từ PPCT nếu có PPCT).' : '- digitalCompetencePlacements: KHÔNG sử dụng (chế độ GDHN — không sinh NLS).'}
-    - aiCompetencePlacements: vị trí tích hợp năng lực AI nếu được bật (trích xuất chính xác cột AI/Trí tuệ nhân tạo từ PPCT nếu có PPCT).
-    - inclusionCompetencePlacements: vị trí tích hợp GDHN nếu được bật (trích xuất chính xác cột GDHN/Hòa nhập từ PPCT nếu có PPCT).
-    - foreignLanguagePlacements: vị trí tích hợp NLNN nếu được bật (trích xuất chính xác cột NLNN/Ngoại ngữ từ PPCT nếu có PPCT).
-    - bilingualPlan: phạm vi và cách trình bày song ngữ nếu được bật.
-    - qualityChecks: các điểm cần bảo toàn/kiểm tra theo môn học.
-
-    NỘI DUNG PPCT (nếu có):
-    ${info.distributionContent || 'Không có'}
-
-    NỘI DUNG GIÁO ÁN GỐC:
-    ${info.content}
-  `;
-
-  options.onStageChange?.('planning');
-  let activeModel = options.selectedModel;
-  let contentMapContext = '';
-
-  try {
-    const planningResult = await runWithGeminiResilience({
-      selectedModel: options.selectedModel,
-      provider,
-      preferredKey,
-      onFallback: options.onModelFallback,
-      onNotice: options.onNotice,
-      onKeyChanged: options.onKeyChanged,
-      execute: async ({ ai, model, omitThinkingConfig }) => {
-        const response = await ai.models.generateContent({
-          model,
-          config: createGeminiConfig({
-            model,
-            provider,
-            systemInstruction: 'Bạn là chuyên gia lập bản đồ nội dung giáo án. Chỉ trả về JSON đúng cấu trúc được yêu cầu.',
-            maxOutputTokens: 8192,
-            responseMimeType: 'application/json',
-            thinkingLevel: ThinkingLevel.LOW,
-            omitThinkingConfig,
-          }),
-          contents: planningPrompt,
-        });
-
-        if (!response.text) {
-          throw new Error('API trả về bản đồ nội dung rỗng (Empty Planning Response).');
-        }
-
-        return response.text;
-      },
-    });
-
-    activeModel = planningResult.model;
-    contentMapContext = `
+  // Bước lập bản đồ được thực hiện trực tiếp trong pha suy luận nội bộ (thinking) của 1 lượt streaming duy nhất
+  // nhằm cắt giảm ~50% thời gian chờ, tránh gửi lặp toàn bộ giáo án + PPCT 2 lần và tránh chạm hạn mức RPM/TPM.
+  const contentMapContext = `
     =========================================================
-    BẢN ĐỒ NỘI DUNG ĐÃ LẬP (DÙNG ĐỂ VIẾT, KHÔNG SAO CHÉP JSON VÀO KẾT QUẢ):
-    ${planningResult.data}
+    QUY TRÌNH LẬP BẢN ĐỒ THẦM TRƯỚC KHI VIẾT (THỰC HIỆN TRONG SUY LUẬN, KHÔNG IN JSON RA ĐẦU RA):
+    1. Xác định đầy đủ cấu trúc giáo án gốc (Mục I, II, III và từng Hoạt động 1, 2, 3, 4... kể cả hoạt động 2 cấp 2.1, 3.4 và cấu trúc mục d) là Bước 1..4 hay bảng 2 cột Chuyển giao/Thực hiện).
+    2. ${cleanDistributionContent ? 'Tìm ĐÚNG hàng của bài học trong PPCT và trích xuất NGUYÊN VĂN 100% các cột năng lực được bật; kiểm đếm chính xác số lượng.' : 'Chọn các năng lực cốt lõi phù hợp nhất theo khối lớp và đặc thù môn học.'}
+    3. Ánh xạ từng năng lực vào đúng marker XML Injection phù hợp, phân bổ đều giữa các hoạt động rồi xuất NGAY các khối ===...=== ... ===END===.
     =========================================================`;
-  } catch (planningError) {
-    console.warn('Bước lập bản đồ nội dung gặp sự cố, chuyển thẳng sang bước tạo giáo án chính:', planningError);
-  }
 
   options.onStageChange?.('generation');
 
@@ -832,7 +849,7 @@ ${usesSeparateFullBilingualPass
     - Return ONLY insertion sections. Never return the entire lesson plan.
     
     ORIGINAL LESSON PLAN CONTENT:
-    ${info.content}
+    ${cleanLessonContent}
   ` : `
     ${(!options.includeInclusionCompetence || options.includeDigitalCompetenceWithInclusion) ? `DỮ LIỆU THAM CHIẾU KHUNG NĂNG LỰC SỐ (Chỉ sử dụng khi KHÔNG CÓ file PPCT hoặc để hiểu rõ mã năng lực trong PPCT):
     ${frameworkData}` : `⚠️ CHẾ ĐỘ GIÁO DỤC HÒA NHẬP ĐANG BẬT: KHÔNG sinh Năng lực số (NLS). Chỉ tập trung tạo nội dung Giáo dục hòa nhập (GDHN).`}
@@ -858,7 +875,7 @@ ${usesSeparateFullBilingualPass
     ${options.includeAICompetence ? "- TÍCH HỢP NĂNG LỰC TRÍ TUỆ NHÂN TẠO vào giáo án, dùng thẻ <blue>...</blue> để đánh dấu nội dung năng lực AI dạng [${info.grade}.C3.1] (hiển thị MÀU XANH LAM)." : ""}
     ${options.includeInclusionCompetence ? "- TÍCH HỢP GIÁO DỤC HÒA NHẬP (GDHN) cho học sinh khuyết tật, dùng thẻ <purple>...</purple> để đánh dấu nội dung GDHN (hiển thị MÀU TÍM)." : ""}
     ${options.includeForeignLanguage ? "- TÍCH HỢP NĂNG LỰC NGOẠI NGỮ (NLNN) vào giáo án, dùng thẻ <green>...</green> để đánh dấu nội dung NLNN dạng [NLNN." + (options.foreignLanguageLevel || 'A1') + "] (hiển thị MÀU XANH LỤC)." : ""}
-    ${!(info.distributionContent?.trim()) && (!options.includeInclusionCompetence || options.includeDigitalCompetenceWithInclusion) ? `
+    ${!cleanDistributionContent && (!options.includeInclusionCompetence || options.includeDigitalCompetenceWithInclusion) ? `
     ⚠️ QUAN TRỌNG — KHÔNG CÓ PPCT:
     - BẮT BUỘC ghi mã chỉ số [KNS.x.x.Bx] đằng trước MỖI nội dung năng lực số.
     - Mã gồm: KNS + miền + năng lực thành phần + bậc. Bậc xác định theo bảng cấp học/khối lớp.
@@ -883,35 +900,90 @@ ${usesSeparateFullBilingualPass
     - CHỈ trả về các section nội dung mới cần chèn. Không trả về toàn bộ giáo án.
     
     NỘI DUNG GIÁO ÁN GỐC:
-    ${info.content}
+    ${cleanLessonContent}
   `;
 
   const generationResult = await runWithGeminiResilience({
-    selectedModel: activeModel,
+    selectedModel: options.selectedModel,
     provider,
     preferredKey,
+    signal: options.signal,
+    timeoutMs: 150_000,
+    onModelStart: options.onModelStart,
     onFallback: options.onModelFallback,
     onNotice: options.onNotice,
     onKeyChanged: options.onKeyChanged,
-    execute: async ({ ai, model, omitThinkingConfig }) => {
-      const response = await ai.models.generateContent({
+    execute: async ({ ai, model, omitThinkingConfig, signal: attemptSignal }) => {
+      const config = createGeminiConfig({
         model,
-        config: createGeminiConfig({
-          model,
-          provider,
-          systemInstruction,
-          maxOutputTokens: 65536,
-          thinkingLevel: ThinkingLevel.MEDIUM,
-          omitThinkingConfig,
-        }),
-        contents: userPrompt,
+        provider,
+        systemInstruction,
+        maxOutputTokens: 32768,
+        thinkingLevel: ThinkingLevel.MEDIUM,
+        omitThinkingConfig,
+        abortSignal: attemptSignal,
       });
 
-      if (!response.text) {
+      let rawText = '';
+      if (typeof (ai.models as any).generateContentStream === 'function') {
+        const stream = await (ai.models as any).generateContentStream({
+          model,
+          config,
+          contents: userPrompt,
+        });
+
+        let notifiedStreaming = false;
+        let lastProgressEmitAt = 0;
+        let lastCompletedCount = -1;
+
+        rawText = await consumeGeminiStream({
+          stream,
+          signal: attemptSignal,
+          firstEventTimeoutMs: 35_000,
+          firstTextTimeoutMs: 55_000,
+          chunkIdleTimeoutMs: 30_000,
+          totalTimeoutMs: 145_000,
+          onTextDelta: (_delta, fullText) => {
+            if (!notifiedStreaming) {
+              notifiedStreaming = true;
+              options.onStageChange?.('streaming');
+            }
+            const now = Date.now();
+            const snapshot = extractStreamProgressSnapshot(fullText);
+            if (
+              snapshot.completedSections !== lastCompletedCount ||
+              now - lastProgressEmitAt >= 250
+            ) {
+              lastProgressEmitAt = now;
+              lastCompletedCount = snapshot.completedSections;
+              options.onStreamProgress?.({
+                model,
+                ...snapshot,
+              });
+            }
+          },
+        });
+
+        if (rawText) {
+          options.onStreamProgress?.({
+            model,
+            ...extractStreamProgressSnapshot(rawText),
+          });
+        }
+      } else {
+        const response = await ai.models.generateContent({
+          model,
+          config,
+          contents: userPrompt,
+        });
+        rawText = response.text || '';
+      }
+
+      if (!rawText || !rawText.trim()) {
         throw new Error("API trả về kết quả rỗng (Empty Response).");
       }
 
-      return response.text;
+      return rawText;
     },
   });
 
@@ -937,10 +1009,13 @@ ${usesSeparateFullBilingualPass
           selectedModel: translationModel,
           provider,
           preferredKey,
+          signal: options.signal,
+          timeoutMs: 60_000,
+          onModelStart: options.onModelStart,
           onFallback: options.onModelFallback,
           onNotice: options.onNotice,
           onKeyChanged: options.onKeyChanged,
-          execute: async ({ ai, model, omitThinkingConfig }) => {
+          execute: async ({ ai, model, omitThinkingConfig, signal: attemptSignal }) => {
             const response = await ai.models.generateContent({
               model,
               config: createGeminiConfig({
@@ -950,6 +1025,7 @@ ${usesSeparateFullBilingualPass
                 maxOutputTokens: 16384,
                 thinkingLevel: ThinkingLevel.LOW,
                 omitThinkingConfig,
+                abortSignal: attemptSignal,
               }),
               contents: createFullBilingualBatchPrompt(info, batch),
             });

@@ -56,6 +56,13 @@ export type DisabilityType =
   | 'speech'       // Khuyết tật ngôn ngữ / Giao tiếp
   | 'other';       // Khuyết tật khác
 
+export interface StreamProgressInfo {
+  model: string;
+  charsReceived: number;
+  completedSections: number;
+  currentSectionLabel?: string;
+}
+
 export interface ProcessingOptions {
   analyzeOnly: boolean;
   detailedReport: boolean;
@@ -74,7 +81,10 @@ export interface ProcessingOptions {
   apiKey?: string;
   provider?: 'gemini' | 'agent-platform';
   selectedModel?: string;
-  onStageChange?: (stage: 'planning' | 'generation' | 'translation') => void;
+  signal?: AbortSignal;
+  onStageChange?: (stage: 'connecting' | 'planning' | 'generation' | 'streaming' | 'translation') => void;
+  onModelStart?: (info: { model: string; attemptIndex: number; totalModels: number; isProxy: boolean }) => void;
+  onStreamProgress?: (info: StreamProgressInfo) => void;
   onBilingualProgress?: (completed: number, total: number) => void;
   onNotice?: (message: string | null) => void;
   onKeyChanged?: (newKey: string) => void;
