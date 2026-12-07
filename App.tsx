@@ -5,7 +5,7 @@ import ContentInput from './components/ContentInput';
 import ResultDisplay from './components/ResultDisplay';
 import { Subject, OriginalDocxFile, BilingualMode, CEFRLevel, DisabilityType } from './types';
 import { generateNLSLessonPlan } from './services/geminiService';
-import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake, Globe, Calculator, Download, Play, Gamepad2, Film, Eye } from 'lucide-react';
+import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake, Globe, Calculator, Download, Play, Gamepad2, Film, Eye, Gift } from 'lucide-react';
 import ApiKeyModal from './components/ApiKeyModal';
 import SkknAppsPromo from './components/SkknAppsPromo';
 import {
@@ -377,11 +377,16 @@ const App: React.FC = () => {
                 </h2>
 
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
-                  <p className="text-white/95 text-sm md:text-[15px] leading-relaxed font-medium max-w-2xl">
-                    Biến mọi tiết ôn tập Toán, Vật lí, Hóa học, KHTN, Tiểu học – THCS – THPT thành đấu trường 3D cực kỳ sôi động! Dùng chung 1 ngân hàng câu hỏi Word{' '}
-                    <span className="font-bold text-amber-200">(.docx)</span>{' '}
-                    cho cả 10 game, chơi mượt trực tiếp online trên web hoặc tải bản chạy offline ngay trên laptop của bạn.
-                  </p>
+                  <div className="max-w-2xl">
+                    <p className="text-white/95 text-sm md:text-[15px] leading-relaxed font-medium">
+                      Biến mọi tiết ôn tập Toán, Vật lí, Hóa học, KHTN, Tiểu học – THCS – THPT thành đấu trường 3D cực kỳ sôi động! Dùng chung 1 ngân hàng câu hỏi Word{' '}
+                      <span className="font-bold text-amber-200">(.docx)</span>{' '}
+                      cho cả 10 game, chơi mượt trực tiếp online trên web hoặc tải bản chạy offline ngay trên laptop của bạn.
+                    </p>
+                    <p className="mt-2 inline-block rounded-lg bg-amber-300/20 border border-amber-200/60 px-3 py-1.5 text-xs sm:text-[13px] font-bold text-amber-100">
+                      🎁 Tặng FULL BỘ SKILL LÀM SLIDE CHUẨN ngay khi kích hoạt thành công Cổng Game 3D (hoặc liên hệ Zalo 0348296773 nhận bộ skill mới nhất)!
+                    </p>
+                  </div>
 
                   <div className="shrink-0">
                     <span className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#FCD34D] via-[#FBBF24] to-[#F97316] px-5 py-3 text-sm md:text-[15px] font-black text-slate-950 border border-amber-200/80 shadow-lg shadow-slate-900/20 transition-all group-hover:scale-105 group-hover:brightness-105 whitespace-nowrap">
@@ -754,6 +759,34 @@ const App: React.FC = () => {
 
         {/* Thông báo nổi bật: Trợ lý AI tích hợp trực tiếp trong Word, Excel, PowerPoint */}
         <div className="mt-6 no-print space-y-5">
+          {/* Thông báo quà tặng đặc biệt: FULL BỘ SKILL LÀM SLIDE CHUẨN */}
+          <div className="rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 p-[2px] shadow-lg shadow-orange-500/15">
+            <div className="rounded-[14px] bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 px-5 py-3.5 md:px-6 md:py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div className="flex items-start sm:items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shrink-0 shadow-md">
+                  <Gift className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs sm:text-sm font-black uppercase tracking-wide text-orange-800">
+                    🎁 QUÀ TẶNG ĐẶC BIỆT: TẶNG FULL BỘ SKILL LÀM SLIDE CHUẨN
+                  </div>
+                  <p className="text-xs sm:text-sm font-medium text-amber-950/90 leading-relaxed mt-0.5">
+                    Khi kích hoạt thành công các ứng dụng &amp; tool (<strong>Cổng Game 3D, Tool KHTN AI, Bộ 15 Skill Game 3D, Bộ 84 Skill Video AI</strong>) sẽ tự động hiện link tải Bộ skill làm slide chuẩn — hoặc liên hệ <strong>Zalo 0348296773</strong> để nhận bộ skill mới nhất khi kích hoạt thành công!
+                  </p>
+                </div>
+              </div>
+              <a
+                href="https://zalo.me/0348296773"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-600 to-rose-600 px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-md hover:brightness-110 transition-all shrink-0 whitespace-nowrap"
+              >
+                💬 Zalo 0348296773
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+
           <a
             href="https://files.catbox.moe/uocqm6.zip"
             target="_blank"
@@ -781,6 +814,9 @@ const App: React.FC = () => {
                     <span className="font-semibold underline decoration-[#002795]/70 underline-offset-4">
                       https://files.catbox.moe/uocqm6.zip
                     </span>
+                  </p>
+                  <p className="mt-2 inline-block rounded-lg bg-[#002795]/10 border border-[#002795]/25 px-3 py-1.5 text-xs sm:text-[13px] font-bold text-[#002795]">
+                    🎁 Tặng FULL BỘ SKILL LÀM SLIDE CHUẨN ngay khi kích hoạt thành công (hoặc liên hệ Zalo 0348296773 nhận bản mới nhất)!
                   </p>
                 </div>
 
@@ -817,6 +853,9 @@ const App: React.FC = () => {
                   </p>
                   <p className="mt-1.5 text-[11.5px] text-sky-100/90">
                     Mở bộ cài xem tính năng &amp; kích hoạt bản quyền tự động 24/7 khi sẵn sàng · Zalo 0348.296.773
+                  </p>
+                  <p className="mt-1.5 rounded-lg bg-amber-300/15 border border-amber-300/50 px-2.5 py-1.5 text-[11.5px] font-bold text-amber-200">
+                    🎁 Tặng FULL BỘ SKILL LÀM SLIDE CHUẨN ngay khi kích hoạt thành công (hoặc Zalo 0348296773 nhận bản mới nhất)!
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 pt-0.5">
@@ -862,6 +901,9 @@ const App: React.FC = () => {
                   </p>
                   <p className="mt-1.5 text-[11.5px] text-purple-100/90">
                     Mở bộ cài xem tính năng &amp; kích hoạt bản quyền tự động 24/7 khi sẵn sàng · Zalo 0348.296.773
+                  </p>
+                  <p className="mt-1.5 rounded-lg bg-amber-300/15 border border-amber-300/50 px-2.5 py-1.5 text-[11.5px] font-bold text-amber-200">
+                    🎁 Tặng FULL BỘ SKILL LÀM SLIDE CHUẨN ngay khi kích hoạt thành công (hoặc Zalo 0348296773 nhận bản mới nhất)!
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 pt-0.5">
