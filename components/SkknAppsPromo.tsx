@@ -13,6 +13,15 @@ interface SkknAppItem {
 
 const SKKN_APPS: SkknAppItem[] = [
   {
+    id: 'skkn-2027-pro',
+    title: 'SKKN 2027 Pro - Chuẩn NĐ30',
+    description: 'Viết và kiểm định SKKN chuẩn NĐ30, đúng mẫu Sở GDĐT.',
+    image: '/skkn-apps/skkn2027pro.jpg',
+    url: 'https://skkn2027pro.vercel.app/',
+    tag: 'SKKN 2027',
+    tagClass: 'text-teal-700 bg-teal-100/90',
+  },
+  {
     id: 'tro-ly-chuyen-de',
     title: 'Viết Chuyên đề chuyên môn',
     description: 'Hỗ trợ AI viết chuyên đề chuyên môn cho mọi cấp học.',
@@ -89,7 +98,7 @@ const SkknAppsPromo: React.FC = () => {
             </h3>
           </div>
           <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide bg-white/15 text-blue-50 px-2 py-0.5 rounded-full border border-white/25">
-            7 App AI
+            {SKKN_APPS.length} App AI
           </span>
         </div>
         <p className="text-[11px] text-blue-100/90 mt-0.5">
