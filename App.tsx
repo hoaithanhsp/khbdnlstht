@@ -866,7 +866,7 @@ const App: React.FC = () => {
                     </span>
                   </p>
                   <p className="mt-2 inline-block rounded-lg bg-[#0f766e]/10 border border-[#0f766e]/25 px-3 py-1.5 text-xs sm:text-[13px] font-bold text-[#0f4c45]">
-                    ⚡ Chạy độc lập Windows (không cần cài Python) · Kích hoạt QR SePay tự động 24/7 trong 3–5 giây · Cập nhật bản mới nhất miễn phí · Zalo 0348.296.773
+                    ⚡ Chạy độc lập Windows (không cần cài Python) · Cập nhật bản mới nhất miễn phí · Zalo 0348.296.773
                   </p>
                 </div>
 
