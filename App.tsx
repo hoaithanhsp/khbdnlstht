@@ -5,7 +5,7 @@ import ContentInput from './components/ContentInput';
 import ResultDisplay from './components/ResultDisplay';
 import { Subject, OriginalDocxFile, BilingualMode, CEFRLevel, DisabilityType } from './types';
 import { generateNLSLessonPlan } from './services/geminiService';
-import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake, Globe, Calculator, Download, Play, Gamepad2, Film, Eye, Gift } from 'lucide-react';
+import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake, Globe, Calculator, Download, Play, Gamepad2, Film, Eye, Gift, FileText } from 'lucide-react';
 import ApiKeyModal from './components/ApiKeyModal';
 import SkknAppsPromo from './components/SkknAppsPromo';
 import {
@@ -824,6 +824,56 @@ const App: React.FC = () => {
                   <span className="inline-flex items-center gap-2 rounded-xl bg-[#002795] px-6 py-3.5 text-base font-extrabold text-[#FFD154] shadow-lg shadow-[#002795]/25 transition-all group-hover:scale-105 group-hover:bg-[#001d70] whitespace-nowrap">
                     <Download className="w-5 h-5" />
                     Tải ngay bản v1.5.2
+                    <ExternalLink className="w-4 h-4" />
+                  </span>
+                </div>
+              </div>
+            </div>
+          </a>
+
+          {/* Thông báo nổi bật: Phần mềm PDF sang Word — Chuẩn NĐ 30, Làm đẹp Đề thi & MathType */}
+          <a
+            href="https://files.catbox.moe/6rjj6c.zip"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block group relative cursor-pointer overflow-hidden rounded-3xl bg-gradient-to-r from-[#0f766e] via-[#0d9488] to-[#0891b2] p-[2px] shadow-xl shadow-teal-900/15 transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
+          >
+            <div className="relative rounded-[22px] bg-gradient-to-br from-[#f0fdfa] via-[#ccfbf1] to-[#e0f2fe] p-6 md:p-7 flex flex-col gap-2 text-[#11423e]">
+              <div>
+                <div className="flex flex-wrap items-center gap-2 mb-2.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0f766e] px-3.5 py-1 text-xs font-extrabold text-white shadow-sm">
+                    <FileText className="w-3.5 h-3.5 text-amber-300" />
+                    TOOL MỚI • PDF SANG WORD CHUYÊN NGHIỆP (v2.1.3)
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-3 py-1 text-xs font-bold text-[#0f766e] border border-[#0f766e]/25">
+                    🔑 Dùng thử 1 file (≤10 trang) · Vĩnh viễn chỉ 199k/máy
+                  </span>
+                </div>
+                <h3 className="text-xl sm:text-2xl lg:text-[24px] font-black text-[#0f4c45] leading-snug">
+                  PHẦN MỀM CHUYỂN PDF SANG WORD — CHUẨN NĐ 30, LÀM ĐẸP ĐỀ THI &amp; MATHTYPE
+                </h3>
+              </div>
+
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 md:gap-6">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[#134e4a] text-sm md:text-base font-medium max-w-3xl leading-relaxed">
+                    Khử triệt để lỗi dính chữ tiếng Việt, tự động bỏ Header/Footer &amp; số trang thừa, giữ nguyên ảnh/bảng thật; chuyển công thức sang <strong>Word Equation (OMML), MathType thật hoặc LaTeX</strong>; tự làm đẹp đề thi trắc nghiệm (tô xanh Câu n., căn lưới A–B–C–D thẳng hàng) và chuẩn hóa <strong>Nghị định 30/2020/NĐ-CP</strong>.
+                  </p>
+                  <p className="mt-2 text-xs sm:text-sm text-[#0f4c45] break-all">
+                    <span className="font-bold">Link tải:</span>{' '}
+                    <span className="font-semibold underline decoration-[#0f766e]/70 underline-offset-4">
+                      https://files.catbox.moe/6rjj6c.zip
+                    </span>
+                  </p>
+                  <p className="mt-2 inline-block rounded-lg bg-[#0f766e]/10 border border-[#0f766e]/25 px-3 py-1.5 text-xs sm:text-[13px] font-bold text-[#0f4c45]">
+                    ⚡ Chạy độc lập Windows (không cần cài Python) · Kích hoạt QR SePay tự động 24/7 trong 3–5 giây · Cập nhật bản mới nhất miễn phí · Zalo 0348.296.773
+                  </p>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 md:self-end">
+                  <span className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0f766e] to-[#0d9488] px-6 py-3.5 text-base font-extrabold text-white shadow-lg shadow-teal-900/25 transition-all group-hover:scale-105 group-hover:brightness-110 whitespace-nowrap">
+                    <Download className="w-5 h-5" />
+                    Tải ngay v2.1.3 (.zip)
                     <ExternalLink className="w-4 h-4" />
                   </span>
                 </div>
