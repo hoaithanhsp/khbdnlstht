@@ -788,7 +788,7 @@ const App: React.FC = () => {
           </div>
 
           <a
-            href="https://files.catbox.moe/uocqm6.zip"
+            href="https://files.catbox.moe/s0czh1.zip"
             target="_blank"
             rel="noopener noreferrer"
             className="block group relative cursor-pointer overflow-hidden rounded-3xl bg-[#002795] p-[2px] shadow-xl shadow-[#002795]/15 transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
@@ -812,7 +812,7 @@ const App: React.FC = () => {
                   <p className="mt-2.5 text-xs sm:text-sm text-[#002795] break-all">
                     <span className="font-bold">Link tải:</span>{' '}
                     <span className="font-semibold underline decoration-[#002795]/70 underline-offset-4">
-                      https://files.catbox.moe/uocqm6.zip
+                      https://files.catbox.moe/s0czh1.zip
                     </span>
                   </p>
                   <p className="mt-2 inline-block rounded-lg bg-[#002795]/10 border border-[#002795]/25 px-3 py-1.5 text-xs sm:text-[13px] font-bold text-[#002795]">
@@ -823,7 +823,7 @@ const App: React.FC = () => {
                 <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 md:self-end">
                   <span className="inline-flex items-center gap-2 rounded-xl bg-[#002795] px-6 py-3.5 text-base font-extrabold text-[#FFD154] shadow-lg shadow-[#002795]/25 transition-all group-hover:scale-105 group-hover:bg-[#001d70] whitespace-nowrap">
                     <Download className="w-5 h-5" />
-                    Tải ngay bản v1.5.2
+                    Tải ngay bản v1.6.0
                     <ExternalLink className="w-4 h-4" />
                   </span>
                 </div>
