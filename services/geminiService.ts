@@ -26,22 +26,29 @@ const compactWhitespaceForPrompt = (raw?: string): string => {
     .trim();
 };
 
+const STREAM_PREFIX_GROUP_NAMES: Record<string, string> = {
+  NLS: 'Năng lực số',
+  DC: 'Digital Competence',
+  AI: 'Năng lực AI',
+  GDHN: 'Giáo dục hòa nhập (KHGDCN)',
+  NLNN: 'Năng lực Ngoại ngữ',
+  BI: 'Song ngữ Việt - Anh',
+  ATM: 'An toàn mạng (CV 6206)',
+  HCM: 'Tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh',
+  LCPCTN: 'Liêm chính, PCTN & tiết kiệm',
+  BDKH: 'Biến đổi khí hậu – PCTT',
+  GDQPAN: 'Giáo dục quốc phòng và an ninh',
+  LTCM: 'Lý tưởng cách mạng, đạo đức, lối sống',
+};
+
 const formatStreamingSectionLabel = (prefix: string, rawMarker: string): string => {
   const marker = rawMarker.trim();
-  const groupName =
-    prefix === 'AI'
-      ? 'Năng lực AI'
-      : prefix === 'GDHN'
-        ? 'Giáo dục hòa nhập'
-        : prefix === 'NLNN'
-          ? 'Năng lực Ngoại ngữ'
-          : prefix === 'BI'
-            ? 'Song ngữ Việt - Anh'
-            : 'Năng lực số';
+  const groupName = STREAM_PREFIX_GROUP_NAMES[prefix] || 'Năng lực số';
 
   if (prefix === 'BI') return `${groupName} (${marker})`;
-  if (marker === 'MỤC_TIÊU' || marker === 'OBJECTIVES') return `Mục tiêu ${groupName}`;
-  if (marker.includes('THIẾT_BỊ')) return `Thiết bị & Học liệu (${groupName})`;
+  if (marker === 'MỤC_TIÊU' || marker === 'OBJECTIVES' || marker === 'YÊU_CẦU_CẦN_ĐẠT') return `Mục tiêu ${groupName}`;
+  if (marker === 'PHẨM_CHẤT' || marker === 'MỤC_TIÊU_PHẨM_CHẤT') return `Mục tiêu phẩm chất (${groupName})`;
+  if (marker.includes('THIẾT_BỊ') || marker === 'ĐỒ_DÙNG_DẠY_HỌC') return `Thiết bị & Học liệu (${groupName})`;
   if (marker.includes('PHIẾU_HỌC_TẬP')) return `Phiếu học tập số`;
   if (marker.includes('TRÒ_CHƠI')) return `Kịch bản trò chơi khởi động`;
   if (marker.includes('RUBRIC') || marker.includes('ĐÁNH_GIÁ')) return `Kiểm tra, đánh giá (${groupName})`;
@@ -75,7 +82,7 @@ const extractStreamProgressSnapshot = (fullText: string) => {
   const completedMatches = fullText.match(/===END===/g);
   const completedSections = completedMatches ? completedMatches.length : 0;
 
-  const markerRegex = /===(NLS|DC|AI|GDHN|NLNN|BI)_([^=\r\n]+)===/g;
+  const markerRegex = /===(NLS|DC|AI|GDHN|NLNN|BI|ATM|HCM|LCPCTN|BDKH|GDQPAN|LTCM)_([^=\r\n]+)===/g;
   let lastMatch: RegExpExecArray | null = null;
   let current: RegExpExecArray | null;
   while ((current = markerRegex.exec(fullText)) !== null) {
@@ -247,20 +254,13 @@ function getGradeLevelGuidance(grade: number | string): string {
   - Học sinh độc lập tổ chức tìm kiếm, phân tích dữ liệu, đánh giá kết quả
   - Ví dụ phù hợp: Bảng tính Excel, hợp tác đa công cụ, kiểm chứng nguồn tin số
   - Cú pháp Mã chỉ báo BẮT BUỘC: [TC2.<Miền>.<STT>] (Ví dụ: [TC2.1.2], [TC2.3.1], [TC2.5.2])`;
-  } else if (numGrade >= 10 && numGrade <= 11) {
-    return `
-  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (THPT — Mã Bậc NC1: Nâng cao 1):
-  - SỬ DỤNG Mã Bậc NC1 (Tự đề xuất giải pháp, thiết kế sản phẩm số, áp dụng vào bài toán)
-  - Học sinh tự đề xuất chiến lược xử lý thông tin, làm việc nhóm chủ động, ứng dụng phần mềm chuyên dụng
-  - Ví dụ phù hợp: GeoGebra/Desmos nâng cao, Canva/PowerPoint thiết kế báo cáo, đánh giá phản biện thông tin & AI
-  - Cú pháp Mã chỉ báo BẮT BUỘC: [NC1.<Miền>.<STT>] (Ví dụ: [NC1.1.2], [NC1.3.1], [NC1.5.2])`;
   } else {
     return `
-  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (THPT — Mã Bậc NC2: Nâng cao 2):
-  - SỬ DỤNG Mã Bậc NC2 (Áp dụng linh hoạt trong bối cảnh phức tạp, đánh giá AI có trách nhiệm)
-  - Học sinh áp dụng linh hoạt công nghệ số, lập trình/mô phỏng, điều chỉnh chiến lược số
-  - Ví dụ phù hợp: Lập trình Python, đánh giá phê phán công cụ AI, giải quyết bài toán thực tiễn phức tạp
-  - Cú pháp Mã chỉ báo BẮT BUỘC: [NC2.<Miền>.<STT>] (Ví dụ: [NC2.1.2], [NC2.5.3], [NC2.6.1])`;
+  🎯 MỨC ĐỘ NLS PHÙ HỢP VỚI LỚP ${grade} (THPT — Mã Bậc NC1: Nâng cao 1 theo Phụ lục CV 3456/BGDĐT-GDPT):
+  - SỬ DỤNG Mã Bậc NC1 cho toàn bộ cấp THPT (Lớp 10, 11, 12) — TUYỆT ĐỐI KHÔNG dùng mã TC1/TC2 của THCS cho THPT, và KHÔNG dẫn TT 18/2026/TT-BGDĐT (khung của giáo viên).
+  - Học sinh tự đề xuất giải pháp công nghệ, vận dụng linh hoạt phần mềm chuyên dụng, hợp tác nhóm chủ động và kiểm chứng/phản biện dữ liệu số & kết quả AI.
+  - Ví dụ phù hợp: GeoGebra/Desmos/bảng tính Excel, lập trình/mô phỏng, thiết kế sản phẩm đa phương tiện, kiểm chứng nguồn tin & AI (kèm phương án dự phòng khi mất mạng).
+  - Cú pháp Mã chỉ báo BẮT BUỘC: [NC1.<Miền>.<STT>] hoặc <Miền>.<Thành_phần>.NC1<chỉ_báo> (Ví dụ: [NC1.1.2], 1.2.NC1a, 5.2.NC1a)`;
   }
 }
 
@@ -275,11 +275,15 @@ function getSubjectGuidance(subject: Subject | string): string {
 - VÍ DỤ: Vẽ đồ thị hàm số/hình học bằng GeoGebra, tính toán bằng MTCT, lập bảng số liệu Excel`;
 
     case Subject.VAN:
+    case Subject.TIENG_VIET:
       return `
-📚 ĐẶC THÙ MÔN NGỮ VĂN - HƯỚNG DẪN NLS:
-- ƯU TIÊN: Khai thác thông tin, sáng tạo nội dung số, giao tiếp hợp tác trực tuyến
+📚 ĐẶC THÙ MÔN ${subject.toUpperCase()} - HƯỚNG DẪN NLS:
+- ƯU TIÊN: Khai thác thông tin, kiểm chứng nguồn dẫn chứng, sáng tạo nội dung số, giao tiếp hợp tác trực tuyến
 - CÁC NĂNG LỰC ƯU TIÊN: Miền 1 (Tìm kiếm, đánh giá thông tin), Miền 2 (Chia sẻ, hợp tác), Miền 3 (Sáng tạo sản phẩm số), Miền 6 (AI)`;
 
+    case Subject.KHTN:
+    case Subject.KHOA_HOC:
+    case Subject.TNXH:
     case Subject.LY:
     case Subject.HOA:
     case Subject.SINH:
@@ -294,6 +298,7 @@ function getSubjectGuidance(subject: Subject | string): string {
 - ƯU TIÊN: Công cụ học ngôn ngữ số, giao tiếp trực tuyến, sáng tạo nội dung đa phương tiện
 - CÁC NĂNG LỰC ƯU TIÊN: Miền 2 (Tương tác, hợp tác), Miền 1 (Tìm kiếm tài nguyên số), Miền 3 (Sáng tạo nội dung), Miền 6 (AI)`;
 
+    case Subject.LS_DL:
     case Subject.SU:
     case Subject.DIA:
       return `
@@ -307,9 +312,11 @@ function getSubjectGuidance(subject: Subject | string): string {
 - ƯU TIÊN: Lập trình, an toàn thông tin, giải quyết sự cố kỹ thuật, phát triển sản phẩm số
 - CÁC NĂNG LỰC ƯU TIÊN: Miền 3 (Lập trình 3.4), Miền 4 (An toàn, bảo mật 4.1, 4.2), Miền 5 (Giải quyết lỗi 5.1), Miền 6 (Ứng dụng AI 6.2)`;
 
+    case Subject.GDKTPL:
     case Subject.GDCD:
+    case Subject.DAO_DUC:
       return `
-📚 ĐẶC THÙ MÔN GDCD - HƯỚNG DẪN NLS:
+📚 ĐẶC THÙ MÔN ${subject.toUpperCase()} - HƯỚNG DẪN NLS:
 - ƯU TIÊN: Tham gia công dân số, văn hóa ứng xử mạng (Netiquette), bảo vệ quyền riêng tư và dữ liệu cá nhân
 - CÁC NĂNG LỰC ƯU TIÊN: Miền 2 (Công dân số 2.3, Văn hóa mạng 2.5), Miền 4 (Bảo vệ dữ liệu 4.2), Miền 1 (Đánh giá tin giả 1.2), Miền 6 (Đánh giá AI 6.3)`;
 
@@ -357,6 +364,13 @@ function getSubjectGuidance(subject: Subject | string): string {
   }
 }
 import { SYSTEM_INSTRUCTION, NLS_FRAMEWORK_DATA, SYSTEM_INSTRUCTION_ENGLISH, NLS_FRAMEWORK_DATA_ENGLISH, formatAIContentForPrompt, formatGDHNContentForPrompt, formatNLNNContentForPrompt } from "../constants";
+import {
+  INTEGRATED_CONTENT_DEFINITIONS,
+  formatAdditionalIntegrationsForPrompt,
+  formatAdditionalPPCTRules,
+  getNLSProficiencyByGrade,
+  getSelectedAdditionalIntegrationIds,
+} from "./integratedContents";
 
 export const generateNLSLessonPlan = async (
   info: LessonInfo,
@@ -438,7 +452,7 @@ export const generateNLSLessonPlan = async (
          - Đưa vào Mục I. Mục tiêu Năng lực AI:
            <blue>- Năng lực trí tuệ nhân tạo (AI) (Nội dung trích xuất nguyên văn từ PPCT):</blue>
            <blue>  + [Nội dung trích xuất phần AI nguyên văn từ PPCT]</blue>
-         - NẾU TRONG PPCT KHÔNG CÓ CỘT AI VÀ CỘT NLS CŨNG KHÔNG CHỨA CHỈ SỐ AI / Ô ĐỂ TRỐNG: Mới tự động tra cứu từ Khung tham chiếu Năng lực AI (QĐ 3439/2422) theo cấp lớp và môn học bên dưới.
+         - NẾU TRONG PPCT KHÔNG CÓ CỘT AI VÀ CỘT NLS CŨNG KHÔNG CHỨA CHỈ SỐ AI / Ô ĐỂ TRỐNG: Mới tự động tra cứu từ Khung tham chiếu Năng lực AI (QĐ 2422/QĐ-BGDĐT & CV 5588/BGDĐT-GDPT) theo cấp lớp và môn học bên dưới.
       ` : ""}
 
       ${options.includeInclusionCompetence ? `
@@ -446,7 +460,7 @@ export const generateNLSLessonPlan = async (
          - Tìm cột: "Giáo dục hòa nhập", "Năng lực hòa nhập", "YCCĐ GDHN", "GDHN", "Học sinh khuyết tật", "Hòa nhập".
          - NẾU TRONG PPCT CÓ CỘT GDHN: Trích xuất NGUYÊN VĂN nội dung từ cột GDHN của bài học đó.
            Đưa vào Mục I. Mục tiêu GDHN:
-           <purple>- Điều chỉnh mục tiêu Giáo dục hòa nhập (Nội dung trích xuất nguyên văn từ PPCT):</purple>
+           <purple>- Đối với HS theo KHGDCN (Nội dung trích xuất nguyên văn từ PPCT):</purple>
            <purple>  + [Nội dung trích xuất nguyên văn từ cột GDHN trong PPCT]</purple>
          - NẾU TRONG PPCT KHÔNG CÓ CỘT GDHN HOẶC Ô NÀY ĐỂ TRỐNG: Mới dùng Khung tham chiếu Giáo dục hòa nhập theo loại khuyết tật bên dưới.
       ` : ""}
@@ -462,6 +476,8 @@ export const generateNLSLessonPlan = async (
            <green>  + [Nội dung trích xuất phần Ngoại ngữ nguyên văn từ PPCT]</green>
          - NẾU TRONG PPCT KHÔNG CÓ CỘT NLNN HOẶC Ô NÀY ĐỂ TRỐNG: Mới dùng Khung tham chiếu Năng lực Ngoại ngữ theo trình độ bên dưới.
       ` : ""}
+
+      ${formatAdditionalPPCTRules(options)}
 
       📋 MẪU TRÍCH XUẤT NGUYÊN VĂN TỪ CÁC CỘT TRONG BẢNG PPCT:
       ${(!options.includeInclusionCompetence || options.includeDigitalCompetenceWithInclusion) ? `
@@ -602,7 +618,7 @@ ${usesSeparateFullBilingualPass
     const hasDist = Boolean(info.distributionContent && info.distributionContent.trim().length > 0);
     aiCompetenceContext = `
     =========================================================
-    🤖 YÊU CẦU TÍCH HỢP NĂNG LỰC TRÍ TUỆ NHÂN TẠO (AI) (QĐ 2422/QĐ-BGDĐT & QĐ 3439/QĐ-BGDĐT):
+    🤖 YÊU CẦU TÍCH HỢP NĂNG LỰC TRÍ TUỆ NHÂN TẠO (AI) (Theo QĐ 2422/QĐ-BGDĐT ngày 18/8/2026 & CV 5588/BGDĐT-GDPT ngày 19/8/2026):
 
     ${hasDist ? `⚠️ NGHIÊM NGẶT KHI CÓ PPCT:
     - TRÍCH XUẤT NGUYÊN VĂN từ cột Năng lực AI/Trí tuệ nhân tạo trong file PPCT.
@@ -611,21 +627,21 @@ ${usesSeparateFullBilingualPass
     - CHỈ sử dụng Khung chuẩn bên dưới nếu trong file PPCT KHÔNG CÓ cột AI hoặc ô ĐỂ TRỐNG!
 ` : `${aiFrameworkData}
 `}
-    📋 QUY TẮC BẮT BUỘC VỀ ĐỊNH DẠNG MÃ CHỈ SỐ AI:
-    - Mã chỉ số Năng lực AI BẮT BUỘC tuân thủ cú pháp: [${info.grade}.<MÃ_CHỦ_ĐỀ>.<STT>] (hoặc trích xuất nguyên văn từ PPCT)
+    📋 QUY TẮC PHÁP LÝ & ĐỊNH DẠNG MÃ CHỈ SỐ AI (QĐ 2422/QĐ-BGDĐT & CV 5588/BGDĐT-GDPT):
+    - Căn cứ pháp lý hiện hành từ năm học 2026–2027 là QĐ 2422/QĐ-BGDĐT và CV 5588/BGDĐT-GDPT (TUYỆT ĐỐI không ghi khung thí điểm cũ 3439 hay "CV 3439").
+    - Mã chỉ số Năng lực AI BẮT BUỘC tuân thủ cú pháp: [${info.grade}.<MÃ_CHỦ_ĐỀ>.<STT>] (hoặc trích xuất nguyên văn từ PPCT).
     - TẤT CẢ nội dung tích hợp Năng lực AI BẮT BUỘC nằm trong thẻ màu xanh lam: <blue>...</blue> (hiển thị MÀU XANH LAM).
+    - Đảm bảo yêu cầu CV 5588: công cụ AI đã qua rà soát (hoặc sản phẩm AI do GV chuẩn bị/in sẵn, không yêu cầu HS dùng tài khoản cá nhân, bảo vệ dữ liệu cá nhân, có phương án dự phòng), có hoạt động HS phản biện/kiểm chứng kết quả AI và khai báo phần AI hỗ trợ.
 
-    📍 VỊ TRÍ 1: PHẦN I. MỤC TIÊU (NGHIÊM NGẶT - NL AI NGAY SAU NLS)
-      <blue>- Năng lực trí tuệ nhân tạo (AI) (${hasDist ? "Trích xuất NGUYÊN VĂN từ PPCT" : "Theo QĐ 2422/QĐ-BGDĐT & QĐ 3439/QĐ-BGDĐT"}):</blue>
+    📍 VỊ TRÍ 1: PHẦN I. MỤC TIÊU (===AI_MỤC_TIÊU=== — NGAY SAU NLS)
+      <blue>- Giáo dục AI lồng ghép (${hasDist ? "Nội dung trích xuất nguyên văn từ PPCT" : "Theo QĐ 2422/QĐ-BGDĐT & CV 5588/BGDĐT-GDPT"}):</blue>
 
-    📍 VỊ TRÍ 2: CÁC HOẠT ĐỘNG DẠY HỌC (PHÂN BỔ ĐỘC LẬP VÀO CÁC HOẠT ĐỘNG KHÁC NHAU)
-    - NLS và NL AI phân bổ vào các hoạt động khác nhau để tránh trùng lặp trong cùng 1 hoạt động.
+    📍 VỊ TRÍ 2: CÁC HOẠT ĐỘNG DẠY HỌC (===AI_HOẠT_ĐỘNG_X_...=== — PHÂN BỔ ĐỘC LẬP)
+    - NLS và NL AI phân bổ hợp lý, không lặp lại cùng một câu/hành động với Miền 6 của NLS.
 
     💡 GỢI Ý PROMPT AI CHO GIÁO VIÊN (KHI CÓ NĂNG LỰC AI):
-    - Với MỖI năng lực AI được trích xuất, gợi ý 1-2 prompt mẫu mà GV có thể đưa vào các nền tảng AI (ChatGPT, Gemini, Copilot...) để thực hiện hoạt động dạy học phù hợp.
-    - Prompt mẫu phải cụ thể, bám sát nội dung bài học và mục tiêu năng lực AI đã trích xuất.
-    - Đặt prompt gợi ý trong phần d) Tổ chức thực hiện của hoạt động tương ứng.
-    - Ví dụ: <blue>💡 Prompt gợi ý cho GV: "Hãy giải thích khái niệm [tên khái niệm] trong bài [tên bài] lớp ${info.grade} một cách đơn giản, kèm ví dụ thực tế gần gũi với học sinh."</blue>
+    - Với mỗi năng lực AI, gợi ý 1 prompt mẫu cụ thể để GV tạo tình huống/bài giải mẫu cho HS kiểm chứng hoặc hỗ trợ dạy học.
+    - Đặt trong phần d) Tổ chức thực hiện của hoạt động tương ứng: <blue>💡 Prompt gợi ý cho GV: "..."</blue>
     =========================================================
     `;
   }
@@ -642,27 +658,28 @@ ${usesSeparateFullBilingualPass
     );
     gdhnCompetenceContext = `
     =========================================================
-    ♿️ YÊU CẦU TÍCH HỢP GIÁO DỤC HÒA NHẬP (GDHN) CHO HỌC SINH KHUYẾT TẬT:
+    ♿️ YÊU CẦU TÍCH HỢP GIÁO DỤC HÒA NHẬP THEO KHGDCN (Luật Giáo dục 2019 Điều 15; Luật NKT 2010 Điều 27–28; Thông tư 03/2018/TT-BGDĐT Điều 9 & Điều 11):
 
     ${hasDist ? "⚠️ LƯU Ý KHI CÓ PPCT: ƯU TIÊN TRÍCH XUẤT NGUYÊN VĂN từ cột Giáo dục hòa nhập / GDHN trong file PPCT nếu cột này tồn tại. Chỉ sử dụng Khung chuẩn dưới đây nếu trong PPCT không có cột GDHN hoặc ô để trống!\n" : ""}
     ${gdhnFrameworkData}
 
-    📋 CÁCH TÍCH HỢP NỘI DUNG GDHN VÀO GIÁO ÁN (3 VỊ TRÍ):
+    📋 CÁCH ĐIỀU CHỈNH TRONG KHBD (3 VỊ TRÍ — KHÔNG TÁCH MỤC RIÊNG NGOÀI CẤU TRÚC, KHÔNG NÊU TÊN HAY CHẨN ĐOÁN):
 
-    📍 VỊ TRÍ 1: MỤC I. MỤC TIÊU
-    <purple>- Điều chỉnh mục tiêu Giáo dục hòa nhập (Cho HSKT):</purple>
-    <purple>  + [GDHN.KT] HS khuyết tật tiếp thu các kiến thức/kỹ năng trọng tâm cốt lõi bài học phù hợp với khả năng cá nhân.</purple>
-    <purple>  + [GDHN.KN] Rèn luyện kỹ năng tự lập, giao tiếp và hòa nhập cùng các bạn trong lớp.</purple>
+    📍 VỊ TRÍ 1: MỤC I. MỤC TIÊU (===GDHN_MỤC_TIÊU===)
+    <purple>- Đối với HS theo KHGDCN (TT 03/2018/TT-BGDĐT):</purple>
+    <purple>  + [GDHN.KT] Nhận biết và thực hiện được yêu cầu trọng tâm vừa sức của bài học theo mục tiêu cá nhân trong KHGDCN.</purple>
+    <purple>  + [GDHN.KN] Hợp tác cùng bạn đồng hành và phản hồi kết quả học tập bằng hình thức phù hợp.</purple>
 
-    📍 VỊ TRÍ 2: MỤC II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU
-    <purple>- Học liệu & Thiết bị hỗ trợ Giáo dục hòa nhập: Phiếu học tập phân hóa, tranh ảnh/video trực quan sinh động, đồ dùng hỗ trợ đặc thù cho HSKT.</purple>
+    📍 VỊ TRÍ 2: MỤC II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU (===GDHN_THIẾT_BỊ_HỌC_LIỆU===)
+    <purple>- Học liệu tiếp cận dành cho HS theo KHGDCN: Phiếu học tập chia nhỏ bước, chữ/hình/đồ thị in rõ ràng, đồ dùng trực quan và thêm thời gian hoàn thành.</purple>
 
-    📍 VỊ TRÍ 3: MỤC III. TIẾN TRÌNH DẠY HỌC (Trong d) Tổ chức thực hiện của các Hoạt động)
-    Chèn 2-3 vị trí hỗ trợ HSKT trong các hoạt động dạy học:
-    <purple>- [GDHN] Biện pháp hỗ trợ HSKT: GV giao nhiệm vụ vừa sức, phân công bạn đồng hành hỗ trợ HSKT thực hiện nhiệm vụ, sử dụng học liệu trực quan và dành thêm thời gian quan sát, động viên.</purple>
+    📍 VỊ TRÍ 3: MỤC III. TIẾN TRÌNH DẠY HỌC (===GDHN_HOẠT_ĐỘNG_X_...===)
+    Chèn 2-3 vị trí hỗ trợ cụ thể trong các hoạt động dạy học:
+    <purple>- [GDHN] Hỗ trợ HS theo KHGDCN: GV giao nhiệm vụ chia nhỏ bước, phân công bạn đồng hành hỗ trợ, cho phép hình thức trả lời thay thế và đánh giá theo tiêu chí KHGDCN.</purple>
 
-    📝 QUY TẮC ĐỊNH DẠNG (BẮT BUỘC):
+    📝 QUY TẮC ĐỊNH DẠNG & BẢO MẬT (BẮT BUỘC):
     - Dùng thẻ <purple>...</purple> cho TẤT CẢ nội dung Giáo dục hòa nhập (hiển thị MÀU TÍM).
+    - Chỉ dùng cụm từ "Đối với HS theo KHGDCN" / "HS theo KHGDCN", TUYỆT ĐỐI KHÔNG nêu tên riêng hay chẩn đoán bệnh lý/khuyết tật cụ thể vào văn bản giáo án.
     =========================================================
     `;
   }
@@ -764,6 +781,29 @@ ${usesSeparateFullBilingualPass
     `;
   }
 
+  const additionalIntegrationsContext = formatAdditionalIntegrationsForPrompt(info, options);
+  const selectedAdditionalIds = getSelectedAdditionalIntegrationIds(options);
+  const selectedAdditionalDefs = selectedAdditionalIds.map(
+    (id) => INTEGRATED_CONTENT_DEFINITIONS.find((d) => d.id === id)!
+  );
+
+  const activeXmlPrefixes: string[] = [];
+  if (!options.includeInclusionCompetence || options.includeDigitalCompetenceWithInclusion) {
+    activeXmlPrefixes.push('NLS_', 'DC_');
+  }
+  if (options.includeAICompetence) activeXmlPrefixes.push('AI_');
+  if (options.includeInclusionCompetence) activeXmlPrefixes.push('GDHN_');
+  if (options.includeForeignLanguage) activeXmlPrefixes.push('NLNN_');
+  for (const def of selectedAdditionalDefs) {
+    activeXmlPrefixes.push(`${def.prefix}_`);
+  }
+  if (!usesSeparateFullBilingualPass && options.bilingualMode === 'partial') {
+    activeXmlPrefixes.push('BI_');
+  }
+  const allowedPrefixesVi = activeXmlPrefixes.join(', ');
+  const allowedPrefixesEn = activeXmlPrefixes.join(', ');
+  const nlsLevelInfo = getNLSProficiencyByGrade(info.grade);
+
   const bilingualContext = getBilingualContext(
     usesSeparateFullBilingualPass ? 'none' : options.bilingualMode,
     options.bilingualSection,
@@ -822,6 +862,7 @@ ${usesSeparateFullBilingualPass
     ${aiCompetenceContext}
     ${gdhnCompetenceContext}
     ${nlnnCompetenceContext}
+    ${additionalIntegrationsContext}
     ${mathKTDContext}
     ${bilingualContext}
     ${contentMapContext}
@@ -836,7 +877,7 @@ ${usesSeparateFullBilingualPass
     
     FORMAT REQUIREMENTS (MANDATORY):
     1. ORIGINAL CONTENT: Do not repeat, edit, delete, summarize, or reorganize any original content.
-    2. XML INSERTION BLOCKS: Return only blocks whose markers start with ${usesSeparateFullBilingualPass ? (options.includeInclusionCompetence && !options.includeDigitalCompetenceWithInclusion ? 'AI_, GDHN_, or NLNN_' : 'NLS_, DC_, AI_, GDHN_, or NLNN_') : (options.includeInclusionCompetence && !options.includeDigitalCompetenceWithInclusion ? 'AI_, GDHN_, NLNN_, or BI_' : 'NLS_, DC_, AI_, GDHN_, NLNN_, or BI_')} and end with ===END===.
+    2. XML INSERTION BLOCKS: Return only blocks whose markers start with ${allowedPrefixesEn} and end with ===END===.
     ${!options.includeInclusionCompetence ? '3. DC ADDITIONS: Use <red>...</red> tags to mark digital competence content in red.' : options.includeDigitalCompetenceWithInclusion ? '3. INCLUSIVE EDUCATION WITH NLS MODE: Generate both NLS/DC blocks using <red>...</red> tags and GDHN blocks using <purple>...</purple> tags.' : '3. INCLUSIVE EDUCATION MODE: Do NOT generate any NLS/DC blocks. Only generate GDHN blocks using <purple>...</purple> tags.'}
     ${options.includeAICompetence ? "4. AI COMPETENCE: Use <blue>...</blue> tags to mark AI competence content in BLUE color." : ""}
     ${options.includeInclusionCompetence ? "5. INCLUSIVE EDUCATION (GDHN): Use <purple>...</purple> tags to mark inclusive education content in PURPLE color." : ""}
@@ -864,6 +905,7 @@ ${usesSeparateFullBilingualPass
     ${aiCompetenceContext}
     ${gdhnCompetenceContext}
     ${nlnnCompetenceContext}
+    ${additionalIntegrationsContext}
     ${mathKTDContext}
     ${bilingualContext}
     ${contentMapContext}
@@ -875,23 +917,25 @@ ${usesSeparateFullBilingualPass
     ${options.includeAICompetence ? "- TÍCH HỢP NĂNG LỰC TRÍ TUỆ NHÂN TẠO vào giáo án, dùng thẻ <blue>...</blue> để đánh dấu nội dung năng lực AI dạng [${info.grade}.C3.1] (hiển thị MÀU XANH LAM)." : ""}
     ${options.includeInclusionCompetence ? "- TÍCH HỢP GIÁO DỤC HÒA NHẬP (GDHN) cho học sinh khuyết tật, dùng thẻ <purple>...</purple> để đánh dấu nội dung GDHN (hiển thị MÀU TÍM)." : ""}
     ${options.includeForeignLanguage ? "- TÍCH HỢP NĂNG LỰC NGOẠI NGỮ (NLNN) vào giáo án, dùng thẻ <green>...</green> để đánh dấu nội dung NLNN dạng [NLNN." + (options.foreignLanguageLevel || 'A1') + "] (hiển thị MÀU XANH LỤC)." : ""}
+    ${selectedAdditionalDefs.map((def) => `- TÍCH HỢP ${def.shortTitle.toUpperCase()} vào giáo án (mục tiêu + hoạt động tương ứng), dùng marker bắt đầu bằng ${def.prefix}_ và thẻ <${def.colorTag}>...</${def.colorTag}> (${def.colorLabelVi}).`).join('\n    ')}
     ${!cleanDistributionContent && (!options.includeInclusionCompetence || options.includeDigitalCompetenceWithInclusion) ? `
-    ⚠️ QUAN TRỌNG — KHÔNG CÓ PPCT:
-    - BẮT BUỘC ghi mã chỉ số [KNS.x.x.Bx] đằng trước MỖI nội dung năng lực số.
-    - Mã gồm: KNS + miền + năng lực thành phần + bậc. Bậc xác định theo bảng cấp học/khối lớp.
-    - Ví dụ đúng: <red>+ [KNS.5.2.B3] HS sử dụng MTCT để tính toán giá trị biểu thức.</red>
-    - Ví dụ SAI (thiếu mã): <red>+ HS sử dụng MTCT để tính toán.</red> ← KHÔNG CHẤP NHẬN!
-    - Chọn mã từ 24 năng lực thành phần trong khung NLS ở trên, ưu tiên theo ma trận môn học.` : ""}
+    ⚠️ QUAN TRỌNG — KHÔNG CÓ PPCT (ÁP DỤNG KHUNG TT 02/2025/TT-BGDĐT & CV 3456/BGDĐT-GDPT):
+    - BẮT BUỘC sử dụng đúng Mã Bậc ${nlsLevelInfo.code} (${nlsLevelInfo.name} — ${nlsLevelInfo.gradeRangeLabel}) cho khối lớp ${info.grade}; tuyệt đối không ghi nhầm bậc của cấp học khác và không dẫn TT 18/2026/TT-BGDĐT.
+    - Ghi rõ số + tên năng lực thành phần + mã chỉ báo bậc ${nlsLevelInfo.code} kèm hành động cụ thể của HS (ví dụ: [${nlsLevelInfo.code}.1.2] hoặc 1.2.${nlsLevelInfo.code}a).
+    - Ví dụ đúng: <red>+ 1.2.${nlsLevelInfo.code}a — Đánh giá dữ liệu, thông tin và nội dung số: HS đối chiếu, kiểm chứng độ tin cậy của dữ liệu bài học.</red>
+    - Ví dụ SAI (thiếu mã/bậc): <red>+ HS sử dụng công cụ số để tính toán.</red> ← KHÔNG CHẤP NHẬN!
+    - Chọn 1-3 năng lực thành phần có địa chỉ tự nhiên nhất từ 24 năng lực thành phần của Khung NLS và gắn hoạt động + sản phẩm thật ở Mục III.` : ""}
     
     YÊU CẦU VỀ ĐỊNH DẠNG (BẮT BUỘC):
     1. NỘI DUNG GỐC: Không lặp lại, chỉnh sửa, xóa, tóm tắt hoặc sắp xếp lại bất kỳ nội dung gốc nào.
-    2. KHỐI XML INJECTION: Chỉ trả về các khối có marker bắt đầu bằng ${usesSeparateFullBilingualPass ? (options.includeInclusionCompetence && !options.includeDigitalCompetenceWithInclusion ? 'AI_, GDHN_, NLNN_' : 'NLS_, DC_, AI_, GDHN_, NLNN_') : (options.includeInclusionCompetence && !options.includeDigitalCompetenceWithInclusion ? 'AI_, GDHN_, NLNN_ hoặc BI_' : 'NLS_, DC_, AI_, GDHN_, NLNN_ hoặc BI_')} và kết thúc bằng ===END===.
+    2. KHỐI XML INJECTION: Chỉ trả về các khối có marker bắt đầu bằng ${allowedPrefixesVi} và kết thúc bằng ===END===.
     - YÊU CẦU QUAN TRỌNG NHẤT: Mọi công thức Toán phải dùng LaTeX bọc trong $...$; ví dụ $x^2+2x+1=0$, $\frac{a+b}{c}$, $\sqrt{x^2+1}$, $\overrightarrow{AB}$, $\triangle ABC$, $\mathbb{R}$, $x\in[1;+\infty)$. Công thức giữa dòng phải giữ đúng vị trí trong câu.
     3. TOÁN HỌC BỔ SUNG: Công thức mới phải viết dạng LaTeX trong dấu $. Ví dụ: $x^2$. Không mô phỏng lại công thức MathType có sẵn.
-    ${!options.includeInclusionCompetence ? '4. NLS BỔ SUNG: Dùng thẻ <u>...</u> để gạch chân nội dung bạn thêm vào.' : options.includeDigitalCompetenceWithInclusion ? '4. CHẾ ĐỘ GDHN CÓ TÍCH HỢP NLS: Tạo cả khối NLS/DC và khối GDHN. Dùng thẻ <u>...</u> để gạch chân NLS/DC; dùng thẻ <purple>...</purple> cho nội dung GDHN.' : '4. CHẾ ĐỘ GDHN KHÔNG TÍCH HỢP NLS: KHÔNG tạo khối NLS/DC. Chỉ tạo khối GDHN dùng thẻ <purple>...</purple>.'}
-    ${options.includeAICompetence ? "5. NĂNG LỰC AI: Dùng thẻ <blue>...</blue> để đánh dấu nội dung năng lực AI dạng [" + info.grade + ".C3.1] - HIỂN THỊ MÀU XANH LAM." : ""}
-    ${options.includeInclusionCompetence ? "6. GIÁO DỤC HÒA NHẬP (GDHN): Dùng thẻ <purple>...</purple> để đánh dấu nội dung Giáo dục hòa nhập cho HSKT - HIỂN THỊ MÀU TÍM." : ""}
+    ${!options.includeInclusionCompetence ? '4. NLS BỔ SUNG: Dùng thẻ <red>...</red> để đánh dấu màu đỏ cho nội dung Năng lực số.' : options.includeDigitalCompetenceWithInclusion ? '4. CHẾ ĐỘ GDHN CÓ TÍCH HỢP NLS: Tạo cả khối NLS/DC dùng thẻ <red>...</red> và khối GDHN dùng thẻ <purple>...</purple>.' : '4. CHẾ ĐỘ GDHN KHÔNG TÍCH HỢP NLS: KHÔNG tạo khối NLS/DC. Chỉ tạo khối GDHN dùng thẻ <purple>...</purple>.'}
+    ${options.includeAICompetence ? "5. NĂNG LỰC AI (QĐ 2422 & CV 5588): Dùng thẻ <blue>...</blue> để đánh dấu nội dung năng lực AI dạng [" + info.grade + ".C3.1] - HIỂN THỊ MÀU XANH LAM." : ""}
+    ${options.includeInclusionCompetence ? "6. GIÁO DỤC HÒA NHẬP (TT 03/2018 - KHGDCN): Dùng thẻ <purple>...</purple> để đánh dấu nội dung 'Đối với HS theo KHGDCN' - HIỂN THỊ MÀU TÍM." : ""}
     ${options.includeForeignLanguage ? "7. NĂNG LỰC NGOẠI NGỮ (NLNN): Dùng thẻ <green>...</green> để đánh dấu nội dung Năng lực Ngoại ngữ dạng [NLNN." + (options.foreignLanguageLevel || 'A1') + "] - HIỂN THỊ MÀU XANH LỤC." : ""}
+    ${selectedAdditionalDefs.map((def, i) => `${8 + i}. ${def.shortTitle.toUpperCase()}: Dùng marker ${def.prefix}_ và thẻ <${def.colorTag}>...</${def.colorTag}> - HIỂN THỊ ${def.colorLabelVi.toUpperCase()}.`).join('\n    ')}
     
     LƯU Ý VỀ TÍCH HỢP HOẠT ĐỘNG (KHI CÓ PPCT):
     ${!options.includeInclusionCompetence ? '- Khi có PPCT, các hoạt động dạy học chỉ được thiết kế xoay quanh các năng lực số nguyên văn đã trích xuất từ đúng hàng PPCT; nếu ô NLS trống thì không sinh hoạt động NLS thay thế.' : options.includeDigitalCompetenceWithInclusion ? '- CHẾ ĐỘ GDHN CÓ TÍCH HỢP NLS: Khi có PPCT, tích hợp đồng thời NLS nguyên văn từ cột Năng lực số và nội dung GDHN từ cột Giáo dục hòa nhập của đúng hàng PPCT. Nếu ô NLS trống thì không tự sinh hoạt động NLS thay thế.' : '- CHẾ ĐỘ GDHN KHÔNG TÍCH HỢP NLS: Khi có PPCT, các hoạt động dạy học chỉ được thiết kế xoay quanh nội dung Giáo dục hòa nhập (GDHN) đã trích xuất từ cột GDHN của đúng hàng PPCT. KHÔNG sinh hoạt hoạt động NLS.'}
@@ -991,7 +1035,7 @@ ${usesSeparateFullBilingualPass
     ? removeBilingualBlocks(generationResult.data)
     : generationResult.data;
 
-  if (!/===(?:NLS|DC|AI|GDHN|NLNN|BI)_[^=]+===[\s\S]*?===END===/.test(generatedText)) {
+  if (!/===(?:NLS|DC|AI|GDHN|NLNN|ATM|HCM|LCPCTN|BDKH|GDQPAN|LTCM|BI)_[^=]+===[\s\S]*?===END===/.test(generatedText)) {
     throw new Error('AI trả về sai cấu trúc XML Injection. Không có nội dung nào được ghi vào file gốc; vui lòng thử lại.');
   }
 

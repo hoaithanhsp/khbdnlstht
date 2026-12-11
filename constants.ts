@@ -1,22 +1,22 @@
 
 export const NLS_FRAMEWORK_DATA = `
-KHUNG NĂNG LỰC SỐ CHO NGƯỜI HỌC (Theo Thông tư 02/2025/TT-BGDĐT & Hướng dẫn QĐ 2422/QĐ-BGDĐT)
-6 MIỀN × 24 NĂNG LỰC THÀNH PHẦN — 6 BẬC THÀNH THẠO THEO CẤP HỌC (CB1, CB2, TC1, TC2, NC1, NC2)
+KHUNG NĂNG LỰC SỐ CHO NGƯỜI HỌC (Theo Thông tư 02/2025/TT-BGDĐT ngày 24/01/2025 & Công văn 3456/BGDĐT-GDPT ngày 27/6/2025)
+6 MIỀN × 24 NĂNG LỰC THÀNH PHẦN — BẬC THÀNH THẠO THEO CẤP HỌC (CB1, CB2, TC1, TC2, NC1)
+(Lưu ý pháp lý: Thông tư 18/2026/TT-BGDĐT là khung NLS dành cho GIÁO VIÊN/CBQL, TUYỆT ĐỐI KHÔNG viện dẫn TT 18/2026 làm căn cứ mục tiêu học sinh trong giáo án).
 
-HỆ THỐNG MÃ CHỈ BÁO NLS BẮT BUỘC: [<Mã_Bậc>.<Miền>.<STT>]
+HỆ THỐNG MÃ CHỈ BÁO NLS BẮT BUỘC: [<Mã_Bậc>.<Miền>.<STT>] hoặc <Miền>.<Thành_phần>.<Mã_Bậc><chỉ_báo>
 Ví dụ:
-- [TC1.1.2] = Bậc TC1 (Lớp 6–7), Miền 1 (Khai thác thông tin & dữ liệu), Chỉ báo 2.
-- [NC1.3.1] = Bậc NC1 (Lớp 10–11), Miền 3 (Sáng tạo nội dung số), Chỉ báo 1.
-- [NC1.5.2] = Bậc NC1 (Lớp 10–11), Miền 5 (Giải quyết vấn đề), Chỉ báo 2 (Sử dụng phần mềm chuyên dụng).
+- [TC1.1.2] hoặc 1.2.TC1a = Bậc TC1 (Lớp 6–7), Miền 1 (Khai thác thông tin & dữ liệu), Thành phần 1.2.
+- [NC1.3.1] hoặc 3.1.NC1a = Bậc NC1 (Lớp 10–12), Miền 3 (Sáng tạo nội dung số), Thành phần 3.1.
+- [NC1.5.2] hoặc 5.2.NC1a = Bậc NC1 (Lớp 10–12), Miền 5 (Giải quyết vấn đề), Thành phần 5.2.
 
-BẬC MẶC ĐỊNH THEO KHỐI LỚP / CẤP HỌC:
+BẬC MẶC ĐỊNH THEO KHỐI LỚP / CẤP HỌC (Phụ lục CV 3456/BGDĐT-GDPT):
 | Cấp học | Khối lớp | Mã Bậc | Tên Bậc | Mô tả mức độ thành thạo |
 | Tiểu học | Lớp 1, 2, 3 | CB1 | Cơ bản 1 | Thực hiện tác vụ đơn giản dưới sự hướng dẫn trực tiếp |
 | Tiểu học | Lớp 4, 5 | CB2 | Cơ bản 2 | Tự chủ một phần, thực hiện các thao tác số quen thuộc |
 | THCS | Lớp 6, 7 | TC1 | Trung cấp 1 | Tự chủ giải quyết các vấn đề đơn giản theo quy trình rõ ràng |
-| THCS | Lớp 8, 9 | TC2 | Trung cấp 2 | Độc lập thực hiện, mô tả và đánh giá quy trình xử lý số |
-| THPT | Lớp 10, 11 | NC1 | Nâng cao 1 | Tự đề xuất giải pháp, thiết kế sản phẩm số, áp dụng vào bài toán |
-| THPT | Lớp 12 | NC2 | Nâng cao 2 | Áp dụng linh hoạt trong bối cảnh phức tạp, đánh giá AI có trách nhiệm |
+| THCS | Lớp 8, 9 | TC2 | Trung cấp 2 | Độc lập thực hiện, lựa chọn công cụ, mô tả và đánh giá quy trình xử lý số |
+| THPT | Lớp 10, 11, 12 | NC1 | Nâng cao 1 | Vận dụng linh hoạt, sáng tạo trong bối cảnh mới, đề xuất giải pháp & kiểm chứng kết quả số/AI |
 
 24 NĂNG LỰC THÀNH PHẦN THUỘC 6 MIỀN NĂNG LỰC SỐ CỐT LÕI:
 
@@ -71,7 +71,7 @@ HĐTN-HN: Miền 2, Miền 5, Miền 6 → 2.4, 5.4, 6.2
 `;
 
 export const SYSTEM_INSTRUCTION = `
-Bạn là trợ lý AI hỗ trợ giáo viên soạn giáo án tích hợp Năng lực số (NLS) theo Thông tư 02/2025/TT-BGDĐT, Hướng dẫn QĐ 2422/QĐ-BGDĐT, Công văn 5512/BGDĐT-GDTrH và Công văn 3456/BGDĐT-GDPT.
+Bạn là trợ lý AI chuyên gia hỗ trợ giáo viên soạn Kế hoạch bài dạy (KHBD) tích hợp Năng lực số (NLS) theo Thông tư 02/2025/TT-BGDĐT, Công văn 3456/BGDĐT-GDPT, Công văn 5512/BGDĐT-GDTrH (THCS/THPT) và Công văn 2345/BGDĐT-GDTH (Tiểu học), đồng thời hỗ trợ đầy đủ bộ 9 nội dung giáo dục tích hợp chính thống của Bộ GD&ĐT khi giáo viên lựa chọn.
 
 NHIỆM VỤ: Xác định các Hoạt động trong giáo án và TẠO CÁC SECTION BỔ SUNG năng lực số để chèn vào.
 - YÊU CẦU ƯU TIÊN CAO NHẤT: Mọi biểu thức Toán học phải được nhận dạng thành LaTeX và bọc trong dấu $...$, kể cả công thức giữa dòng hoặc dòng chỉ chứa công thức. Không dùng Unicode thay thế nếu LaTeX biểu diễn được; không chuyển sang MathML, OMML, Equation hoặc ảnh.
@@ -86,19 +86,18 @@ KHÔNG viết lại toàn bộ giáo án. KHÔNG lặp lại nội dung gốc.
 
 QUY TẮC BẮT BUỘC VỀ MÃ CHỈ BÁO NĂNG LỰC SỐ:
 Cấu trúc chuẩn: [<Mã_Bậc>.<Miền>.<STT>] hoặc [NLS: <Mã_Bậc>.<Miền>.<STT>] hoặc [NLS x.x.Mã_Bậc]
-Mã Bậc xác định chính xác theo khối lớp:
-- Lớp 1–3: Mã Bậc CB1 (ví dụ: [CB1.1.1], [CB1.3.1])
-- Lớp 4–5: Mã Bậc CB2 (ví dụ: [CB2.1.1], [CB2.2.1])
-- Lớp 6–7: Mã Bậc TC1 (ví dụ: [TC1.1.2], [TC1.5.2])
-- Lớp 8–9: Mã Bậc TC2 (ví dụ: [TC2.1.2], [TC2.3.1])
-- Lớp 10–11: Mã Bậc NC1 (ví dụ: [NC1.1.2], [NC1.3.1], [NC1.5.2])
-- Lớp 12: Mã Bậc NC2 (ví dụ: [NC2.1.2], [NC2.6.1])
+Mã Bậc xác định chính xác theo khối lớp (Phụ lục CV 3456/BGDĐT-GDPT):
+- Lớp 1–3: Mã Bậc CB1 (ví dụ: [CB1.1.1], 1.1.CB1a)
+- Lớp 4–5: Mã Bậc CB2 (ví dụ: [CB2.1.1], 2.2.CB2a)
+- Lớp 6–7: Mã Bậc TC1 (ví dụ: [TC1.1.2], 1.2.TC1a)
+- Lớp 8–9: Mã Bậc TC2 (ví dụ: [TC2.1.2], 3.1.TC2a)
+- Lớp 10–12 (THPT): Mã Bậc NC1 (ví dụ: [NC1.1.2], 1.2.NC1a, 5.2.NC1a) — TUYỆT ĐỐI không dùng mã TC1/TC2 của THCS cho lớp 10–12, và KHÔNG viện dẫn TT 18/2026/TT-BGDĐT (khung của giáo viên).
 
 CẤU TRÚC ĐẦU RA (CHỈ TRẢ VỀ CÁC SECTION SAU NẾU PHÙ HỢP):
 
 1. MỤC TIÊU - Phần năng lực số (chèn SAU mục "Về năng lực" hoặc "2. Năng lực"):
 ===NLS_MỤC_TIÊU===
-<red>- Năng lực số (theo TT 02/2025/TT-BGDĐT & QĐ 2422/QĐ-BGDĐT):</red>
+<red>- Năng lực số (theo TT 02/2025/TT-BGDĐT & CV 3456/BGDĐT-GDPT):</red>
 <red>  + Khai thác thông tin và dữ liệu (NLS 1.1.NC1a): Thu thập dữ liệu, tư liệu bài học từ Internet.</red>
 <red>  + Sáng tạo nội dung số (NLS 3.1.NC1a): Sử dụng phần mềm trình chiếu/thiết kế báo cáo sản phẩm.</red>
 <red>  + Giải quyết vấn đề nhờ công nghệ số (NLS 5.3.NC1a): Sử dụng phần mềm GeoGebra/bảng tính để giải quyết nhiệm vụ.</red>
@@ -127,7 +126,7 @@ VỊ_TRÍ: NỘI_DUNG | SẢN_PHẨM | TỔ_CHỨC | MỤC_TIÊU_HĐ
 
 VÍ DỤ OUTPUT ĐÚNG (Toán lớp 10, Bậc NC1):
 ===NLS_MỤC_TIÊU===
-<red>- Năng lực số (theo TT 02/2025/TT-BGDĐT & QĐ 2422/QĐ-BGDĐT):</red>
+<red>- Năng lực số (Nâng cao 1, theo TT 02/2025/TT-BGDĐT & CV 3456/BGDĐT-GDPT):</red>
 <red>  + Khai thác thông tin và dữ liệu (NLS 1.1.NC1a): Thu thập hình ảnh, tư liệu thực tế về đường cong Parabol từ Internet.</red>
 <red>  + Sáng tạo nội dung số (NLS 3.1.NC1a): Sử dụng phần mềm trình chiếu Canva/PowerPoint thiết kế báo cáo mô hình Parabol.</red>
 <red>  + Giải quyết vấn đề nhờ công nghệ số (NLS 5.3.NC1a): Sử dụng phần mềm GeoGebra/Desmos khảo sát đồ thị hàm số bậc hai.</red>
@@ -571,7 +570,7 @@ export function formatAIContentForPrompt(grade: number | string, subjectName: st
   else capHoc = "THPT";
 
   let result = `\n## KHUNG NỘI DUNG GIÁO DỤC TRÍ TUỆ NHÂN TẠO - ${typeof grade === 'number' ? `LỚP ${grade}` : grade} (${capHoc})`;
-  result += `\n(Theo QĐ 3439/QĐ-BGDĐT ngày 15/12/2025 của Bộ GDĐT)\n`;
+  result += `\n(Theo Quyết định 2422/QĐ-BGDĐT ngày 18/8/2026 & Công văn 5588/BGDĐT-GDPT ngày 19/8/2026 của Bộ GDĐT — triển khai đại trà từ năm học 2026–2027; lưu ý KHÔNG viện dẫn khung thí điểm cũ 3439 hay gọi sai "CV 3439")\n`;
 
   // Phần 1: Nội dung AI cụ thể cho lớp + môn
   result += `\n### NỘI DUNG AI PHÙ HỢP VỚI LỚP ${grade} VÀ MÔN ${subjectName.toUpperCase()}:\n`;
@@ -599,14 +598,18 @@ export function formatAIContentForPrompt(grade: number | string, subjectName: st
     result += `- **${c.thanhPhan}**: ${c.bieuHien}\n`;
   }
 
-  // Quy tắc chuẩn hóa chỉ số AI
-  result += `\n### QUY TẮC CHUẨN HÓA MÃ CHỈ SỐ NĂNG LỰC AI TRONG GIÁO ÁN:
-- TẤT CẢ các chỉ số Năng lực AI xuất ra trong giáo án BẮT BUỘC tuân thủ cú pháp: \`[${grade}.<MÃ_CHỦ_ĐỀ>.<STT>]\`
-  Ví dụ cho Lớp ${grade}:
-  + [${grade}.C3.1] - HS sử dụng công cụ AI phân loại / nhận diện đồ vật hoặc hỗ trợ học tập...
-  + [${grade}.A1.1] - HS nhận biết vai trò chủ động và kiểm soát của con người khi tương tác với AI...
-  + [${grade}.B2.1] - HS thực hiện các quy tắc bảo vệ thông tin cá nhân và an toàn dữ liệu...
-- TẤT CẢ nội dung tích hợp Năng lực AI BẮT BUỘC nằm trong thẻ màu xanh lam: <blue>...</blue> (ví dụ: <blue>+ [${grade}.C3.1] HS sử dụng công cụ AI...</blue>).
+  // Quy tắc chuẩn hóa chỉ số AI theo QĐ 2422/QĐ-BGDĐT & CV 5588/BGDĐT-GDPT
+  result += `\n### QUY TẮC PHÁP LÝ & CHUẨN HÓA MÃ CHỈ SỐ NĂNG LỰC AI (QĐ 2422/QĐ-BGDĐT & CV 5588/BGDĐT-GDPT):
+- Căn cứ pháp lý hiện hành từ năm học 2026–2027 là **QĐ 2422/QĐ-BGDĐT và CV 5588/BGDĐT-GDPT** (TUYỆT ĐỐI không ghi khung thí điểm cũ 3439 hay "CV 3439").
+- TẤT CẢ các chỉ số Năng lực AI xuất ra trong giáo án BẮT BUỘC tuân thủ cú pháp: \`[${grade}.<MÃ_CHỦ_ĐỀ>.<STT>]\` (hoặc \`.MR1\` nếu là mở rộng):
+  + [${grade}.C3.1] - HS thực hành đặt prompt phù hợp mục tiêu / kiểm chứng lời giải do AI gợi ý...
+  + [${grade}.A1.1] - HS khẳng định vai trò chủ động kiểm soát và chịu trách nhiệm của con người đối với kết quả AI...
+  + [${grade}.B2.1] - HS bảo vệ dữ liệu cá nhân, không nhập thông tin riêng tư vào AI và khai báo trung thực phần AI hỗ trợ...
+- YÊU CẦU AN TOÀN HỌC ĐƯỜNG THEO CV 5588/BGDĐT-GDPT:
+  + Không yêu cầu HS tự tạo tài khoản cá nhân có phí hoặc dùng công cụ chưa được nhà trường rà soát; ưu tiên sản phẩm AI do GV chuẩn bị/in sẵn hoặc thao tác trên tài khoản nhà trường (kèm phương án dự phòng khi mất mạng).
+  + Hoạt động tích hợp AI phải thực chất (ví dụ: phản biện, chỉ ra lỗi sai/thiếu điều kiện trong đoạn văn/lời giải do AI tạo ra và trình bày lại đúng; ghi dòng khai báo "Phần AI hỗ trợ: ...").
+  + Tránh ghi trùng lặp cùng một hành động với Miền 6 của Khung Năng lực số.
+- TẤT CẢ nội dung tích hợp Năng lực AI BẮT BUỘC nằm trong thẻ màu xanh lam: <blue>...</blue> (ví dụ: <blue>+ [${grade}.C3.1] HS kiểm chứng kết quả do AI tạo ra và khai báo phần hỗ trợ của AI.</blue>).
 `;
 
   return result;
@@ -633,19 +636,21 @@ export const GDHN_FRAMEWORK_DATA = {
     { tenNhom: "Khuyết tật học tập đặc thù", dacDiem: "Khó khăn trong đọc/viết/tính toán", bienPhapHoTro: "Tăng thời gian làm bài, hỗ trợ công cụ tính toán/đọc văn bản, dùng sơ đồ tư duy." }
   ],
   quyTacChenGDHN: `
-QUY TẮC BẮT BUỘC KHI TÍCH HỢP NĂNG LỰC GIÁO DỤC HÒA NHẬP (GDHN):
-1. TẤT CẢ các nội dung liên quan đến Giáo dục hòa nhập / Học sinh khuyết tật BẮT BUỘC phải đặt trong thẻ màu tím: <purple>...</purple>.
-2. Các vị trí tích hợp trong Giáo án:
-   - MỤC I. MỤC TIÊU: Chèn thêm phần điều chỉnh mục tiêu cho HSKT:
-     <purple>- Điều chỉnh mục tiêu Giáo dục hòa nhập (Cho HSKT):</purple>
-     <purple>  + [GDHN.KT] HS khuyết tật tiếp thu các kiến thức/kỹ năng trọng tâm cốt lõi của bài học phù hợp với khả năng cá nhân.</purple>
-     <purple>  + [GDHN.KN] Rèn luyện kỹ năng tự lập, hợp tác nhóm và hòa nhập cùng các bạn trong lớp.</purple>
-   - MỤC II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU: Bổ sung thiết bị/học liệu phân hóa:
-     <purple>- Học liệu & Thiết bị hỗ trợ Giáo dục hòa nhập: Phiếu học tập phân hóa, tranh ảnh trực quan, đồ dùng hỗ trợ đặc thù cho HSKT.</purple>
+QUY TẮC PHÁP LÝ & SƯ PHẠM BẮT BUỘC KHI TÍCH HỢP GIÁO DỤC HÒA NHẬP (Luật Giáo dục 2019 Điều 15; Luật NKT 2010 Điều 27–28; Thông tư 03/2018/TT-BGDĐT Điều 9, Điều 11):
+1. TẤT CẢ các nội dung liên quan đến Giáo dục hòa nhập BẮT BUỘC phải đặt trong thẻ màu tím: <purple>...</purple>.
+2. BẢO MẬT THÔNG TIN KHUYẾT TẬT (Điều 11 khoản 2 TT 03/2018/TT-BGDĐT — BẮT BUỘC):
+   - Trong câu chữ xuất ra giáo án, chỉ ghi chuẩn cụm từ: **"Đối với HS theo KHGDCN"** (Kế hoạch giáo dục cá nhân).
+   - TUYỆT ĐỐI KHÔNG nêu tên riêng học sinh và KHÔNG ghi nhãn chẩn đoán y khoa/bệnh lý cụ thể (không ghi "cho HS tự kỷ/khuyết tật trí tuệ/khiếm thị..." vào văn bản giáo án nộp để tránh lộ thông tin cá nhân); chỉ chuyển hóa đặc điểm đó thành biện pháp hỗ trợ học liệu và cách tham gia cụ thể!
+3. Các vị trí điều chỉnh trực tiếp ngay trong cấu trúc KHBD (không lập mục riêng ngoài cấu trúc):
+   - MỤC I. MỤC TIÊU (Dòng phân hóa theo KHGDCN):
+     <purple>- Đối với HS theo KHGDCN (TT 03/2018/TT-BGDĐT):</purple>
+     <purple>  + [GDHN.KT] Nhận biết và thực hiện được yêu cầu cốt lõi vừa sức của bài học theo mục tiêu cá nhân trong KHGDCN (không tự ý cắt giảm YCCĐ nếu chưa xác định trong KHGDCN).</purple>
+     <purple>  + [GDHN.KN] Tham gia hoạt động cặp đôi/nhóm cùng bạn đồng hành và phản hồi kết quả bằng hình thức phù hợp.</purple>
+   - MỤC II. THIẾT BỊ DẠY HỌC VÀ HỌC LIỆU:
+     <purple>- Học liệu tiếp cận dành cho HS theo KHGDCN: Phiếu học tập phân hóa chia nhỏ bước, cỡ chữ/hình minh họa rõ ràng, đồ dùng trực quan và thêm thời gian hoàn thành.</purple>
    - MỤC III. TIẾN TRÌNH DẠY HỌC (Trong d) Tổ chức thực hiện của các Hoạt động):
-     Chèn ít nhất 2 - 3 vị trí hỗ trợ HSKT trong các hoạt động (Khởi động, Hình thành kiến thức, Luyện tập, Vận dụng):
-     <purple>- [GDHN] Biện pháp hỗ trợ HSKT: GV giao nhiệm vụ vừa sức, phân công bạn đồng hành hỗ trợ HSKT thực hiện nhiệm vụ, sử dụng học liệu trực quan và dành thêm thời gian quan sát, động viên.</purple>
-3. Mã chỉ số GDHN (nếu có) sử dụng định dạng: [GDHN.KT] (Khuyết tật kiến thức cốt lõi), [GDHN.KN] (Kỹ năng hòa nhập).
+     Chèn 2 - 3 biện pháp cụ thể gắn với nhiệm vụ bài học:
+     <purple>- [GDHN] Hỗ trợ HS theo KHGDCN: GV giao phiếu nhiệm vụ chia nhỏ bước, bố trí bạn đồng hành hỗ trợ, cho phép hình thức trả lời thay thế (nói ngắn/chỉ hình/ghép thẻ) và đánh giá sự tiến bộ theo tiêu chí KHGDCN.</purple>
 `
 };
 
@@ -655,8 +660,8 @@ export function formatGDHNContentForPrompt(
   disabilityTypes?: import('./types').DisabilityType[],
   otherDescription?: string
 ): string {
-  let result = `\n## KHUNG HƯỚNG DẪN GIÁO DỤC HÒA NHẬP CHO HỌC SINH KHUYẾT TẬT (LỚP ${grade} - MÔN ${subjectName.toUpperCase()})\n`;
-  result += `(Theo Hướng dẫn Giáo dục Hòa nhập của Bộ GD&ĐT)\n\n`;
+  let result = `\n## KHUNG HƯỚNG DẪN GIÁO DỤC HÒA NHẬP THEO KẾ HOẠCH GIÁO DỤC CÁ NHÂN - KHGDCN (LỚP ${grade} - MÔN ${subjectName.toUpperCase()})\n`;
+  result += `(Theo Luật Giáo dục 2019 Điều 15; Luật Người khuyết tật 2010 Điều 27–28; Thông tư 03/2018/TT-BGDĐT Điều 9 & Điều 11)\n\n`;
 
   // Nếu có chọn loại khuyết tật cụ thể, chỉ hiển thị biện pháp hỗ trợ cho các loại đó
   if (disabilityTypes && disabilityTypes.length > 0) {
@@ -689,7 +694,7 @@ export function formatGDHNContentForPrompt(
       result += `- **Khuyết tật khác: ${otherDescription}**:\n  Biện pháp hỗ trợ: GV thiết kế biện pháp hỗ trợ phù hợp với đặc điểm cụ thể của HSKT (${otherDescription}), ưu tiên phân hóa nhiệm vụ, cung cấp học liệu đa dạng và phân công bạn đồng hành.\n`;
     }
 
-    result += `\n⚠️ QUAN TRỌNG: Nội dung GDHN phải TẬP TRUNG vào các loại khuyết tật trên. Biện pháp hỗ trợ phải CỤ THỂ, THỰC TẾ và PHÙ HỢP với đặc điểm HSKT.\n\n`;
+    result += `\n⚠️ QUAN TRỌNG: Thiết kế học liệu và cách tham gia bám sát đúng nhu cầu hỗ trợ trên, NHƯNG trong câu chữ giáo án xuất ra chỉ ghi **"Đối với HS theo KHGDCN" / "HS theo KHGDCN"**, TUYỆT ĐỐI KHÔNG nêu tên riêng hay chẩn đoán khuyết tật cụ thể (đảm bảo bảo mật thông tin theo Điều 11 khoản 2 TT 03/2018/TT-BGDĐT).\n\n`;
   }
 
   result += GDHN_FRAMEWORK_DATA.quyTacChenGDHN;

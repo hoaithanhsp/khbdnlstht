@@ -1,24 +1,31 @@
+export const Subject = {
+  TOAN: "Toán",
+  VAN: "Ngữ Văn",
+  TIENG_VIET: "Tiếng Việt",
+  KHTN: "Khoa học tự nhiên",
+  LY: "Vật Lí",
+  HOA: "Hóa Học",
+  SINH: "Sinh Học",
+  ANH: "Tiếng Anh",
+  LS_DL: "Lịch sử và Địa lí",
+  SU: "Lịch Sử",
+  DIA: "Địa Lí",
+  GDKTPL: "Giáo dục kinh tế và pháp luật",
+  GDCD: "GDCD",
+  DAO_DUC: "Đạo đức",
+  TNXH: "Tự nhiên và Xã hội",
+  KHOA_HOC: "Khoa học",
+  CONG_NGHE: "Công Nghệ",
+  TIN: "Tin Học",
+  THE_DUC: "Thể Dục",
+  NQTN: "Nghệ thuật",
+  HDKH: "Hoạt động trải nghiệm",
+  GDQPAN: "Giáo dục Quốc phòng - An ninh",
+  GDDP: "Giáo dục Địa phương",
+  OTHER: "Môn học khác",
+} as const;
 
-
-export enum Subject {
-  TOAN = "Toán",
-  VAN = "Ngữ Văn",
-  LY = "Vật Lí",
-  HOA = "Hóa Học",
-  SINH = "Sinh Học",
-  ANH = "Tiếng Anh",
-  SU = "Lịch Sử",
-  DIA = "Địa Lí",
-  GDCD = "GDCD",
-  CONG_NGHE = "Công Nghệ",
-  TIN = "Tin Học",
-  THE_DUC = "Thể Dục",
-  NQTN = "Nghệ thuật",
-  HDKH = "Hoạt động trải nghiệm",
-  GDQPAN = "Giáo dục Quốc phòng - An ninh",
-  GDDP = "Giáo dục Địa phương",
-  OTHER = "Môn học khác"
-}
+export type Subject = (typeof Subject)[keyof typeof Subject];
 
 export interface LessonInfo {
   subject: Subject | string;
@@ -56,6 +63,47 @@ export type DisabilityType =
   | 'speech'       // Khuyết tật ngôn ngữ / Giao tiếp
   | 'other';       // Khuyết tật khác
 
+// 6 nội dung tích hợp bổ sung hoàn thiện bộ 9 nội dung tích hợp vào KHBD
+export type AdditionalIntegratedContentId =
+  | 'atm'     // 7. Giáo dục an toàn mạng toàn diện (CV 6206/BGDĐT-GDPT)
+  | 'hcm'     // 8. Tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh (QĐ 2995/QĐ-BGDĐT)
+  | 'lcpctn'  // 9. Liêm chính, PCTN, tiêu cực & tiết kiệm, chống lãng phí (QĐ 2907/QĐ-BGDĐT)
+  | 'bdkh'    // 5. Biến đổi khí hậu – phòng, chống thiên tai (QĐ 553, CTrPH 01/2024, QĐ 2129)
+  | 'gdqpan'  // 4. Giáo dục quốc phòng và an ninh (Luật GDQPAN & TT 08/2024)
+  | 'ltcm';   // 6. Lý tưởng cách mạng, đạo đức, lối sống (QĐ 2546 THPT & QĐ 4736 THCS)
+
+export type IntegrationLevelCode = 'A' | 'B' | 'B*' | 'NC' | 'C';
+
+export type CompetenceSectionPrefix =
+  | 'NLS'
+  | 'DC'
+  | 'AI'
+  | 'BI'
+  | 'GDHN'
+  | 'NLNN'
+  | 'ATM'
+  | 'HCM'
+  | 'LCPCTN'
+  | 'BDKH'
+  | 'GDQPAN'
+  | 'LTCM';
+
+export interface AdditionalIntegrationOptions {
+  includeCyberSafety?: boolean;          // Giáo dục an toàn mạng toàn diện (CV 6206/BGDĐT-GDPT)
+  cyberSafetyTopics?: string[];          // Các chủ đề chọn từ Khung 8 chủ đề CV 6206
+  includeHoChiMinh?: boolean;            // Tư tưởng, đạo đức, phương pháp, phong cách Hồ Chí Minh (QĐ 2995/QĐ-BGDĐT)
+  hoChiMinhStrands?: string[];           // Các mạch chọn từ Khung 5 mạch QĐ 2995
+  includeIntegrity?: boolean;            // Liêm chính, PCTN, tiêu cực & tiết kiệm, chống lãng phí (QĐ 2907/QĐ-BGDĐT)
+  integrityStrands?: string[];           // Các mạch chọn từ Khung 3 mạch QĐ 2907
+  includeClimateChange?: boolean;        // Biến đổi khí hậu – phòng, chống thiên tai (QĐ 553, CTrPH 01/2024, QĐ 2129)
+  climateChangeThemes?: string[];        // Địa chỉ/mạch gợi ý BĐKH – PCTT
+  includeNationalDefense?: boolean;      // Giáo dục quốc phòng và an ninh (Luật GDQPAN & TT 08/2024)
+  nationalDefenseThemes?: string[];      // Chủ đề lồng ghép GDQPAN
+  includeRevolutionaryIdeals?: boolean;  // Giáo dục lý tưởng cách mạng, đạo đức, lối sống (QĐ 2546 / QĐ 4736)
+  revolutionaryIdealsThemes?: string[];  // Mạch nội dung LTCM
+  integrationAddressNote?: string;       // Ghi chú địa chỉ tích hợp cụ thể từ Kế hoạch môn học (tùy chọn)
+}
+
 export interface StreamProgressInfo {
   model: string;
   charsReceived: number;
@@ -63,7 +111,7 @@ export interface StreamProgressInfo {
   currentSectionLabel?: string;
 }
 
-export interface ProcessingOptions {
+export interface ProcessingOptions extends AdditionalIntegrationOptions {
   analyzeOnly: boolean;
   detailedReport: boolean;
   comparisonExport: boolean;

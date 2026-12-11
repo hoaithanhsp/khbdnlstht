@@ -3,11 +3,13 @@ import Header from './components/Header';
 import LessonForm from './components/LessonForm';
 import ContentInput from './components/ContentInput';
 import ResultDisplay from './components/ResultDisplay';
-import { Subject, OriginalDocxFile, BilingualMode, CEFRLevel, DisabilityType } from './types';
+import { Subject, OriginalDocxFile, BilingualMode, CEFRLevel, DisabilityType, AdditionalIntegrationOptions } from './types';
 import { generateNLSLessonPlan } from './services/geminiService';
-import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake, Globe, Calculator, Download, Play, Gamepad2, Film, Eye, Gift, FileText } from 'lucide-react';
+import { Sparkles, Settings2, Key, Languages, ExternalLink, HeartHandshake, Globe, Calculator, Download, Play, Gamepad2, Film, Eye, Gift, FileText, Bot } from 'lucide-react';
 import ApiKeyModal from './components/ApiKeyModal';
 import SkknAppsPromo from './components/SkknAppsPromo';
+import AdditionalIntegrationsPanel from './components/AdditionalIntegrationsPanel';
+import { getNLSProficiencyByGrade } from './services/integratedContents';
 import {
   AGENT_PLATFORM_MODEL_OPTIONS,
   AiProvider,
@@ -42,6 +44,7 @@ const App: React.FC = () => {
   const [bilingualMode, setBilingualMode] = useState<BilingualMode>('none');
   const [bilingualSection, setBilingualSection] = useState('');
   const [includeMathKTD, setIncludeMathKTD] = useState(false);
+  const [additionalIntegrations, setAdditionalIntegrations] = useState<AdditionalIntegrationOptions>({});
 
   // App State
   const [loading, setLoading] = useState(false);
@@ -254,6 +257,7 @@ const App: React.FC = () => {
           inclusionOtherDescription: includeInclusionCompetence && inclusionDisabilityTypes.includes('other') ? inclusionOtherDescription : undefined,
           includeForeignLanguage,
           foreignLanguageLevel: includeForeignLanguage ? foreignLanguageLevel : undefined,
+          ...additionalIntegrations,
           bilingualMode,
           bilingualSection: bilingualSection.trim(),
           docxAnchors: originalDocx?.anchors,
@@ -471,21 +475,34 @@ const App: React.FC = () => {
           <div className="lg:col-span-2 flex flex-col gap-5">
             {/* Options Panel */}
             <div className="flex-1 bg-white p-6 rounded-xl shadow-sm border border-sky-200 flex flex-col">
-              <div className="flex items-center mb-4">
-                <Settings2 className="text-sky-600 mr-2" size={20} />
-                <h3 className="font-semibold text-sky-900">Tùy chọn nâng cao</h3>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div className="flex items-center">
+                  <Settings2 className="text-sky-600 mr-2" size={20} />
+                  <h3 className="font-semibold text-sky-900">Tùy chọn nâng cao</h3>
+                </div>
+                <span className="inline-flex items-center rounded-full bg-red-50 border border-red-200 px-2.5 py-0.5 text-[11px] font-semibold text-red-700">
+                  Mặc định: Năng lực số ({getNLSProficiencyByGrade(grade).code} • TT 02/2025 &amp; CV 3456)
+                </span>
               </div>
-              <div className="flex-1 flex flex-col justify-between gap-2.5">
-                <label className="flex items-center space-x-3 cursor-pointer p-3 bg-sky-50 rounded-lg hover:bg-sky-100 transition-colors border border-sky-200">
+              <div className="flex-1 flex flex-col gap-2.5">
+                <label className="flex items-start space-x-3 cursor-pointer p-3 bg-sky-50 rounded-lg hover:bg-sky-100 transition-colors border border-sky-200">
                   <input
                     type="checkbox"
                     checked={includeAICompetence}
                     onChange={(e) => setIncludeAICompetence(e.target.checked)}
-                    className="w-5 h-5 text-sky-600 rounded border-sky-400 focus:ring-sky-500"
+                    className="w-5 h-5 mt-0.5 text-sky-600 rounded border-sky-400 focus:ring-sky-500"
                   />
-                  <div>
-                    <span className="text-sm font-medium text-sky-800">Thêm năng lực trí tuệ nhân tạo vào giáo án</span>
-                    <p className="text-xs text-sky-600 mt-0.5">AI sẽ phân tích và gắn năng lực AI phù hợp vào các hoạt động dạy học (hiển thị màu xanh lam)</p>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <div className="flex items-center gap-2">
+                        <Bot size={17} className="text-sky-700 shrink-0" />
+                        <span className="text-sm font-medium text-sky-900">Thêm năng lực trí tuệ nhân tạo vào giáo án</span>
+                      </div>
+                      <span className="inline-flex items-center rounded-full border border-sky-200 bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-800">
+                        Mức B • QĐ 2422 &amp; CV 5588
+                      </span>
+                    </div>
+                    <p className="text-xs text-sky-700 mt-1">Theo QĐ 2422/QĐ-BGDĐT &amp; CV 5588/BGDĐT-GDPT (2026–2027): gắn mạch AI, kiểm chứng sản phẩm AI &amp; khai báo hỗ trợ (hiển thị màu xanh lam)</p>
                   </div>
                 </label>
 
@@ -496,12 +513,17 @@ const App: React.FC = () => {
                     onChange={(e) => { setIncludeInclusionCompetence(e.target.checked); if (!e.target.checked) { setIncludeDigitalCompetenceWithInclusion(false); setInclusionDisabilityTypes([]); setInclusionOtherDescription(''); } }}
                     className="w-5 h-5 mt-0.5 text-purple-600 rounded border-purple-400 focus:ring-purple-500"
                   />
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <HeartHandshake size={17} className="text-purple-700" />
-                      <span className="text-sm font-medium text-purple-900">Thêm năng lực cho giáo án giáo dục hòa nhập</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <div className="flex items-center gap-2">
+                        <HeartHandshake size={17} className="text-purple-700 shrink-0" />
+                        <span className="text-sm font-medium text-purple-900">Thêm năng lực cho giáo án giáo dục hòa nhập</span>
+                      </div>
+                      <span className="inline-flex items-center rounded-full border border-purple-200 bg-purple-100 px-2 py-0.5 text-[11px] font-semibold text-purple-800">
+                        Mức B* • Khi lớp có KHGDCN
+                      </span>
                     </div>
-                    <p className="text-xs text-purple-700 mt-1">Sử dụng dữ liệu giáo dục hòa nhập &amp; giải pháp hỗ trợ học sinh khuyết tật (hiển thị màu tím)</p>
+                    <p className="text-xs text-purple-700 mt-1">Theo TT 03/2018/TT-BGDĐT: chỉ bật khi lớp có HS học hòa nhập đã có KHGDCN; ghi &ldquo;Đối với HS theo KHGDCN&rdquo;, bảo mật không nêu tên hay chẩn đoán (hiển thị màu tím)</p>
                   </div>
                 </label>
 
@@ -563,12 +585,27 @@ const App: React.FC = () => {
                         value={inclusionOtherDescription}
                         onChange={(e) => setInclusionOtherDescription(e.target.value)}
                         rows={2}
-                        placeholder="Mô tả loại khuyết tật khác của HSKT..."
+                        placeholder="Mô tả nhu cầu hỗ trợ đặc thù khác theo KHGDCN (không ghi tên riêng HS)..."
                         className="w-full mt-1 rounded-lg border border-purple-300 px-3 py-2 text-sm text-slate-700 focus:border-purple-500 focus:outline-none focus:ring-2 focus:ring-purple-200"
                       />
                     )}
                   </div>
                 )}
+
+                <AdditionalIntegrationsPanel
+                  subject={subject}
+                  grade={grade}
+                  includeAICompetence={includeAICompetence}
+                  includeInclusionCompetence={includeInclusionCompetence}
+                  value={additionalIntegrations}
+                  onChange={setAdditionalIntegrations}
+                />
+
+                <div className="pt-1">
+                  <span className="text-xs font-bold uppercase tracking-wide text-slate-600">
+                    Ngoại ngữ, Song ngữ &amp; Định dạng chuyên biệt
+                  </span>
+                </div>
 
                 <label className="flex items-start space-x-3 cursor-pointer p-3 bg-green-50 rounded-lg hover:bg-green-100 transition-colors border border-green-200">
                   <input

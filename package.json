@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "test:api": "node --experimental-strip-types tests/googleAiApi.test.ts",
     "test:docx-xml": "node --experimental-strip-types tests/docxXmlInjection.test.ts",
-    "test:bilingual": "node --experimental-strip-types tests/bilingualBatching.test.ts"
+    "test:bilingual": "node --experimental-strip-types tests/bilingualBatching.test.ts",
+    "test:integrations": "node --experimental-strip-types tests/integratedContents.test.ts",
+    "test": "npm run test:api && npm run test:docx-xml && npm run test:bilingual && npm run test:integrations"
   },
   "dependencies": {
     "@google/genai": "^1.32.0",
