@@ -377,7 +377,7 @@ const App: React.FC = () => {
               <div className="relative flex flex-col gap-2.5">
                 <h2 className="text-lg sm:text-xl lg:text-[24px] font-black tracking-tight leading-snug">
                   <span className="text-white">CỔNG WEBGAME GIÁO DỤC 3D — </span>
-                  <span className="text-[#FDE047]">BỘ 10 GAME TƯƠNG TÁC LỚP HỌC</span>
+                  <span className="text-[#FDE047]">BỘ 16 GAME TƯƠNG TÁC LỚP HỌC</span>
                 </h2>
 
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-6">
@@ -385,7 +385,7 @@ const App: React.FC = () => {
                     <p className="text-white/95 text-sm md:text-[15px] leading-relaxed font-medium">
                       Biến mọi tiết ôn tập Toán, Vật lí, Hóa học, KHTN, Tiểu học – THCS – THPT thành đấu trường 3D cực kỳ sôi động! Dùng chung 1 ngân hàng câu hỏi Word{' '}
                       <span className="font-bold text-amber-200">(.docx)</span>{' '}
-                      cho cả 10 game, chơi mượt trực tiếp online trên web hoặc tải bản chạy offline ngay trên laptop của bạn.
+                      cho cả 16 game, chơi mượt trực tiếp online trên web hoặc tải bản chạy offline ngay trên laptop của bạn.
                     </p>
                     <p className="mt-2 inline-block rounded-lg bg-amber-300/20 border border-amber-200/60 px-3 py-1.5 text-xs sm:text-[13px] font-bold text-amber-100">
                       🎁 Tặng FULL BỘ SKILL LÀM SLIDE CHUẨN ngay khi kích hoạt thành công Cổng Game 3D (hoặc liên hệ Zalo 0348296773 nhận bộ skill mới nhất)!
