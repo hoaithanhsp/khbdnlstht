@@ -870,7 +870,7 @@ const App: React.FC = () => {
 
           {/* Thông báo nổi bật: Phần mềm PDF sang Word — Chuẩn NĐ 30, Làm đẹp Đề thi & MathType */}
           <a
-            href="https://files.catbox.moe/phyv0q.zip"
+            href="https://files.catbox.moe/8mtf54.zip"
             target="_blank"
             rel="noopener noreferrer"
             className="block group relative cursor-pointer overflow-hidden rounded-3xl bg-gradient-to-r from-[#0f766e] via-[#0d9488] to-[#0891b2] p-[2px] shadow-xl shadow-teal-900/15 transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
@@ -880,7 +880,7 @@ const App: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2 mb-2.5">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0f766e] px-3.5 py-1 text-xs font-extrabold text-white shadow-sm">
                     <FileText className="w-3.5 h-3.5 text-amber-300" />
-                    TOOL MỚI • PDF SANG WORD CHUYÊN NGHIỆP (v2.1.4)
+                    TOOL MỚI • PDF SANG WORD CHUYÊN NGHIỆP (v2.2.0)
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-3 py-1 text-xs font-bold text-[#0f766e] border border-[#0f766e]/25">
                     🔑 Dùng thử 1 file (≤10 trang) · Vĩnh viễn chỉ 199k/máy
@@ -899,7 +899,7 @@ const App: React.FC = () => {
                   <p className="mt-2 text-xs sm:text-sm text-[#0f4c45] break-all">
                     <span className="font-bold">Link tải:</span>{' '}
                     <span className="font-semibold underline decoration-[#0f766e]/70 underline-offset-4">
-                      https://files.catbox.moe/phyv0q.zip
+                      https://files.catbox.moe/8mtf54.zip
                     </span>
                   </p>
                   <p className="mt-2 inline-block rounded-lg bg-[#0f766e]/10 border border-[#0f766e]/25 px-3 py-1.5 text-xs sm:text-[13px] font-bold text-[#0f4c45]">
@@ -910,7 +910,7 @@ const App: React.FC = () => {
                 <div className="flex flex-col sm:flex-row items-center gap-3 shrink-0 md:self-end">
                   <span className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0f766e] to-[#0d9488] px-6 py-3.5 text-base font-extrabold text-white shadow-lg shadow-teal-900/25 transition-all group-hover:scale-105 group-hover:brightness-110 whitespace-nowrap">
                     <Download className="w-5 h-5" />
-                    Tải ngay v2.1.4 (.zip)
+                    Tải ngay v2.2.0 (.zip)
                     <ExternalLink className="w-4 h-4" />
                   </span>
                 </div>
